@@ -45,7 +45,24 @@ it('creates the C5 tables and required columns', function () {
         ]))->toBeTrue()
         ->and(Schema::hasColumns('player_inventories', [
             'uuid', 'payload_version', 'revision', 'data', 'created_at', 'updated_at',
+        ]))->toBeTrue()
+        ->and(Schema::hasColumns('player_inventory_owners', [
+            'player_uuid', 'server_name', 'session_id', 'expires_at',
         ]))->toBeTrue();
+});
+
+it('allows one inventory owner per player and removes it with the player', function () {
+    $player = createSchemaTestPlayer();
+    $owner = fn (string $server) => [
+        'player_uuid' => $player->uuid, 'server_name' => $server, 'session_id' => (string) Str::uuid(), 'expires_at' => now(),
+    ];
+    DB::table('player_inventory_owners')->insert($owner('cities-1'));
+
+    expect(fn () => DB::transaction(fn () => DB::table('player_inventory_owners')->insert($owner('cities-2'))))
+        ->toThrow(QueryException::class);
+
+    $player->delete();
+    expect(DB::table('player_inventory_owners')->count())->toBe(0);
 });
 
 it('stores a versioned inventory and rejects a stale revision update', function () {
