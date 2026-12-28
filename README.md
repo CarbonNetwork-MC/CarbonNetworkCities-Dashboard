@@ -45,6 +45,12 @@ frozen decay rates. Its optional spoiled replacement is the reusable
 only; the transactional creation of player-specific accounts, ledger entries,
 and grants is integrated with final onboarding in C8.
 
+## Account links
+
+`account_links` holds the active links between players and Dashboard users. A player and a user can each have one
+link. Unlinking deletes the row. Cities reads this table when a player joins, so run the migration before
+starting Cities 0.6.0.
+
 ## Shared game clock
 
 The singleton `game_clock` row is the authoritative definition used by every

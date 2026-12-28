@@ -80,4 +80,10 @@ class Player extends Model
     {
         return $this->hasMany(PlayerChatColor::class, 'player_uuid', 'uuid');
     }
+
+    /** @return HasOne<AccountLink, $this> */
+    public function accountLink(): HasOne
+    {
+        return $this->hasOne(AccountLink::class, 'player_uuid', 'uuid');
+    }
 }
