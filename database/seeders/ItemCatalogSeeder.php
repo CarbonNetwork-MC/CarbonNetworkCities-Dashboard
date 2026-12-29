@@ -46,6 +46,7 @@ class ItemCatalogSeeder extends Seeder
                 'material' => 'PAPER',
                 'data' => [
                     'account_reference' => 'company_id',
+                    'item_model' => 'carbonnetwork:company_card',
                 ],
             ]
         );

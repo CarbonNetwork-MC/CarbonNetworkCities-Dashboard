@@ -179,14 +179,17 @@ it('seeds every euro note and coin once, and the company card', function () {
         ->and($cash->firstWhere('internal_id', 'carbonnetwork:cash_eur_50000')->display_name)->toBe('<green>€500')
         ->and($cash->firstWhere('internal_id', 'carbonnetwork:cash_eur_50')->display_name)->toBe('<gold>€0.50')
         ->and(Item::query()->where('internal_id', 'carbonnetwork:company_card')->sole()->data)
-        ->toBe(['account_reference' => 'company_id']);
+        ->toMatchArray(['account_reference' => 'company_id']);
 });
 
-it('gives only the credit card its own item model', function () {
+it('gives only the bank cards their own item model', function () {
     $this->seed(ItemCatalogSeeder::class);
 
     expect(Item::query()->get()->pluck('data.item_model', 'internal_id')->filter()->all())
-        ->toBe(['carbonnetwork:credit_card' => 'carbonnetwork:credit_card']);
+        ->toEqual([
+            'carbonnetwork:credit_card' => 'carbonnetwork:credit_card',
+            'carbonnetwork:company_card' => 'carbonnetwork:company_card',
+        ]);
 });
 
 it('allows repeat item grants with distinct idempotency keys but rejects duplicate operations', function () {
