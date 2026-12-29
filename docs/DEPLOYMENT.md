@@ -27,16 +27,10 @@ Otherwise all users share the IP address of the proxy and block each other.
    php artisan migrate --force
    ```
 
-2. Add the reference data. Do not run `db:seed` without `--class`, because that can also add test players.
+2. Add the reference data. The test user and test players are skipped, unless `APP_ENV` is `local` or `testing`:
 
    ```sh
-   php artisan db:seed --force --class=GameClockSeeder
-   php artisan db:seed --force --class=CountriesSeeder
-   php artisan db:seed --force --class=LanguagesSeeder
-   php artisan db:seed --force --class=RolesAndPermissionsSeeder
-   php artisan db:seed --force --class=ChatColorsSeeder
-   php artisan db:seed --force --class=OnboardingStatesSeeder
-   php artisan db:seed --force --class=ItemCatalogSeeder
+   php artisan db:seed --force
    ```
 
 3. Register the first user on the website and give it access:
@@ -47,8 +41,8 @@ Otherwise all users share the IP address of the proxy and block each other.
 
 4. Open `/health`. Every line should show `OK`.
 
-`GameClockSeeder` can only run once. The other seeders can run again, but restore the original values of the rows they
-manage.
+The seeders can run again. They keep the game clock and existing role assignments, but restore the original values of
+the countries, languages, chat colors, onboarding states and catalog items they manage.
 
 ## Update
 

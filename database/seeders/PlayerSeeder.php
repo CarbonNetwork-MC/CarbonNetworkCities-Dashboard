@@ -27,8 +27,8 @@ class PlayerSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->environment('production')) {
-            $this->command->error('PlayerSeeder should not be run in production environment.');
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command->warn('PlayerSeeder skipped: it only runs in the local environment.');
 
             return;
         }
