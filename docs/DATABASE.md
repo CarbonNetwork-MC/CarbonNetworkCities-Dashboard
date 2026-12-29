@@ -13,6 +13,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `player_prefixes`, `chat_colors`, `player_chat_colors` | Chat appearance |
 | `countries`, `languages` | Reference data |
 | `cities`, `regions` | Cities and the areas they consist of |
+| `plots`, `plot_members` | Plots with their owner and members |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
 | `personal_bank_accounts`, `bank_transactions` | Money |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
@@ -36,6 +37,17 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   before checking for an overlap and adding or moving a region, as the Cities plugin does.
 - Every distinct map needs its own world name on the whole network, because `world` has no server name.
 - A country with cities and a city with regions cannot be deleted.
+
+## Plots
+
+- A plot is a box of blocks in one world, and both corners belong to it. It lies completely inside one region, which
+  also decides its city and country.
+- Plots in the same world never overlap. Take the database lock `cities_regions` before checking this and adding or
+  moving a plot, because the database cannot check it.
+- `code` identifies a plot for players and staff, such as `AMS-001`. It is always in upper case.
+- The owner is `owner_player_uuid` and never has a row in `plot_members`. A plot without an owner can have members.
+- The five `teleport_*` columns are all filled in or all empty.
+- A region with plots and a plot with fridges cannot be deleted.
 
 ## Money
 
@@ -66,7 +78,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   controls and stores items in the rows before it.
 - `fridge_items.item_data` is written by Paper. The Dashboard does not read it.
 - `fridge_interaction_anchors` holds the locations where players can open the fridge.
-- `owner_plot_id` has no foreign key yet, because the plots table does not exist.
+- A fridge with an `owner_plot_id` can be opened by the owner and members of that plot. Without one, only
+  `owner_player_uuid` can open it.
 
 ## Game clock
 
