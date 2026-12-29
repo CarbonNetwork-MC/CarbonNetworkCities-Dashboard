@@ -51,6 +51,12 @@ class Fridge extends Model
         return $this->belongsTo(Player::class, 'owner_player_uuid', 'uuid');
     }
 
+    /** @return BelongsTo<Plot, $this> */
+    public function ownerPlot(): BelongsTo
+    {
+        return $this->belongsTo(Plot::class, 'owner_plot_id');
+    }
+
     /** @return HasMany<FridgeItem, $this> */
     public function items(): HasMany
     {

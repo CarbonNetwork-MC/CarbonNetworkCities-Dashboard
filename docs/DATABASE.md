@@ -12,6 +12,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `account_links`, `account_link_codes` | Links between players and users |
 | `player_prefixes`, `chat_colors`, `player_chat_colors` | Chat appearance |
 | `countries`, `languages` | Reference data |
+| `cities`, `regions` | Cities and the areas they consist of |
+| `plots`, `plot_members` | Plots with their owner and members |
+| `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
 | `personal_bank_accounts`, `bank_transactions` | Money |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
@@ -26,6 +29,30 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `player_settings` has one column per setting. A player without a row uses the column defaults.
 - Unlinking an account deletes its row in `account_links`.
 - `account_link_codes` holds at most one code per player. The database clock decides when it expires.
+
+## Cities and regions
+
+- A city has no borders of its own. It consists of its regions.
+- A region is a box of blocks in one world. Both corners belong to it.
+- Regions in the same world never overlap. The database cannot check this, so take the database lock `cities_regions`
+  before checking for an overlap and adding or moving a region, as the Cities plugin does.
+- Every distinct map needs its own world name on the whole network, because `world` has no server name.
+- A country with cities and a city with regions cannot be deleted.
+
+## Plots
+
+- A plot is a box of blocks in one world, and both corners belong to it. It lies completely inside one region, which
+  also decides its city and country.
+- Plots in the same world never overlap. Take the database lock `cities_regions` before checking this and adding or
+  moving a plot, because the database cannot check it.
+- `code` identifies a plot for players and staff, such as `AMS-001`. It is always in upper case.
+- The owner is `owner_player_uuid` and never has a row in `plot_members`. A plot without an owner can have members.
+- The five `teleport_*` columns are all filled in or all empty.
+- A region with plots and a plot with fridges cannot be deleted.
+- A lock in `plot_locks` belongs to one block. A door or double chest has one lock, on the block with the lowest
+  coordinates. Only the owner and the players in `plot_lock_members` can open it.
+- Only members of the plot can be in `plot_lock_members`. A player who is removed from `plot_members` is removed from
+  its locks as well. The database does both, through the foreign keys with `plot_id`.
 
 ## Money
 
@@ -56,7 +83,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   controls and stores items in the rows before it.
 - `fridge_items.item_data` is written by Paper. The Dashboard does not read it.
 - `fridge_interaction_anchors` holds the locations where players can open the fridge.
-- `owner_plot_id` has no foreign key yet, because the plots table does not exist.
+- A fridge with an `owner_plot_id` can be opened by the owner and members of that plot. Without one, only
+  `owner_player_uuid` can open it.
 
 ## Game clock
 
