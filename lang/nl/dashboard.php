@@ -28,7 +28,7 @@ return [
         'submit' => 'Account koppelen',
         'invalid_code' => 'Deze code is onjuist of verlopen. Gebruik /account link voor een nieuwe code.',
         'already_linked' => 'Deze gebruiker of dit Minecraft-account is al gekoppeld.',
-        'linked' => 'Je account is gekoppeld aan :username.',
+        'linked' => 'Je account is gekoppeld aan **:username**.',
         'unlinked' => 'Je Minecraft-account is ontkoppeld.',
         'unlink' => 'Account ontkoppelen',
         'unlink_help' => 'Je kunt alleen je profiel gebruiken tot je weer een Minecraft-account koppelt.',

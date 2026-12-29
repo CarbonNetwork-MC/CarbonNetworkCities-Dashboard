@@ -28,7 +28,7 @@ return [
         'submit' => 'Link account',
         'invalid_code' => 'This code is incorrect or has expired. Use /account link for a new code.',
         'already_linked' => 'This user or Minecraft account is already linked.',
-        'linked' => 'Your account is linked to :username.',
+        'linked' => 'Your account is linked to **:username**.',
         'unlinked' => 'Your Minecraft account is unlinked.',
         'unlink' => 'Unlink account',
         'unlink_help' => 'You can only use your profile until you link a Minecraft account again.',

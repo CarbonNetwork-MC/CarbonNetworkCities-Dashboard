@@ -33,7 +33,12 @@
                     <x-icon :name="$icon" :class="$color" x-show="toast.type === '{{ $type }}'" />
                 @endforeach
 
-                <span x-text="toast.message" class="min-w-0 flex-1 border-l border-zinc-200 pl-3 wrap-break-word dark:border-zinc-700"></span>
+                {{-- Text between ** is bold. x-text keeps HTML in a message harmless. --}}
+                <p class="min-w-0 flex-1 border-l border-zinc-200 pl-3 wrap-break-word dark:border-zinc-700">
+                    <template x-for="(part, index) in toast.message.split('**')" :key="index">
+                        <span x-text="part" :class="index % 2 && 'font-semibold text-zinc-900 dark:text-white'"></span>
+                    </template>
+                </p>
 
                 @includeWhen($closeable, 'toaster::close-button')
             </div>
