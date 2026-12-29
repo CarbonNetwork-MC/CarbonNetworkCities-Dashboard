@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'name',
+    'iso',
+    'locale',
+    'headdb_id'
+])]
 class Language extends Model
 {
-    protected $fillable = [
-        'name',
-        'short_code',
-        'code',
-        'headdb_id',
-    ];
+    //
 }

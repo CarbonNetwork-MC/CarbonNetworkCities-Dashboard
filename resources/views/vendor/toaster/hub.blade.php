@@ -21,63 +21,27 @@
              x-transition:enter-end="opacity-100 scale-100"
              @endif
              x-transition:leave-end="opacity-0 scale-90"
-             @class(['mt-2 relative duration-300 transform transition ease-in-out max-w-xs w-full pointer-events-auto', 'text-center' => $position->is('center')])
-             :class="toast.select({ error: 'text-white', info: 'text-black', success: 'text-white', warning: 'text-white' })"
+             @class(['relative duration-300 transform transition ease-in-out max-w-xs w-full pointer-events-auto', 'text-center' => $position->is('center')])
         >
-            <div class="flex items-center w-full max-w-xs p-4 rounded-base shadow-xs border border-default bg-gray-100 text-black">
-                <!-- Icon -->
-                <div
-                    class="flex-shrink-0"
-                    :class="toast.select({
-                        success: 'text-fg-success',
-                        info: 'text-blue-500',
-                        error: 'text-fg-danger',
-                        warning: 'text-fg-warning'
-                    })"
-                >
-                    <template x-if="toast.type === 'success'">
-                        <i class="fi fi-rr-check-circle"></i>
+            <div class="{{ $alignment->is('bottom') ? 'mt-3' : 'mb-3' }} flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                @foreach ([
+                    'success' => ['check-circle', 'text-green-600 dark:text-green-500'],
+                    'error' => ['x-circle', 'text-red-600 dark:text-red-400'],
+                    'warning' => ['warning', 'text-orange-500 dark:text-orange-400'],
+                    'info' => ['info', 'text-blue-600 dark:text-blue-400'],
+                ] as $type => [$icon, $color])
+                    <x-icon :name="$icon" :class="$color" x-show="toast.type === '{{ $type }}'" />
+                @endforeach
+
+                {{-- Text between ** is bold. x-text keeps HTML in a message harmless. --}}
+                <p class="min-w-0 flex-1 border-l border-zinc-200 pl-3 wrap-break-word dark:border-zinc-700">
+                    <template x-for="(part, index) in toast.message.split('**')" :key="index">
+                        <span x-text="part" :class="index % 2 && 'font-semibold text-zinc-900 dark:text-white'"></span>
                     </template>
+                </p>
 
-                    <template x-if="toast.type === 'info'">
-                        <i class="fi fi-rr-info"></i>
-                    </template>
-
-                    <template x-if="toast.type === 'error'">
-                        <i class="fi fi-rr-cross-circle"></i>
-                    </template>
-
-                    <template x-if="toast.type === 'warning'">
-                        <i class="fi fi-rr-triangle-warning"></i>
-                    </template>
-                </div>
-
-                <!-- Message -->
-                <div class="ms-2.5 text-sm border-s border-default ps-3.5" x-text="toast.message"></div>
-
-                <!-- Close -->
-                <button @click="toast.dispose()"
-                    class="ms-auto flex items-center justify-center h-8 w-8 rounded hover:bg-gray-300 focus:ring-4 focus:ring-neutral-tertiary cursor-pointer"
-                    aria-label="@lang('close')"
-                >
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                        <path stroke="currentColor" stroke-width="2" d="M6 18 18 6M18 18 6 6"/>
-                    </svg>
-                </button>
+                @includeWhen($closeable, 'toaster::close-button')
             </div>
-        
-            {{-- <i x-text="toast.message"
-               class="inline-block select-none not-italic px-6 py-3 rounded rounded-sm shadow-lg text-md border-s border-default w-full {{ $alignment->is('bottom') ? 'mt-3' : 'mb-3' }}"
-               :class="toast.select({ error: 'bg-red-500', info: 'bg-neutral-primary-soft', success: 'bg-green-400', warning: 'bg-orange-500' })"
-            ></i>
-
-            @if($closeable)
-            <button @click="toast.dispose()" aria-label="@lang('close')" class="absolute right-0 p-2 focus:outline-none focus:outline-hidden rtl:right-auto rtl:left-0 {{ $alignment->is('bottom') ? 'top-3' : 'top-0' }}">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                </svg>
-            </button>
-            @endif --}}
         </div>
     </template>
 </div>

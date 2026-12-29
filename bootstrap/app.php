@@ -1,57 +1,30 @@
 <?php
 
-use App\Console\Commands\CleanupExpiredAccountLinkTokens;
-use App\Console\Commands\CleanupOldCompanyNotifications;
-use App\Http\Middleware\EnsureOnboardingComplete;
-use App\Http\Middleware\EnsureUserHasCompanies;
-use App\Http\Middleware\EnsureUserIsCompanyOwnerOrManager;
-use App\Http\Middleware\EnsureUserIsEmployeeOrOwner;
-use App\Http\Middleware\RedirectIfOnboarded;
-use Illuminate\Console\Scheduling\Schedule;
+use App\Http\Middleware\EnsurePlayerIsLinked;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
+        api: __DIR__.'/../routes/api.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['onboarding' => EnsureOnboardingComplete::class]);
-    })
-    ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['redirect.onboarded' => RedirectIfOnboarded::class]);
-    })
-    ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'abilities' => CheckAbilities::class,
+            'linked' => EnsurePlayerIsLinked::class,
         ]);
-    })
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'employee_or_owner' => EnsureUserIsEmployeeOrOwner::class,
-        ]);
-    })
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'company_owner_or_manager' => EnsureUserIsCompanyOwnerOrManager::class,
-        ]);
-    })
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'has_companies' => EnsureUserHasCompanies::class,
-        ]);
+        $middleware->web(append: [SetLocale::class]);
+        $middleware->redirectUsersTo(fn (): string => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })
-    ->withSchedule(function (Schedule $schedule): void {
-        $schedule->command(new CleanupExpiredAccountLinkTokens)->daily();
-    })
-    ->withSchedule(function (Schedule $schedule): void {
-        $schedule->command(new CleanupOldCompanyNotifications())->daily();
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
     })->create();

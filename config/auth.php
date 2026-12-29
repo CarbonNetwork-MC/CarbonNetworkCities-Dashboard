@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 return [
 
     /*
@@ -62,7 +64,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         // 'users' => [
@@ -89,6 +91,8 @@ return [
     | quickly generating a very large amount of password reset tokens.
     |
     */
+
+    'registration_enabled' => (bool) env('AUTH_REGISTRATION_ENABLED', true),
 
     'passwords' => [
         'users' => [

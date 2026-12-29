@@ -1,7 +1,5 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
-
-    $response->assertStatus(200);
+test('the health page is open to guests', function () {
+    $this->get('/health')->assertOk()->assertDontSee(route('logout'));
 });

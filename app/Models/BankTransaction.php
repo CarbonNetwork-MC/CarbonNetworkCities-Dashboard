@@ -2,51 +2,38 @@
 
 namespace App\Models;
 
+use App\Enums\BankTransactionType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable([
+    'personal_bank_account_id',
+    'type',
+    'amount',
+    'balance_after',
+    'idempotency_key',
+    'description',
+    'data',
+])]
 class BankTransaction extends Model
 {
-    protected $fillable = [
-        'from_company_id',
-        'to_company_id',
-        'from_company_name',
-        'to_company_name',
-        'from_personal_id',
-        'to_personal_id',
-        'from_player_name',
-        'to_player_name',
-        'amount',
-        'currency',
-        'description',
-        'transaction_type',
-        'player_uuid',
-    ];
-    protected $casts = [
-        'created_at' => 'datetime',
-    ];
-
-    public function fromCompany()
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return $this->belongsTo(CompanyBankaccount::class, 'from_company_id');
+        return [
+            'type' => BankTransactionType::class,
+            'amount' => 'decimal:2',
+            'balance_after' => 'decimal:2',
+            'data' => 'array',
+        ];
     }
 
-    public function toCompany()
+    /** @return BelongsTo<PersonalBankAccount, $this> */
+    public function personalBankAccount(): BelongsTo
     {
-        return $this->belongsTo(CompanyBankaccount::class, 'to_company_id');
-    }
-
-    public function fromPersonal()
-    {
-        return $this->belongsTo(PersonalBankaccount::class, 'from_personal_id');
-    }
-
-    public function toPersonal()
-    {
-        return $this->belongsTo(PersonalBankaccount::class, 'to_personal_id');
-    }
-
-    public function player()
-    {
-        return $this->belongsTo(Player::class, 'player_uuid', 'uuid');
+        return $this->belongsTo(PersonalBankAccount::class);
     }
 }

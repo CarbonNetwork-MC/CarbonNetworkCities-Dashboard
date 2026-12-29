@@ -2,131 +2,94 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[Fillable([
+    'uuid',
+    'username',
+    'level',
+    'playtime',
+    'country_id',
+    'language_id',
+    'last_region_id',
+    'last_login',
+    'last_logout',
+])]
 class Player extends Model
 {
-    protected $fillable = [
-        'uuid',
-        'username',
-        'level',
-        'nationality',
-        'onboarding',
-        'onboarding_step',
-        'selected_language',
-        'playtime',
-        'updated_playtime_at',
-        'last_region_id',
-        'last_login',
-        'last_logout',
-        'deletion_pending_at',
-    ];
+    protected $primaryKey = 'uuid';
 
-    public function user(): HasOneThrough
-    {
-        return $this->hasOneThrough(User::class, AccountLink::class, 'player_uuid', 'uuid', 'uuid', 'user_uuid');
-    }
+    public $incrementing = false;
 
-    public function bankAccounts(): HasMany
-    {
-        return $this->hasMany(PersonalBankaccount::class, 'player_uuid', 'uuid');
-    }
+    protected $keyType = 'string';
 
-    public function plots(): HasMany
-    {
-        return $this->hasMany(Plot::class, 'owner_uuid', 'uuid');
-    }
-
-    public function companies(): HasMany
-    {
-        return $this->hasMany(Company::class, 'owner_uuid', 'uuid');
-    }
-
-    public function employers(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'employees', 'player_uuid', 'company_id', 'uuid', 'id')
-            ->withPivot('role');
-    }
-
-    public function employeeAt(): HasManyThrough
-    {
-        return $this->hasManyThrough(Company::class, Employee::class, 'player_uuid', 'id', 'uuid', 'company_id')->where('role', '=', 'employee');
-    }
-
-    public function managerAt(): HasManyThrough
-    {
-        return $this->hasManyThrough(Company::class, Employee::class, 'player_uuid', 'id', 'uuid', 'company_id')->where('role', '=', 'manager');
-    }
-
-    public function amountOfCompanies(): int
-    {
-        return $this->companies()->count() + $this->managerAt()->count();
-    }
-
-    public function chatColors(): BelongsTo
-    {
-        return $this->belongsTo(PlayerChatColor::class, 'uuid', 'player_uuid');
-    }
-
-    public function prefixes(): BelongsTo
-    {
-        return $this->belongsTo(PlayerPrefix::class, 'uuid', 'player_uuid');
-    }
-
-    public function pastUsernames(): HasMany
-    {
-        return $this->hasMany(PlayerPastUsername::class, 'player_uuid', 'uuid');
-    }
-
+    /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo
     {
-        return $this->belongsTo(Country::class, 'nationality', 'id');
+        return $this->belongsTo(Country::class, 'country_id');
     }
 
-    public function selectedLanguage(): BelongsTo
+    /** @return BelongsTo<Language, $this> */
+    public function language(): BelongsTo
     {
-        return $this->belongsTo(Language::class, 'selected_language', 'id');
+        return $this->belongsTo(Language::class, 'language_id');
     }
 
-    /**
-     * Get playtime in human readable format
-     * 
-     * @return string
-     */
-    public function getReadablePlaytimeAttribute()
+    /** @return HasMany<PlayerPastUsername, $this> */
+    public function pastUsernames(): HasMany
     {
-        if (!$this->playtime || $this->playtime <= 0) {
-            return '0s';
-        }
-
-        $seconds = $this->playtime;
-        $units = [
-            'day' => 86400,
-            'hour' => 3600,
-            'minute' => 60,
-            'second' => 1,
-        ];
-
-        $result = [];
-
-        foreach ($units as $name => $divisor) {
-            $quot = intval($seconds / $divisor);
-            if ($quot) {
-                $result[] = $quot . substr($name, 0, 1); // 'd', 'h', 'm', 's'
-                $seconds -= $quot * $divisor;
-            }
-        }
-
-        return implode(' ', $result);
+        return $this->hasMany(PlayerPastUsername::class, 'player_uuid');
     }
 
-    public function playerHead()
+    /** @return HasMany<PersonalBankAccount, $this> */
+    public function personalBankAccounts(): HasMany
     {
-        return 'https://cravatar.eu/avatar/' . $this->uuid . '/64.png';
+        return $this->hasMany(PersonalBankAccount::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasMany<PlayerGrant, $this> */
+    public function grants(): HasMany
+    {
+        return $this->hasMany(PlayerGrant::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasOne<PlayerInventory, $this> */
+    public function inventory(): HasOne
+    {
+        return $this->hasOne(PlayerInventory::class, 'uuid', 'uuid');
+    }
+
+    /** @return HasMany<Fridge, $this> */
+    public function fridges(): HasMany
+    {
+        return $this->hasMany(Fridge::class, 'owner_player_uuid', 'uuid');
+    }
+
+    /** @return HasMany<PlayerPrefix, $this> */
+    public function prefixes(): HasMany
+    {
+        return $this->hasMany(PlayerPrefix::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasMany<PlayerChatColor, $this> */
+    public function chatColors(): HasMany
+    {
+        return $this->hasMany(PlayerChatColor::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasOne<AccountLink, $this> */
+    public function accountLink(): HasOne
+    {
+        return $this->hasOne(AccountLink::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasOne<PlayerSetting, $this> */
+    public function settings(): HasOne
+    {
+        return $this->hasOne(PlayerSetting::class, 'player_uuid', 'uuid')->withDefault();
     }
 }

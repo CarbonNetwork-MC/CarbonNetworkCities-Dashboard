@@ -82,6 +82,9 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    /** Languages a user can choose. Each one needs a folder in lang/. */
+    'available_locales' => array_values(array_filter(array_map('trim', explode(',', (string) env('APP_AVAILABLE_LOCALES', 'en,nl'))))),
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*
@@ -101,7 +104,7 @@ return [
 
     'previous_keys' => [
         ...array_filter(
-            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
+            explode(',', (string) env('APP_PREVIOUS_KEYS', '')),
         ),
     ],
 
@@ -114,7 +117,7 @@ return [
     | manage Laravel's "maintenance mode" status. The "cache" driver will
     | allow maintenance mode to be controlled across multiple machines.
     |
-    | Supported drivers: "file", "cache"
+    | Supported drivers: "file", "cache", "array"
     |
     */
 
@@ -122,27 +125,5 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Allow Registration
-    |--------------------------------------------------------------------------
-    |
-    | This option controls whether new users are allowed to register
-    |
-    */
-
-    'allow_registration' => env('ALLOW_REGISTRATION', true),
-
-    /*
-    |--------------------------------------------------------------------------
-    | Cities Servers
-    |--------------------------------------------------------------------------
-    |
-    | This option controls the number of servers running the plugin
-    |
-    */
-
-    'cities_servers' => env('CITIES_SERVERS', 1),
 
 ];
