@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Enums\DashboardRole;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Blaze\Blaze;
@@ -29,11 +34,10 @@ class AppServiceProvider extends ServiceProvider
 
         Blaze::optimize()->in(resource_path('views/components'));
 
-        Gate::before(function ($user, $ability) {
-            return $user->hasRole('Superadmin')
-                ? true
-                : null;
-        });
+        Gate::before(fn (User $user): ?bool => $user->hasRole(DashboardRole::Superadmin) ? true : null);
+
+        // Limits account changes per user, or per IP address for guests. LoginRequest limits login attempts.
+        RateLimiter::for('accounts', fn (Request $request): Limit => Limit::perMinute(6)->by($request->user()->uuid ?? $request->ip()));
     }
 
     /**

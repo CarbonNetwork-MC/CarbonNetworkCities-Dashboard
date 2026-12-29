@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             GameClockSeeder::class,
             CountriesSeeder::class,
             LanguagesSeeder::class,
+            RolesAndPermissionsSeeder::class,
             UserSeeder::class,
             ChatColorsSeeder::class,
             PlayerSeeder::class,

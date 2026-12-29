@@ -4,9 +4,11 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,9 +17,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
- * @property int $id
+ * @property string $uuid
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
@@ -41,10 +44,10 @@ use Laravel\Sanctum\HasApiTokens;
     keyType: 'string',
     incrementing: false,
 )]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, HasUuids, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -91,10 +94,9 @@ class User extends Authenticatable
             : 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&background='.$backgroundColor.'&color='.$textColor;
     }
 
-    /**
-     * Get the selected locale for the user, or the default app locale if not set.
-     *
-     * @return
-     */
-    // public function selectedLanguage():
+    /** Emails to the user are sent in this language. */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
+    }
 }

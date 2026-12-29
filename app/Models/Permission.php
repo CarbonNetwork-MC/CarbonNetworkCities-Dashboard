@@ -1,13 +1,12 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Spatie\Permission\Models\Permission as SpatiePermission;
 
-/**
- * @property 
- */
 #[Fillable([
     'name',
     'display_name',
@@ -21,5 +20,5 @@ use Spatie\Permission\Models\Permission as SpatiePermission;
 )]
 class Permission extends SpatiePermission
 {
-    //
+    use HasUuids;
 }
