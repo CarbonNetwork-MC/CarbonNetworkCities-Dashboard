@@ -49,6 +49,7 @@ The Cities data model includes:
   accounts per player;
 - an idempotent `bank_transactions` ledger with an explicit
   `opening_balance` type;
+- `cities` and `regions`: a city belongs to a country, a region is a box in one world and belongs to a city;
 - `item_categories` and `items`, with immutable unique identifiers,
   configurable Bukkit materials, an enabled state, a definition version,
   type-specific JSON data, and optional player or dashboard creator provenance;
