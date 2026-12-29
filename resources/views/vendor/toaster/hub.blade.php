@@ -22,14 +22,21 @@
              @endif
              x-transition:leave-end="opacity-0 scale-90"
              @class(['relative duration-300 transform transition ease-in-out max-w-xs w-full pointer-events-auto', 'text-center' => $position->is('center')])
-             :class="toast.select({ error: 'text-white', info: 'text-black', success: 'text-white', warning: 'text-white' })"
         >
-            <i x-text="toast.message"
-               class="inline-block select-none not-italic px-6 py-3 rounded rounded-sm shadow-lg text-sm w-full {{ $alignment->is('bottom') ? 'mt-3' : 'mb-3' }}"
-               :class="toast.select({ error: 'bg-red-500', info: 'bg-gray-200', success: 'bg-green-600', warning: 'bg-orange-500' })"
-            ></i>
+            <div class="{{ $alignment->is('bottom') ? 'mt-3' : 'mb-3' }} flex w-full items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-600 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                @foreach ([
+                    'success' => ['check-circle', 'text-green-600 dark:text-green-500'],
+                    'error' => ['x-circle', 'text-red-600 dark:text-red-400'],
+                    'warning' => ['warning', 'text-orange-500 dark:text-orange-400'],
+                    'info' => ['info', 'text-blue-600 dark:text-blue-400'],
+                ] as $type => [$icon, $color])
+                    <x-icon :name="$icon" :class="$color" x-show="toast.type === '{{ $type }}'" />
+                @endforeach
 
-            @includeWhen($closeable, 'toaster::close-button')
+                <span x-text="toast.message" class="min-w-0 flex-1 border-l border-zinc-200 pl-3 wrap-break-word dark:border-zinc-700"></span>
+
+                @includeWhen($closeable, 'toaster::close-button')
+            </div>
         </div>
     </template>
 </div>
