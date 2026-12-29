@@ -125,6 +125,7 @@ class ItemCatalogSeeder extends Seeder
                 'material' => 'PAPER',
                 'data' => [
                     'item_model' => 'carbonnetwork:schrikhek',
+                    'placement' => ['area' => 'street', 'width' => 3, 'height' => 1.1],
                 ],
             ]
         );

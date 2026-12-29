@@ -23,6 +23,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `pin_consoles` | Blocks in plots of companies where players pay with their card |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
+| `placed_items` | Catalog items that players placed in the world |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -54,7 +55,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - The owner is `owner_player_uuid` or `owner_company_id`, never both. The database does not check this, so always write
   both columns together. A player who owns the plot never has a row in `plot_members`. A plot without an owner can have members.
 - The five `teleport_*` columns are all filled in or all empty.
-- A region with plots and a plot with fridges cannot be deleted.
+- A region with plots and a plot with fridges or placed items cannot be deleted.
 - A lock in `plot_locks` belongs to one block. A door or double chest has one lock, on the block with the lowest
   coordinates. Only the owner and the players in `plot_lock_members` can open it.
 - Only members of the plot can be in `plot_lock_members`. A player who is removed from `plot_members` is removed from
@@ -101,6 +102,10 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
   second grant.
 - `given_items` only records who gave which item to whom. An item in it cannot be deleted; set `enabled` to false instead.
+- The optional `placement` in `items.data` lets players place the item. `area` is `street` or `plot`, `width` is 1 to 5
+  blocks and `height` is in blocks.
+- `placed_items` holds what stands in the world. Cities writes it together with the inventory of the player, so do not
+  change it by hand. `item_data` is written by Paper. Without a `plot_id`, the item stands on the street.
 - Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
