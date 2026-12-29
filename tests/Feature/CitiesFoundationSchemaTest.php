@@ -168,6 +168,27 @@ it('seeds immutable starter item definitions with validated food decay propertie
     expect(fn () => $category->save())->toThrow(LogicException::class);
 });
 
+it('seeds every euro note and coin once, and the company card', function () {
+    $this->seed(ItemCatalogSeeder::class);
+    $this->seed(ItemCatalogSeeder::class);
+
+    $cash = Item::query()->where('internal_id', 'like', 'carbonnetwork:cash_eur_%')->get();
+
+    expect($cash->pluck('data.cash.cents')->sortDesc()->values()->all())->toBe(ItemCatalogSeeder::EURO_CENTS)
+        ->and($cash->pluck('data.cash.currency')->unique()->all())->toBe(['EUR'])
+        ->and($cash->firstWhere('internal_id', 'carbonnetwork:cash_eur_50000')->display_name)->toBe('<green>€500')
+        ->and($cash->firstWhere('internal_id', 'carbonnetwork:cash_eur_50')->display_name)->toBe('<gold>€0.50')
+        ->and(Item::query()->where('internal_id', 'carbonnetwork:company_card')->sole()->data)
+        ->toBe(['account_reference' => 'company_id']);
+});
+
+it('gives only the credit card its own item model', function () {
+    $this->seed(ItemCatalogSeeder::class);
+
+    expect(Item::query()->get()->pluck('data.item_model', 'internal_id')->filter()->all())
+        ->toBe(['carbonnetwork:credit_card' => 'carbonnetwork:credit_card']);
+});
+
 it('allows repeat item grants with distinct idempotency keys but rejects duplicate operations', function () {
     $this->seed(ItemCatalogSeeder::class);
     $player = createSchemaTestPlayer();

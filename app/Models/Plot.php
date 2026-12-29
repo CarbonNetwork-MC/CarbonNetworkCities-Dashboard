@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'type',
     'region_id',
     'owner_player_uuid',
+    'owner_company_id',
     'world',
     'min_x',
     'min_y',
@@ -58,6 +59,16 @@ class Plot extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(Player::class, 'owner_player_uuid', 'uuid');
+    }
+
+    /**
+     * A plot belongs to a player or a company, never to both.
+     *
+     * @return BelongsTo<Company, $this>
+     */
+    public function ownerCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'owner_company_id');
     }
 
     /** @return BelongsToMany<Player, $this> */
