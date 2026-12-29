@@ -22,6 +22,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `bank_cards` | Cards the bank issued |
 | `pin_consoles` | Blocks in plots of companies where players pay with their card |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
+| `given_items` | Catalog items that staff gave to players |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -99,6 +100,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   their own.
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
   second grant.
+- `given_items` only records who gave which item to whom. An item in it cannot be deleted; set `enabled` to false instead.
+- Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
 
