@@ -86,4 +86,10 @@ class Player extends Model
     {
         return $this->hasOne(AccountLink::class, 'player_uuid', 'uuid');
     }
+
+    /** @return HasOne<PlayerSetting, $this> */
+    public function settings(): HasOne
+    {
+        return $this->hasOne(PlayerSetting::class, 'player_uuid', 'uuid')->withDefault();
+    }
 }

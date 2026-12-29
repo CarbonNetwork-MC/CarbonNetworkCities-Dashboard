@@ -51,6 +51,12 @@ and grants is integrated with final onboarding in C8.
 link. Unlinking deletes the row. Cities reads this table when a player joins, so run the migration before
 starting Cities 0.6.0.
 
+## Player settings
+
+`player_settings` holds one row per player and one column per setting. A player without a row uses the column
+defaults. Add a column for each new setting. Cities reads this table when a player joins, so run the migration before
+starting Cities 0.8.0.
+
 ## Shared game clock
 
 The singleton `game_clock` row is the authoritative definition used by every
