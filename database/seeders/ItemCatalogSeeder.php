@@ -32,6 +32,7 @@ class ItemCatalogSeeder extends Seeder
                 'material' => 'PAPER',
                 'data' => [
                     'account_reference' => 'personal_bank_account_id',
+                    'item_model' => 'carbonnetwork:credit_card',
                 ],
             ]
         );

@@ -182,6 +182,13 @@ it('seeds every euro note and coin once, and the company card', function () {
         ->toBe(['account_reference' => 'company_id']);
 });
 
+it('gives only the credit card its own item model', function () {
+    $this->seed(ItemCatalogSeeder::class);
+
+    expect(Item::query()->get()->pluck('data.item_model', 'internal_id')->filter()->all())
+        ->toBe(['carbonnetwork:credit_card' => 'carbonnetwork:credit_card']);
+});
+
 it('allows repeat item grants with distinct idempotency keys but rejects duplicate operations', function () {
     $this->seed(ItemCatalogSeeder::class);
     $player = createSchemaTestPlayer();

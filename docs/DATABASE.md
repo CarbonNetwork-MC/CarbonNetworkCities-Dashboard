@@ -87,7 +87,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 ## Items and grants
 
 - `items.internal_id` and `item_categories.internal_key` never change after creation.
-- `items.data` holds the properties of the item type, such as how fast food spoils.
+- `items.data` holds the properties of the item type, such as how fast food spoils. The optional `item_model` is a model
+  from the resource pack.
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
   second grant.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
