@@ -18,6 +18,7 @@ class PlayerPrefix extends Model
         return ['selected' => 'boolean'];
     }
 
+    /** @return BelongsTo<Player, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(Player::class, 'player_uuid', 'uuid');

@@ -19,11 +19,13 @@ class PlayerChatColor extends Model
         return ['selected' => 'boolean'];
     }
 
+    /** @return BelongsTo<ChatColor, $this> */
     public function color(): BelongsTo
     {
         return $this->belongsTo(ChatColor::class, 'color_id');
     }
 
+    /** @return BelongsTo<Player, $this> */
     public function player(): BelongsTo
     {
         return $this->belongsTo(Player::class, 'player_uuid', 'uuid');

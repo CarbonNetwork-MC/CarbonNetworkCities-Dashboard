@@ -20,6 +20,7 @@ class ChatColor extends Model
         return ['is_bold' => 'boolean'];
     }
 
+    /** @return HasMany<PlayerChatColor, $this> */
     public function playerSelections(): HasMany
     {
         return $this->hasMany(PlayerChatColor::class, 'color_id');

@@ -25,7 +25,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Fridge extends Model
 {
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'uuid';
 
     protected function casts(): array
