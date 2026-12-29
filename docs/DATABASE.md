@@ -14,6 +14,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `countries`, `languages` | Reference data |
 | `cities`, `regions` | Cities and the areas they consist of |
 | `plots`, `plot_members` | Plots with their owner and members |
+| `companies`, `company_employees`, `company_history` | Companies, who works there and who changed that |
 | `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
 | `personal_bank_accounts`, `bank_transactions` | Money |
@@ -46,13 +47,24 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - Plots in the same world never overlap. Take the database lock `cities_regions` before checking this and adding or
   moving a plot, because the database cannot check it.
 - `code` identifies a plot for players and staff, such as `AMS-001`. It is always in upper case.
-- The owner is `owner_player_uuid` and never has a row in `plot_members`. A plot without an owner can have members.
+- The owner is `owner_player_uuid` or `owner_company_id`, never both. The database does not check this, so always write
+  both columns together. A player who owns the plot never has a row in `plot_members`. A plot without an owner can have members.
 - The five `teleport_*` columns are all filled in or all empty.
 - A region with plots and a plot with fridges cannot be deleted.
 - A lock in `plot_locks` belongs to one block. A door or double chest has one lock, on the block with the lowest
   coordinates. Only the owner and the players in `plot_lock_members` can open it.
 - Only members of the plot can be in `plot_lock_members`. A player who is removed from `plot_members` is removed from
   its locks as well. The database does both, through the foreign keys with `plot_id`.
+
+## Companies
+
+- `coc_number` is the KvK number. It has eight digits and never changes.
+- `name` is unique, also among closed companies.
+- The owner is `owner_player_uuid` and never has a row in `company_employees`.
+- Companies are closed with `closed_at` instead of deleted. A closed company has no employees and no plots.
+- Every change adds a row to `company_history` in the same transaction. Never change or remove those rows. An empty
+  `actor_player_uuid` means the console, or a player who was removed.
+- Owners cannot hire or fire. Players with that job do, such as the municipality.
 
 ## Money
 
