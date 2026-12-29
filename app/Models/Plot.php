@@ -72,4 +72,10 @@ class Plot extends Model
     {
         return $this->hasMany(Fridge::class, 'owner_plot_id');
     }
+
+    /** @return HasMany<PlotLock, $this> */
+    public function locks(): HasMany
+    {
+        return $this->hasMany(PlotLock::class);
+    }
 }
