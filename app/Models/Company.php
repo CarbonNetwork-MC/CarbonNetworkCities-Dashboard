@@ -42,6 +42,12 @@ class Company extends Model
         return $this->hasMany(Plot::class, 'owner_company_id');
     }
 
+    /** @return HasMany<CompanyBankAccount, $this> */
+    public function bankAccounts(): HasMany
+    {
+        return $this->hasMany(CompanyBankAccount::class);
+    }
+
     /** @return HasMany<CompanyHistory, $this> */
     public function history(): HasMany
     {
