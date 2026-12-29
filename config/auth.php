@@ -92,6 +92,8 @@ return [
     |
     */
 
+    'registration_enabled' => (bool) env('AUTH_REGISTRATION_ENABLED', true),
+
     'passwords' => [
         'users' => [
             'provider' => 'users',

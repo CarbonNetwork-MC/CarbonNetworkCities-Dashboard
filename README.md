@@ -5,6 +5,41 @@ onboarding server. It stores reconnect-safe progress and retains completed
 rows. The `player_uuid` intentionally does not reference `players`, because an
 onboarding row exists before the authoritative Cities player is created.
 
+## Accounts, roles and permissions
+
+Users can register, log in, log out and reset their password. The pages are in English and Dutch.
+
+After an update, run:
+
+```sh
+npm ci
+npm run build
+php artisan db:seed --class=RolesAndPermissionsSeeder
+```
+
+The seeder is safe to run again, also in production. Its roles and permissions are listed in
+`app/Enums/DashboardRole.php` and `app/Enums/DashboardPermission.php`.
+
+A new user has no permissions. To create the first administrator, register the user and run:
+
+```sh
+php artisan users:make-superadmin user@example.com
+```
+
+A `Superadmin` passes every permission check. Protect a page with a permission, for example
+`can:users.view`, and never with the role.
+
+Settings in `.env`:
+
+- `AUTH_REGISTRATION_ENABLED`: set to `false` to close registration.
+- `APP_AVAILABLE_LOCALES`: the languages a user can choose. Each language needs a folder in `lang/`.
+- `MAIL_*`: a working mail server. Password reset links are only written to the log with `MAIL_MAILER=log`.
+
+Login allows 5 failed attempts per minute for one account and IP address, and 30 for one IP address.
+Registration and password reset together allow 6 attempts per minute for one IP address. When the
+Dashboard runs behind a proxy, configure trusted proxies in `bootstrap/app.php`. Otherwise all users
+share the IP address of the proxy and block each other.
+
 ## Account, item, and starter-grant schema
 
 The Cities data model includes:
