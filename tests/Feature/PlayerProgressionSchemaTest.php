@@ -4,6 +4,7 @@ use App\Enums\Profession;
 use App\Models\Player;
 use App\Models\PlayerProfessionState;
 use App\Models\PlayerProgression;
+use App\Models\PlayerProgressionUpgrade;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ it('starts a progression without experience', function () {
 
     $progression = $player->progressions()->sole();
     expect($progression->profession)->toBe(Profession::Mining)
-        ->and($progression->experience)->toBe(0);
+        ->and($progression->experience)->toBe('0.00');
 });
 
 it('keeps one progression per profession', function () {
@@ -33,6 +34,14 @@ it('keeps one progression per profession', function () {
     expect($player->progressions()->count())->toBe(2)
         ->and(fn () => $player->progressions()->create(['profession' => Profession::Mining]))
         ->toThrow(QueryException::class);
+});
+
+it('keeps the decimals of experience', function () {
+    $player = createProgressionTestPlayer();
+    $player->progressions()->create(['profession' => Profession::Mining, 'experience' => 1.5]);
+    PlayerProgression::query()->increment('experience', 1.55);
+
+    expect($player->progressions()->sole()->experience)->toBe('3.05');
 });
 
 it('stores a daily bonus before a profession is chosen', function () {
@@ -56,4 +65,16 @@ it('removes the progression with the player', function () {
 
     expect(PlayerProfessionState::query()->count())->toBe(0)
         ->and(PlayerProgression::query()->count())->toBe(0);
+});
+
+it('keeps one rank per upgrade and removes it with the player', function () {
+    $player = createProgressionTestPlayer();
+    $upgrade = ['profession' => Profession::Mining, 'upgrade' => 'quick_hands', 'rank' => 2];
+    $player->progressionUpgrades()->create($upgrade);
+
+    expect($player->progressionUpgrades()->sole()->rank)->toBe(2)
+        ->and(fn () => $player->progressionUpgrades()->create($upgrade))->toThrow(QueryException::class);
+
+    $player->delete();
+    expect(PlayerProgressionUpgrade::query()->count())->toBe(0);
 });

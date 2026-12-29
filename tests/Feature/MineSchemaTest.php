@@ -19,7 +19,7 @@ it('seeds an ore with an existing item for every block', function () {
     $this->seed(MiningSeeder::class);
 
     expect(MineOre::query()->count())->toBe(18)
-        ->and(Item::query()->count())->toBe(10)
+        ->and(Item::query()->count())->toBe(14)
         ->and(MineOre::query()->where('block_material', 'DEEPSLATE_IRON_ORE')->sole()->item->material)->toBe('RAW_IRON');
 });
 
@@ -41,11 +41,20 @@ it('keeps an item that an ore still drops', function () {
 
 it('stores item data that Cities can read and repairs older rows', function () {
     $this->seed(MiningSeeder::class);
-    expect(Item::query()->toBase()->distinct()->pluck('data')->all())->toBe(['{}']);
+    expect(Item::query()->whereRelation('category', 'internal_key', 'resources')->toBase()->distinct()->pluck('data')->all())->toBe(['{}']);
 
     Item::query()->where('internal_id', 'carbonnetwork:coal')->toBase()->update(['data' => '[]']);
     Item::query()->where('internal_id', 'carbonnetwork:diamond')->toBase()->update(['data' => '"{}"']);
     $this->seed(MiningSeeder::class);
 
-    expect(Item::query()->toBase()->distinct()->pluck('data')->all())->toBe(['{}']);
+    expect(Item::query()->whereRelation('category', 'internal_key', 'resources')->toBase()->distinct()->pluck('data')->all())->toBe(['{}']);
+});
+
+it('seeds a pickaxe reward for four levels', function () {
+    $this->seed(MiningSeeder::class);
+
+    $tools = Item::query()->whereRelation('category', 'internal_key', 'tools')->orderBy('id')->get()->pluck('data.tool');
+    expect($tools->pluck('required_level')->all())->toBe([1, 5, 12, 20])
+        ->and($tools->pluck('speed')->all())->toBe([4, 5, 6, 7])
+        ->and($tools->every(fn (array $tool) => $tool['profession'] === 'mining' && $tool['level_reward']))->toBeTrue();
 });

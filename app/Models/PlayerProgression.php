@@ -26,7 +26,7 @@ class PlayerProgression extends Model
     {
         return [
             'profession' => Profession::class,
-            'experience' => 'integer',
+            'experience' => 'decimal:2',
         ];
     }
 }

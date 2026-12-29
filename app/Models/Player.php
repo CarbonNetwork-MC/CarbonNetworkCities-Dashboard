@@ -104,4 +104,10 @@ class Player extends Model
     {
         return $this->hasMany(PlayerProgression::class, 'player_uuid', 'uuid');
     }
+
+    /** @return HasMany<PlayerProgressionUpgrade, $this> */
+    public function progressionUpgrades(): HasMany
+    {
+        return $this->hasMany(PlayerProgressionUpgrade::class, 'player_uuid', 'uuid');
+    }
 }

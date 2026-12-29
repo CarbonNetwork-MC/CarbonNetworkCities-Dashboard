@@ -108,11 +108,16 @@ starting Cities 0.8.0.
 ## Professions and mines
 
 `player_profession_states` holds the chosen profession and daily bonus of a player, and `player_progressions` the
-experience per profession. `mines` holds the public mines and the blocks that come back in each of them, written like a
+experience per profession with two decimals. `mines` holds the public mines and the blocks that come back in each of them, written like a
 WorldEdit pattern such as `80%stone,20%coal_ore`. `mine_ores` holds the blocks that can be mined in all of them, with the
 item, experience and required level. Run the migrations before starting Cities 0.10.0.
 
-`MiningSeeder` adds the resources and a starting balance. It keeps settings that already exist, so it can run again:
+`player_progression_upgrades` holds the rank of each upgrade a player bought. Cities defines the upgrades and their
+prices. An item with a `tool` object in its data is a tool: `profession` and `required_level` decide who can use it,
+`speed` how fast it works, and with `level_reward` players receive it once as a grant when they reach that level. Run the
+migrations and `MiningSeeder` before starting Cities 0.11.0.
+
+`MiningSeeder` adds the resources, the pickaxes and a starting balance. It keeps settings that already exist, so it can run again:
 
 ```shell
 php artisan db:seed --class=MiningSeeder
