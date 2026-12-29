@@ -10,4 +10,5 @@ enum CompanyAction: string
     case Fired = 'fired';
     case RoleChanged = 'role_changed';
     case Closed = 'closed';
+    case CardIssued = 'card_issued';
 }

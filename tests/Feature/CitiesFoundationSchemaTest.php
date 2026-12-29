@@ -182,13 +182,14 @@ it('seeds every euro note and coin once, and the company card', function () {
         ->toMatchArray(['account_reference' => 'company_id']);
 });
 
-it('gives only the bank cards their own item model', function () {
+it('gives only the cards their own item model', function () {
     $this->seed(ItemCatalogSeeder::class);
 
     expect(Item::query()->get()->pluck('data.item_model', 'internal_id')->filter()->all())
         ->toEqual([
             'carbonnetwork:credit_card' => 'carbonnetwork:credit_card',
             'carbonnetwork:company_card' => 'carbonnetwork:company_card',
+            'carbonnetwork:kvk_card' => 'carbonnetwork:kvk_card',
         ]);
 });
 

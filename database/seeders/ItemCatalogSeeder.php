@@ -50,6 +50,19 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
+        Item::query()->updateOrCreate(
+            ['internal_id' => 'carbonnetwork:kvk_card'],
+            [
+                'definition_version' => 1,
+                'enabled' => true,
+                'category_id' => $utilityCategory->getKey(),
+                'display_name' => '<gold>KvK Card',
+                'material' => 'PAPER',
+                'data' => [
+                    'item_model' => 'carbonnetwork:kvk_card',
+                ],
+            ]
+        );
         $this->seedCash();
         $spoiledFood = Item::query()->updateOrCreate(
             ['internal_id' => 'carbonnetwork:spoiled_food'],
