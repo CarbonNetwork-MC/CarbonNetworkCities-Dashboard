@@ -189,7 +189,7 @@ it('gives only the cards their own item model', function () {
         ->toEqual([
             'carbonnetwork:credit_card' => 'carbonnetwork:credit_card',
             'carbonnetwork:company_card' => 'carbonnetwork:company_card',
-            'carbonnetwork:kvk_card' => 'carbonnetwork:kvk_card',
+            'carbonnetwork:coc_card' => 'carbonnetwork:coc_card',
         ]);
 });
 

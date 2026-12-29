@@ -42,7 +42,7 @@ it('connects a company to its owner, employees and history', function () {
         ->and($entry->created_at)->not->toBeNull();
 });
 
-it('records who gave a KvK card to whom', function () {
+it('records who gave a CoC card to whom', function () {
     $manager = companyPlayer('Manager');
     $official = companyPlayer('Official');
     $company = createCompany();

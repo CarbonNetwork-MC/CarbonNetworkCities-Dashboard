@@ -51,15 +51,15 @@ class ItemCatalogSeeder extends Seeder
             ]
         );
         Item::query()->updateOrCreate(
-            ['internal_id' => 'carbonnetwork:kvk_card'],
+            ['internal_id' => 'carbonnetwork:coc_card'],
             [
                 'definition_version' => 1,
                 'enabled' => true,
                 'category_id' => $utilityCategory->getKey(),
-                'display_name' => '<gold>KvK Card',
+                'display_name' => '<gold>CoC Card',
                 'material' => 'PAPER',
                 'data' => [
-                    'item_model' => 'carbonnetwork:kvk_card',
+                    'item_model' => 'carbonnetwork:coc_card',
                 ],
             ]
         );
