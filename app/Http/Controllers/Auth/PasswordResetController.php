@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Auth\ResetUserPassword;
+use App\Actions\Auth\ChangePassword;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
@@ -36,11 +36,11 @@ class PasswordResetController extends Controller
         ]);
     }
 
-    public function update(ResetPasswordRequest $request, ResetUserPassword $resetUserPassword): RedirectResponse
+    public function update(ResetPasswordRequest $request, ChangePassword $changePassword): RedirectResponse
     {
         $status = Password::reset(
             $request->validated(),
-            fn (User $user, string $password) => $resetUserPassword->handle($user, $password),
+            fn (User $user, string $password) => $changePassword->handle($user, $password),
         );
 
         if ($status !== Password::PasswordReset) {

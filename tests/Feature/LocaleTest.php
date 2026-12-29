@@ -27,7 +27,8 @@ it('saves the language of a user', function () {
     $this->actingAs($user)->post('/locale', ['locale' => 'nl']);
 
     expect($user->fresh()->locale)->toBe('nl');
-    $this->get('/dashboard')->assertSee('Welkom, Tester')->assertSee('Gekoppeld aan Miner.');
+    $this->get('/dashboard')->assertSee('Welkom, Tester');
+    $this->get('/profile')->assertSee('Gekoppeld aan Miner.');
 });
 
 it('rejects an unknown language', function () {

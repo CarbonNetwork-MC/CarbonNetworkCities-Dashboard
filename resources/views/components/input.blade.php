@@ -14,6 +14,6 @@
         ]) }}
     >
     @if ($error)
-        <p id="{{ $name }}-error" class="mt-1.5 text-sm text-red-400">{{ $error }}</p>
+        <p id="{{ $name }}-error" class="mt-1.5 text-sm text-red-600 dark:text-red-400">{{ $error }}</p>
     @endif
 </div>

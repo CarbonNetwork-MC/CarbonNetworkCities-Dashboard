@@ -12,7 +12,7 @@
             <a href="{{ route('password.request') }}" class="text-green-500 hover:underline">{{ __('dashboard.auth.forgot_password') }}</a>
         </div>
 
-        <x-button>{{ __('dashboard.auth.login') }}</x-button>
+        <x-button class="w-full">{{ __('dashboard.auth.login') }}</x-button>
     </form>
 
     @if (config('auth.registration_enabled'))

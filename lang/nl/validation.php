@@ -3,6 +3,7 @@
 // Rules that are not listed here use the English text of Laravel. Add a rule when a form starts using it.
 return [
     'confirmed' => 'De bevestiging van :attribute komt niet overeen.',
+    'current_password' => 'Het wachtwoord is onjuist.',
     'email' => 'Vul een geldig e-mailadres in.',
     'in' => 'De gekozen waarde voor :attribute is ongeldig.',
     'max' => [
@@ -23,7 +24,10 @@ return [
     'unique' => ':Attribute is al in gebruik.',
 
     'attributes' => [
+        'code' => 'koppelcode',
+        'current_password' => 'huidig wachtwoord',
         'email' => 'e-mailadres',
+        'email_password' => 'huidig wachtwoord',
         'locale' => 'taal',
         'name' => 'naam',
         'password' => 'wachtwoord',

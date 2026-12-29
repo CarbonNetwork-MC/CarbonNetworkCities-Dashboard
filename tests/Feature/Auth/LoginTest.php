@@ -15,7 +15,7 @@ it('logs a user in and returns to the requested page', function () {
     $this->post('/login', ['email' => ' Player@Example.com ', 'password' => 'password'])->assertRedirect('/dashboard');
 
     $this->assertAuthenticatedAs($user);
-    $this->get('/dashboard')->assertOk()->assertSee($user->name);
+    $this->get('/profile')->assertOk()->assertSee($user->name);
     $this->get('/login')->assertRedirect('/dashboard');
 });
 

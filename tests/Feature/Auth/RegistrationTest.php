@@ -25,7 +25,7 @@ it('registers a user without permissions and logs them in', function () {
         ->and(Hash::check('long-password', $user->password))->toBeTrue()
         ->and($user->roles)->toBeEmpty();
     $this->assertAuthenticatedAs($user);
-    $this->get('/dashboard')->assertOk()->assertSee('No Minecraft account is linked yet.');
+    $this->get('/dashboard')->assertRedirect('/link');
 });
 
 it('rejects invalid data', function (array $changes, string $field) {

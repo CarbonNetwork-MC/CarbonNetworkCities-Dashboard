@@ -70,10 +70,10 @@ it('rejects an expired link and gives the same error for an unknown user', funct
 it('ends other sessions when the password changes', function () {
     $user = User::factory()->create();
     $this->post('/login', ['email' => $user->email, 'password' => 'password']);
-    $this->get('/dashboard')->assertOk();
+    $this->get('/profile')->assertOk();
 
     $user->update(['password' => 'new-long-password']);
     app('auth')->forgetGuards();
 
-    $this->get('/dashboard')->assertRedirect('/login');
+    $this->get('/profile')->assertRedirect('/login');
 });

@@ -34,11 +34,19 @@
     </div>
 
     <nav aria-label="{{ __('dashboard.menu') }}" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
-        <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
+        @if ($player)
+            <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
+        @else
+            <x-nav-item route="link.create" icon="link">{{ __('dashboard.link.title') }}</x-nav-item>
+        @endif
     </nav>
 
     <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative border-t border-zinc-200 pt-3 dark:border-zinc-800">
         <div x-show="open" x-cloak x-transition class="absolute bottom-full left-0 mb-2 w-56 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+            <a href="{{ route('profile.edit') }}" class="{{ $row }} hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                <x-icon name="user" />
+                {{ __('dashboard.profile.title') }}
+            </a>
             <button type="button" role="switch" @click="dark = ! dark" :aria-checked="dark" class="{{ $row }} cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800">
                 <x-icon name="moon" />
                 {{ __('dashboard.dark_mode') }}

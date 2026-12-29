@@ -14,6 +14,38 @@ return [
         'not_linked' => 'No Minecraft account is linked yet.',
     ],
 
+    'languages' => [
+        'en' => 'English',
+        'nl' => 'Nederlands',
+    ],
+
+    'link' => [
+        'title' => 'Link Minecraft account',
+        'step_join' => 'Join the Cities server in Minecraft.',
+        'step_command' => 'Use the command',
+        'step_code' => 'Enter the code you receive. It works once and expires after a short time.',
+        'code' => 'Link code',
+        'submit' => 'Link account',
+        'invalid_code' => 'This code is incorrect or has expired. Use /account link for a new code.',
+        'already_linked' => 'This user or Minecraft account is already linked.',
+        'linked' => 'Your account is linked to :username.',
+        'unlinked' => 'Your Minecraft account is unlinked.',
+        'unlink' => 'Unlink account',
+        'unlink_help' => 'You can only use your profile until you link a Minecraft account again.',
+        'unlink_confirm' => 'Yes, unlink',
+    ],
+
+    'profile' => [
+        'title' => 'Profile',
+        'details' => 'Your details',
+        'email_password' => 'Current password (only when you change your email address)',
+        'current_password' => 'Current password',
+        'password' => 'Change password',
+        'save' => 'Save',
+        'saved' => 'Your profile is saved.',
+        'password_saved' => 'Your password is changed.',
+    ],
+
     'auth' => [
         'name' => 'Name',
         'email' => 'Email address',

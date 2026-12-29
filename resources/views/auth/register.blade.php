@@ -6,7 +6,7 @@
         <x-input name="password" type="password" :label="__('dashboard.auth.password')" :error="$errors->first('password')" autocomplete="new-password" required />
         <x-input name="password_confirmation" type="password" :label="__('dashboard.auth.confirm_password')" autocomplete="new-password" required />
 
-        <x-button>{{ __('dashboard.auth.register') }}</x-button>
+        <x-button class="w-full">{{ __('dashboard.auth.register') }}</x-button>
     </form>
 
     <p class="text-sm">

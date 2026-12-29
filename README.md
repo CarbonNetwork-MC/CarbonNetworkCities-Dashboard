@@ -36,7 +36,8 @@ Settings in `.env`:
 - `MAIL_*`: a working mail server. Password reset links are only written to the log with `MAIL_MAILER=log`.
 
 Login allows 5 failed attempts per minute for one account and IP address, and 30 for one IP address.
-Registration and password reset together allow 6 attempts per minute for one IP address. When the
+Registration and password reset together allow 6 attempts per minute for one IP address. Linking and
+profile changes together allow 6 per minute for one user. When the
 Dashboard runs behind a proxy, configure trusted proxies in `bootstrap/app.php`. Otherwise all users
 share the IP address of the proxy and block each other.
 
@@ -85,6 +86,18 @@ and grants is integrated with final onboarding in C8.
 `account_links` holds the active links between players and Dashboard users. A player and a user can each have one
 link. Unlinking deletes the row. Cities reads this table when a player joins, so run the migration before
 starting Cities 0.6.0.
+
+A player links their account in three steps:
+
+1. `/account link` in Cities shows a code and stores its SHA-256 hash in `account_link_codes`.
+2. The user enters the code on `/link`. The Dashboard creates the link and deletes the code.
+3. `/account status` shows the new link in Cities.
+
+A player has at most one code. A new code replaces the old one. Cities sets how long a code is valid. Both
+applications calculate the hash in the same way: `AccountLinkCode::hash()` here and `LinkCode.hash()` in Cities.
+
+A user without a linked player only sees the profile and the linking page. Put new pages in the `linked` route group.
+Run the migration for `account_link_codes` before starting Cities 0.9.0.
 
 ## Player settings
 

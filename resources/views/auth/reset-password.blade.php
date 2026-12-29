@@ -6,6 +6,6 @@
         <x-input name="password" type="password" :label="__('dashboard.auth.new_password')" :error="$errors->first('password')" autocomplete="new-password" required autofocus />
         <x-input name="password_confirmation" type="password" :label="__('dashboard.auth.confirm_password')" autocomplete="new-password" required />
 
-        <x-button>{{ __('dashboard.auth.reset_password') }}</x-button>
+        <x-button class="w-full">{{ __('dashboard.auth.reset_password') }}</x-button>
     </form>
 </x-layouts::guest>

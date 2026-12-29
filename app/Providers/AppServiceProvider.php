@@ -36,8 +36,8 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::before(fn (User $user): ?bool => $user->hasRole(DashboardRole::Superadmin) ? true : null);
 
-        // Limits registration and password reset per IP address. LoginRequest limits login attempts.
-        RateLimiter::for('accounts', fn (Request $request): Limit => Limit::perMinute(6)->by($request->ip()));
+        // Limits account changes per user, or per IP address for guests. LoginRequest limits login attempts.
+        RateLimiter::for('accounts', fn (Request $request): Limit => Limit::perMinute(6)->by($request->user()->uuid ?? $request->ip()));
     }
 
     /**

@@ -5,7 +5,7 @@ namespace App\Actions\Auth;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-class ResetUserPassword
+class ChangePassword
 {
     /**
      * The new remember token ends remembered logins.
