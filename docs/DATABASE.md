@@ -20,6 +20,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `personal_bank_accounts`, `bank_transactions` | Money of players |
 | `company_bank_accounts`, `company_bank_transactions` | Money of companies |
 | `bank_cards` | Cards the bank issued |
+| `pin_consoles` | Blocks in plots of companies where players pay with their card |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
@@ -81,6 +82,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `bank_cards` only records who issued a card to whom. The card from the starter package is not in it. A row belongs to
   a personal account or to a company, never to both. It does not give access: the plugin checks the player who uses the
   card.
+- A payment with a card adds a `payment` row for the customer and a `payment_received` row for the company, in one
+  database transaction and with the same `idempotency_key`. `data.pin_console_id` is the console.
+- A row in `pin_consoles` only works while its plot belongs to the same company. It is removed together with the plot.
 - Cash is an item in an inventory and has no account. The notes and coins are in `items`, and `data.cash.cents` is their
   value. Never change the value of an existing note or coin; the items that players already have keep the old one.
 
