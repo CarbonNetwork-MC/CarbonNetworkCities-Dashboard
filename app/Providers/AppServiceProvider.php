@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Enums\DashboardRole;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -29,11 +31,7 @@ class AppServiceProvider extends ServiceProvider
 
         Blaze::optimize()->in(resource_path('views/components'));
 
-        Gate::before(function ($user, $ability) {
-            return $user->hasRole('Superadmin')
-                ? true
-                : null;
-        });
+        Gate::before(fn (User $user): ?bool => $user->hasRole(DashboardRole::Superadmin) ? true : null);
     }
 
     /**
