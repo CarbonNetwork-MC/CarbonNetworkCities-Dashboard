@@ -21,8 +21,9 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->environment('production')) {
-            $this->command->error('UserSeeder should not be run in production environment.');
+        // The password is public, so this account must never exist on a shared server.
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command->warn('UserSeeder skipped: it only runs in the local environment.');
 
             return;
         }

@@ -71,3 +71,11 @@ it('keeps the development user when it is seeded again', function () {
     expect(User::query()->sole()->uuid)->toBe($user->uuid)
         ->and($user->fresh()->hasRole(DashboardRole::Superadmin))->toBeTrue();
 });
+
+it('does not create the development user on a shared server', function (string $environment) {
+    app()->detectEnvironment(fn (): string => $environment);
+
+    $this->artisan('db:seed', ['--class' => UserSeeder::class, '--force' => true])->assertSuccessful();
+
+    expect(User::query()->exists())->toBeFalse();
+})->with(['staging', 'production']);
