@@ -1,0 +1,64 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Item;
+use App\Models\ItemCategory;
+use App\Models\MineOre;
+use Illuminate\Database\Seeder;
+use stdClass;
+
+/** Adds the mining resources and a starting balance. Existing ore settings are kept. */
+class MiningSeeder extends Seeder
+{
+    /** Resource, display name, material, ore blocks, experience and required level. */
+    private const array RESOURCES = [
+        ['cobblestone', '<gray>Cobblestone', 'COBBLESTONE', ['STONE'], 1, 1],
+        ['cobbled_deepslate', '<dark_gray>Cobbled Deepslate', 'COBBLED_DEEPSLATE', ['DEEPSLATE'], 1, 1],
+        ['coal', '<gray>Coal', 'COAL', ['COAL_ORE', 'DEEPSLATE_COAL_ORE'], 5, 1],
+        ['raw_copper', '<gold>Raw Copper', 'RAW_COPPER', ['COPPER_ORE', 'DEEPSLATE_COPPER_ORE'], 6, 1],
+        ['raw_iron', '<white>Raw Iron', 'RAW_IRON', ['IRON_ORE', 'DEEPSLATE_IRON_ORE'], 10, 3],
+        ['lapis_lazuli', '<blue>Lapis Lazuli', 'LAPIS_LAZULI', ['LAPIS_ORE', 'DEEPSLATE_LAPIS_ORE'], 12, 6],
+        ['redstone', '<red>Redstone', 'REDSTONE', ['REDSTONE_ORE', 'DEEPSLATE_REDSTONE_ORE'], 12, 6],
+        ['raw_gold', '<yellow>Raw Gold', 'RAW_GOLD', ['GOLD_ORE', 'DEEPSLATE_GOLD_ORE'], 15, 9],
+        ['emerald', '<green>Emerald', 'EMERALD', ['EMERALD_ORE', 'DEEPSLATE_EMERALD_ORE'], 25, 15],
+        ['diamond', '<aqua>Diamond', 'DIAMOND', ['DIAMOND_ORE', 'DEEPSLATE_DIAMOND_ORE'], 30, 18],
+    ];
+
+    public function run(): void
+    {
+        $category = ItemCategory::query()->updateOrCreate(
+            ['internal_key' => 'resources'],
+            ['display_name' => 'Resources', 'icon_material' => 'RAW_IRON']
+        );
+
+        foreach (self::RESOURCES as [$key, $name, $material, $blocks, $experience, $level]) {
+            $item = Item::query()->firstOrCreate(
+                ['internal_id' => "carbonnetwork:{$key}"],
+                [
+                    'definition_version' => 1,
+                    'enabled' => true,
+                    'category_id' => $category->getKey(),
+                    'display_name' => $name,
+                    'material' => $material,
+                    'data' => new stdClass,
+                ]
+            );
+            // Cities only reads a JSON object, and earlier versions of this seeder stored something else.
+            if (! str_starts_with((string) $item->getRawOriginal('data'), '{')) {
+                Item::query()->whereKey($item->getKey())->toBase()->update(['data' => '{}']);
+            }
+
+            foreach ($blocks as $block) {
+                MineOre::query()->firstOrCreate(
+                    ['block_material' => $block],
+                    [
+                        'item_id' => $item->getKey(),
+                        'experience' => $experience,
+                        'required_level' => $level,
+                    ]
+                );
+            }
+        }
+    }
+}

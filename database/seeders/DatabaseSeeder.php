@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             PlayerSeeder::class,
             OnboardingStatesSeeder::class,
             ItemCatalogSeeder::class,
+            MiningSeeder::class,
         ]);
 
         // User::factory(10)->create();
