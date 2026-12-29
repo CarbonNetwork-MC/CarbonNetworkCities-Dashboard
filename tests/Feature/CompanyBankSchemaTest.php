@@ -88,6 +88,22 @@ it('refuses a balance below zero', function () {
         ->toThrow(QueryException::class);
 })->skip(fn () => DB::getDriverName() === 'sqlite', 'SQLite has no unsigned columns.');
 
+it('allows several personal accounts without a name but every name once per player', function () {
+    $player = bankPlayer();
+    $account = fn (?string $name) => $player->personalBankAccounts()->create([
+        'type' => 'savings',
+        'name' => $name,
+        'currency' => 'EUR',
+        'opened_by_player_uuid' => $player->uuid,
+    ]);
+    $account(null);
+    $account(null);
+    $account('Holiday');
+
+    expect($player->personalBankAccounts()->count())->toBe(3)
+        ->and(fn () => $account('Holiday'))->toThrow(QueryException::class);
+});
+
 it('records who issued a card to whom', function () {
     $player = bankPlayer();
     $employee = Player::query()->create(['uuid' => (string) Str::uuid(), 'username' => 'Employee']);
