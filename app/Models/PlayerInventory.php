@@ -10,13 +10,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'uuid',
     'payload_version',
     'revision',
-    'data'
+    'data',
 ])]
 class PlayerInventory extends Model
 {
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'uuid';
+
     protected $casts = [
         'data' => 'array',
         'payload_version' => 'integer',

@@ -11,15 +11,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'username',
     'state',
     'language_id',
-    'country_id'
+    'country_id',
 ])]
 class OnboardingPlayer extends Model
 {
-    public function country(): BelongsTo {
+    /** @return BelongsTo<Country, $this> */
+    public function country(): BelongsTo
+    {
         return $this->belongsTo(Country::class, 'country_id');
     }
-    
-    public function language(): BelongsTo {
+
+    /** @return BelongsTo<Language, $this> */
+    public function language(): BelongsTo
+    {
         return $this->belongsTo(Language::class, 'language_id');
     }
 }

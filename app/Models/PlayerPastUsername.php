@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class PlayerPastUsername extends Model
 {
-    public function player(): BelongsTo {
+    /** @return BelongsTo<Player, $this> */
+    public function player(): BelongsTo
+    {
         return $this->belongsTo(Player::class, 'player_uuid');
     }
 }

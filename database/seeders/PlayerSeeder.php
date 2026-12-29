@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Country;
 use App\Models\Language;
 use App\Models\Player;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class PlayerSeeder extends Seeder
@@ -20,7 +19,7 @@ class PlayerSeeder extends Seeder
             'uuid' => '4c173706-e0c5-4cb3-8db7-280640974d04',
             'username' => 'telefooncentrale',
             'level' => 1,
-        ]
+        ],
     ];
 
     /**
@@ -30,21 +29,23 @@ class PlayerSeeder extends Seeder
     {
         if (app()->environment('production')) {
             $this->command->error('PlayerSeeder should not be run in production environment.');
+
             return;
         }
 
         $country = Country::where('name', 'Netherlands')->first();
         $language = Language::where('name', 'English')->first();
 
-        if (!$country || !$language) {
+        if (! $country || ! $language) {
             $this->command->error('Country or Language not found. Please make sure they exist in the database.');
+
             return;
         }
 
         foreach (self::PLAYERS as $playerData) {
             Player::query()->updateOrCreate(
                 [
-                    'uuid' => $playerData['uuid']
+                    'uuid' => $playerData['uuid'],
                 ],
                 [
                     'username' => $playerData['username'],
