@@ -61,7 +61,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 
 ## Companies
 
-- `coc_number` is the KvK number. It has eight digits and never changes.
+- `coc_number` is the CoC number. It has eight digits and never changes.
 - `name` is unique, also among closed companies.
 - The owner is `owner_player_uuid` and never has a row in `company_employees`.
 - Companies are closed with `closed_at` instead of deleted. A closed company has no employees, no plots
@@ -69,6 +69,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - Every change adds a row to `company_history` in the same transaction. Never change or remove those rows. An empty
   `actor_player_uuid` means the console, or a player who was removed.
 - Owners cannot hire or fire. Players with that job do, such as the municipality.
+- `card_issued` records who gave a CoC card to whom. The card proves nothing by itself: Cities checks
+  `companies` and `company_employees`, so a card stops
+  working when the player is no longer the owner or a manager.
 
 ## Money
 
@@ -92,7 +95,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 
 - `items.internal_id` and `item_categories.internal_key` never change after creation.
 - `items.data` holds the properties of the item type, such as how fast food spoils. The optional `item_model` is a model
-  from the resource pack.
+  from the resource pack. The personal card, the company card and the CoC card each have
+  their own.
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
   second grant.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32

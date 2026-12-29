@@ -46,6 +46,20 @@ class ItemCatalogSeeder extends Seeder
                 'material' => 'PAPER',
                 'data' => [
                     'account_reference' => 'company_id',
+                    'item_model' => 'carbonnetwork:company_card',
+                ],
+            ]
+        );
+        Item::query()->updateOrCreate(
+            ['internal_id' => 'carbonnetwork:coc_card'],
+            [
+                'definition_version' => 1,
+                'enabled' => true,
+                'category_id' => $utilityCategory->getKey(),
+                'display_name' => '<gold>CoC Card',
+                'material' => 'PAPER',
+                'data' => [
+                    'item_model' => 'carbonnetwork:coc_card',
                 ],
             ]
         );
@@ -98,6 +112,19 @@ class ItemCatalogSeeder extends Seeder
                         'frozen_decay_rate' => 0.05,
                         'spoiled_item_definition_id' => $spoiledFood->getKey(),
                     ],
+                ],
+            ]
+        );
+        Item::query()->updateOrCreate(
+            ['internal_id' => 'carbonnetwork:schrikhek'],
+            [
+                'definition_version' => 1,
+                'enabled' => true,
+                'category_id' => $utilityCategory->getKey(),
+                'display_name' => '<yellow>Schrikhek',
+                'material' => 'PAPER',
+                'data' => [
+                    'item_model' => 'carbonnetwork:schrikhek',
                 ],
             ]
         );

@@ -42,6 +42,24 @@ it('connects a company to its owner, employees and history', function () {
         ->and($entry->created_at)->not->toBeNull();
 });
 
+it('records who gave a CoC card to whom', function () {
+    $manager = companyPlayer('Manager');
+    $official = companyPlayer('Official');
+    $company = createCompany();
+    $company->history()->create([
+        'action' => CompanyAction::CardIssued,
+        'player_uuid' => $manager->uuid,
+        'role' => CompanyRole::Manager,
+        'actor_player_uuid' => $official->uuid,
+    ]);
+
+    $entry = $company->history()->sole();
+
+    expect($entry->action)->toBe(CompanyAction::CardIssued)
+        ->and($entry->player->username)->toBe('Manager')
+        ->and($entry->actor->username)->toBe('Official');
+});
+
 it('refuses a number or name that is taken and an employee who already works there', function () {
     $company = createCompany();
     $employee = companyPlayer('Employee');
