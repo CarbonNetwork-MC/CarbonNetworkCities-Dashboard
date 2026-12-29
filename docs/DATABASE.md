@@ -17,7 +17,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `companies`, `company_employees`, `company_history` | Companies, who works there and who changed that |
 | `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
-| `personal_bank_accounts`, `bank_transactions` | Money |
+| `personal_bank_accounts`, `bank_transactions` | Money of players |
+| `company_bank_accounts`, `company_bank_transactions` | Money of companies |
+| `bank_cards` | Cards the bank issued |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
@@ -61,17 +63,26 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `coc_number` is the KvK number. It has eight digits and never changes.
 - `name` is unique, also among closed companies.
 - The owner is `owner_player_uuid` and never has a row in `company_employees`.
-- Companies are closed with `closed_at` instead of deleted. A closed company has no employees and no plots.
+- Companies are closed with `closed_at` instead of deleted. A closed company has no employees, no plots
+  and no money.
 - Every change adds a row to `company_history` in the same transaction. Never change or remove those rows. An empty
   `actor_player_uuid` means the console, or a player who was removed.
 - Owners cannot hire or fire. Players with that job do, such as the municipality.
 
 ## Money
 
-- A player can have several `checking` and `savings` accounts.
-- Every balance change needs a row in `bank_transactions`. Never edit a balance directly; correct it with a
-  transaction.
+- A player can have several `checking` and `savings` accounts. `name` is optional and unique per player.
+- A company has an account named `Main`, made together with the company, and can have more. Names are unique per company.
+- Every balance change needs a row in `bank_transactions` or `company_bank_transactions`, in the same database
+  transaction. Never edit a balance directly; correct it with such a row.
+- Balances are unsigned, so the database refuses to spend money that is not there.
+- `company_bank_transactions.player_uuid` is the player who used the account.
 - `idempotency_key` is unique per account, so the same transaction cannot be stored twice.
+- `bank_cards` only records who issued a card to whom. The card from the starter package is not in it. A row belongs to
+  a personal account or to a company, never to both. It does not give access: the plugin checks the player who uses the
+  card.
+- Cash is an item in an inventory and has no account. The notes and coins are in `items`, and `data.cash.cents` is their
+  value. Never change the value of an existing note or coin; the items that players already have keep the old one.
 
 ## Items and grants
 
