@@ -1,0 +1,64 @@
+# Database
+
+This repository owns the Cities schema. The migrations in `database/migrations` are the exact definition; this
+document explains what they do not show. See [Contributing](../CONTRIBUTING.md#migrations) before changing them.
+
+## Overview
+
+| Tables | Contents |
+|---|---|
+| `users`, `roles`, `permissions` | Dashboard accounts and their access |
+| `players`, `player_past_usernames`, `player_settings` | Cities players |
+| `account_links`, `account_link_codes` | Links between players and users |
+| `player_prefixes`, `chat_colors`, `player_chat_colors` | Chat appearance |
+| `countries`, `languages` | Reference data |
+| `onboarding_states`, `onboarding_players` | Onboarding progress |
+| `personal_bank_accounts`, `bank_transactions` | Money |
+| `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
+| `player_inventories`, `player_inventory_owners` | Stored inventories |
+| `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
+| `game_clock` | Shared game time |
+
+## Players
+
+- `onboarding_players.player_uuid` has no foreign key to `players`, because onboarding starts before the Cities player
+  exists. Completed rows are kept.
+- `player_settings` has one column per setting. A player without a row uses the column defaults.
+- Unlinking an account deletes its row in `account_links`.
+- `account_link_codes` holds at most one code per player. The database clock decides when it expires.
+
+## Money
+
+- A player can have several `checking` and `savings` accounts.
+- Every balance change needs a row in `bank_transactions`. Never edit a balance directly; correct it with a
+  transaction.
+- `idempotency_key` is unique per account, so the same transaction cannot be stored twice.
+
+## Items and grants
+
+- `items.internal_id` and `item_categories.internal_key` never change after creation.
+- `items.data` holds the properties of the item type, such as how fast food spoils.
+- `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
+  second grant.
+- `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
+  pieces of starter food.
+
+## Inventories
+
+- `player_inventories` stores one complete inventory per player. `revision` prevents an outdated server from
+  overwriting a newer one.
+- `payload_version` is the format of `data`. Do not change it by hand: a plugin refuses a version it does not know.
+- `player_inventory_owners` records which server session currently owns an inventory, and until when.
+
+## Fridges
+
+- `refrigerator_rows` and `freezer_rows` count the rows of the menu, from 1 to 6. The plugin uses the last row for
+  controls and stores items in the rows before it.
+- `fridge_items.item_data` is written by Paper. The Dashboard does not read it.
+- `fridge_interaction_anchors` holds the locations where players can open the fridge.
+- `owner_plot_id` has no foreign key yet, because the plots table does not exist.
+
+## Game clock
+
+`game_clock` has one row with a real time, the matching game time and a speed. Every server calculates the current
+game time from it, so the row only changes when an administrator changes the clock. Raise `version` with every change.
