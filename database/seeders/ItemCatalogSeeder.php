@@ -115,6 +115,19 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
+        Item::query()->updateOrCreate(
+            ['internal_id' => 'carbonnetwork:schrikhek'],
+            [
+                'definition_version' => 1,
+                'enabled' => true,
+                'category_id' => $utilityCategory->getKey(),
+                'display_name' => '<yellow>Schrikhek',
+                'material' => 'PAPER',
+                'data' => [
+                    'item_model' => 'carbonnetwork:schrikhek',
+                ],
+            ]
+        );
     }
 
     /** The plugin reads the value from `data`, so the name and material can change freely. */
