@@ -14,6 +14,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `countries`, `languages` | Reference data |
 | `cities`, `regions` | Cities and the areas they consist of |
 | `plots`, `plot_members` | Plots with their owner and members |
+| `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
 | `personal_bank_accounts`, `bank_transactions` | Money |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
@@ -48,6 +49,10 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - The owner is `owner_player_uuid` and never has a row in `plot_members`. A plot without an owner can have members.
 - The five `teleport_*` columns are all filled in or all empty.
 - A region with plots and a plot with fridges cannot be deleted.
+- A lock in `plot_locks` belongs to one block. A door or double chest has one lock, on the block with the lowest
+  coordinates. Only the owner and the players in `plot_lock_members` can open it.
+- Only members of the plot can be in `plot_lock_members`. A player who is removed from `plot_members` is removed from
+  its locks as well. The database does both, through the foreign keys with `plot_id`.
 
 ## Money
 
