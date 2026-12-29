@@ -2,37 +2,12 @@
 
 use App\Enums\FridgeApplianceType;
 use App\Enums\PlotType;
-use App\Models\City;
-use App\Models\Country;
 use App\Models\Fridge;
 use App\Models\Player;
-use App\Models\Plot;
 use App\Models\PlotLock;
 use App\Models\Region;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
-
-function createPlot(string $code = 'AMS-001'): Plot
-{
-    $country = Country::query()->firstOrCreate(['iso' => 'NL'], ['name' => 'Netherlands', 'flag_code' => 'nl']);
-    $city = City::query()->firstOrCreate(
-        ['name' => 'amsterdam'],
-        ['display_name' => 'Amsterdam', 'country_id' => $country->id],
-    );
-    $bounds = ['world' => 'netherlands', 'min_x' => 0, 'min_y' => 0, 'min_z' => 0, 'max_x' => 20, 'max_y' => 20, 'max_z' => 20];
-    $region = Region::query()->firstOrCreate(
-        ['name' => 'centre'],
-        ['display_name' => 'Centre', 'city_id' => $city->id, ...$bounds],
-    );
-
-    return Plot::query()->create([
-        'code' => $code,
-        'name' => 'Canal House',
-        'type' => PlotType::House,
-        'region_id' => $region->id,
-        ...$bounds,
-    ]);
-}
 
 function createPlotPlayer(string $username = 'Owner'): Player
 {
