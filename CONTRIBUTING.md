@@ -62,6 +62,9 @@ composer audit
 npm audit
 ```
 
+Dependabot opens pull requests for updates every week. Review a new major version separately and read its upgrade
+guide.
+
 ## Commits
 
 Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/):
