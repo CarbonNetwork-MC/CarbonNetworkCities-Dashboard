@@ -92,4 +92,16 @@ class Player extends Model
     {
         return $this->hasOne(PlayerSetting::class, 'player_uuid', 'uuid')->withDefault();
     }
+
+    /** @return HasOne<PlayerProfessionState, $this> */
+    public function professionState(): HasOne
+    {
+        return $this->hasOne(PlayerProfessionState::class, 'player_uuid', 'uuid');
+    }
+
+    /** @return HasMany<PlayerProgression, $this> */
+    public function progressions(): HasMany
+    {
+        return $this->hasMany(PlayerProgression::class, 'player_uuid', 'uuid');
+    }
 }
