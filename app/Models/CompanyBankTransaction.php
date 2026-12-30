@@ -6,7 +6,11 @@ use App\Enums\BankTransactionType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property string $amount
+ */
 #[Fillable([
     'company_bank_account_id',
     'type',
@@ -36,6 +40,16 @@ class CompanyBankTransaction extends Model
     public function companyBankAccount(): BelongsTo
     {
         return $this->belongsTo(CompanyBankAccount::class);
+    }
+
+    /**
+     * The sale that this payment is for. A payment pays for one sale at most.
+     *
+     * @return HasOne<CompanySale, $this>
+     */
+    public function sale(): HasOne
+    {
+        return $this->hasOne(CompanySale::class);
     }
 
     /** @return BelongsTo<Player, $this> */

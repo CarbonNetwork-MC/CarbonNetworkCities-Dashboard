@@ -37,6 +37,24 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::livewire('/dashboard', 'pages::dashboard')->name('dashboard');
         Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
         Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
+        Route::livewire('/companies', 'pages::companies.index')->name('companies.index');
+        Route::livewire('/companies/{company}', 'pages::companies.show')->whereNumber('company')->name('companies.show');
+        Route::livewire('/companies/{company}/accounts/{account}', 'pages::companies.account')
+            ->whereNumber(['company', 'account'])->name('companies.account');
+        Route::prefix('companies/{company}')->name('companies.')->whereNumber('company')->group(function (): void {
+            Route::livewire('/products', 'pages::companies.products')->name('products');
+            Route::livewire('/products/{product}', 'pages::companies.product')->whereNumber('product')->name('product');
+            Route::livewire('/stock', 'pages::companies.stock')->name('stock');
+            Route::livewire('/salaries', 'pages::companies.salaries')->name('salaries');
+            Route::livewire('/settings', 'pages::companies.settings')->name('settings');
+            Route::livewire('/orders', 'pages::companies.orders')->name('orders');
+            Route::livewire('/orders/create', 'pages::companies.order-create')->name('order-create');
+            Route::livewire('/orders/{order}', 'pages::companies.order')->whereNumber('order')->name('order');
+            Route::livewire('/deliveries', 'pages::companies.orders')->defaults('deliveries', true)->name('deliveries');
+            Route::livewire('/sales', 'pages::companies.sales')->name('sales');
+            Route::livewire('/sales/create', 'pages::companies.sell')->name('sell');
+            Route::livewire('/sales/{sale}', 'pages::companies.sale')->whereNumber('sale')->name('sale');
+        });
 
         Route::redirect('/grants', '/admin/grants');
 
@@ -69,6 +87,31 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
                 Route::livewire('/plots', 'pages::admin.plots.index')->name('index');
                 Route::livewire('/plots/{plot}', 'pages::admin.plots.show')->whereNumber('plot')->name('show');
             });
+            Route::middleware('can:'.DashboardPermission::ViewCompanies->value)->name('companies.')->group(function (): void {
+                Route::livewire('/companies', 'pages::admin.companies.index')->name('index');
+                Route::livewire('/companies/create', 'pages::admin.companies.create')
+                    ->middleware('can:'.DashboardPermission::ManageCompanies->value)->name('create');
+                Route::livewire('/companies/{company}', 'pages::admin.companies.show')->whereNumber('company')->name('show');
+                Route::livewire('/companies/{company}/products', 'pages::admin.companies.products')
+                    ->whereNumber('company')->name('products');
+                Route::livewire('/companies/{company}/products/{product}', 'pages::admin.companies.product')
+                    ->middleware('can:'.DashboardPermission::ManageProducts->value)
+                    ->whereNumber(['company', 'product'])->name('product');
+            });
+            Route::middleware('can:'.DashboardPermission::ManageProducts->value)->name('groups.')->group(function (): void {
+                Route::livewire('/item-groups', 'pages::admin.groups.index')->name('index');
+                Route::livewire('/item-groups/create', 'pages::admin.groups.edit')->name('create');
+                Route::livewire('/item-groups/{group}', 'pages::admin.groups.edit')->whereNumber('group')->name('edit');
+            });
+            Route::middleware('can:'.DashboardPermission::ViewAccounts->value)->name('accounts.')->group(function (): void {
+                Route::livewire('/accounts', 'pages::admin.accounts.index')->name('index');
+                Route::livewire('/accounts/create', 'pages::admin.accounts.create')
+                    ->middleware('can:'.DashboardPermission::OpenAccounts->value)->name('create');
+                Route::livewire('/accounts/{kind}/{account}', 'pages::admin.accounts.show')
+                    ->whereIn('kind', ['personal', 'company'])->whereNumber('account')->name('show');
+            });
+            Route::livewire('/consoles', 'pages::admin.consoles')
+                ->middleware('can:'.DashboardPermission::ManagePinConsoles->value)->name('consoles');
             Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
                 Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');
                 Route::livewire('/colors/create', 'pages::admin.colors.edit')->name('colors.create');

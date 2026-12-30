@@ -1,0 +1,17 @@
+<?php
+
+use App\Models\Company;
+use Livewire\Component;
+
+new class extends Component
+{
+    public function render()
+    {
+        $player = auth()->user()->accountLink->player;
+
+        return $this->view([
+            'player' => $player,
+            'companies' => Company::query()->workedAtBy($player)->with('employees')->orderBy('name')->get(),
+        ])->title(__('dashboard.companies.title'));
+    }
+};

@@ -15,6 +15,16 @@ enum DashboardPermission: string
     case ViewPlots = 'plots.view';
     case ManagePlots = 'plots.manage';
     case ManageRegions = 'regions.manage';
+    case ViewCompanies = 'companies.view';
+    case ManageCompanies = 'companies.manage';
+    case ManageEmployees = 'companies.employees';
+    case ManageProducts = 'companies.products';
+    case ManageWholesalers = 'companies.wholesale';
+    case MessageCompanies = 'companies.messages';
+    case ViewAccounts = 'accounts.view';
+    case OpenAccounts = 'accounts.open';
+    case CorrectAccounts = 'accounts.correct';
+    case ManagePinConsoles = 'pin_consoles.manage';
     case ManageLists = 'lists.manage';
     case ViewLogs = 'logs.view';
 
@@ -31,6 +41,16 @@ enum DashboardPermission: string
             self::ViewPlots => 'View plots',
             self::ManagePlots => 'Manage plots',
             self::ManageRegions => 'Manage cities and regions',
+            self::ViewCompanies => 'View companies',
+            self::ManageCompanies => 'Register and close companies, and change their owner',
+            self::ManageEmployees => 'Change the employees of companies',
+            self::ManageProducts => 'Choose the products of companies and manage item groups',
+            self::ManageWholesalers => 'Choose which companies are wholesalers',
+            self::MessageCompanies => 'Send messages to companies',
+            self::ViewAccounts => 'View bank accounts',
+            self::OpenAccounts => 'Open bank accounts',
+            self::CorrectAccounts => 'Correct balances',
+            self::ManagePinConsoles => 'Turn PIN consoles on and off',
             self::ManageLists => 'Manage chat colors and countries',
             self::ViewLogs => 'View logs',
         };

@@ -21,6 +21,12 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `company_bank_accounts`, `company_bank_transactions` | Money of companies |
 | `bank_cards` | Cards the bank issued |
 | `pin_consoles` | Blocks in plots of companies where players pay with their card |
+| `company_products`, `company_stock_changes` | What companies sell, with the stock and its history |
+| `company_sales`, `company_sale_items` | Sales of companies and the payment for each |
+| `company_earnings`, `company_payouts` | Salaries and tips, and the weeks that are paid |
+| `wholesale_orders`, `wholesale_order_items` | Orders of companies at wholesalers |
+| `company_notifications` | What the owner and managers of a company should know |
+| `item_groups`, `item_group_items` | Lists to add many products to a company at once |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
 | `placed_items` | Catalog items that players placed in the world |
@@ -87,7 +93,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - A player can have several `checking` and `savings` accounts. `name` is optional and unique per player.
 - A company has an account named `Main`, made together with the company, and can have more. Names are unique per company.
 - Every balance change needs a row in `bank_transactions` or `company_bank_transactions`, in the same database
-  transaction. Never edit a balance directly; correct it with such a row.
+  transaction. Never edit a balance directly; correct it with such a row. A correction by staff is a transfer with
+  `data.correction` and a key that starts with `correction:`.
 - Balances are unsigned, so the database refuses to spend money that is not there.
 - `company_bank_transactions.player_uuid` is the player who used the account.
 - `idempotency_key` is unique per account, so the same transaction cannot be stored twice.
@@ -99,6 +106,48 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - A row in `pin_consoles` only works while its plot belongs to the same company. It is removed together with the plot.
 - Cash is an item in an inventory and has no account. The notes and coins are in `items`, and `data.cash.cents` is their
   value. Never change the value of an existing note or coin; the items that players already have keep the old one.
+
+## Shops
+
+Only the Dashboard uses these tables. The stock is administrative: no items move in the game.
+
+- Lock the row in `companies` before changing products, stock or sales, as the actions in `app/Actions/Shop` do.
+- Staff choose the products and `base_price`. The owner and managers choose `price` and the limits of the stock.
+- `company_sales.customer_player_uuid` is the player who buys. It is empty for sales from before the column existed.
+- `company_products.stock` never changes without a row in `company_stock_changes`. Those rows are never changed or removed.
+- `company_sale_items.price` is the price at the time of the sale.
+- A sale takes its items from the stock at once, and gives them back when it is cancelled.
+- A sale is open until `paid_at` or `cancelled_at` is set. `company_bank_transaction_id` is the PIN payment. It is unique,
+  so one payment never pays for two sales. It can be higher than `total`.
+- Cities stores who paid in `company_bank_transactions.data`, as `customer_player_uuid`. `player_uuid` is the employee who
+  asked for the payment.
+- A company gets a copy of an item group, so later changes of the group do not reach it.
+
+## Salaries and tips
+
+The Dashboard fills `company_earnings` and `company_payouts`. Cities only reads `company_earnings`, because a company with
+unpaid earnings cannot be closed.
+
+- A row in `company_earnings` is made when a sale is paid. Its amount never changes, also not with another percentage.
+- `week_start` is the Monday of the week in Dutch time.
+- `company_employees.salary_percentage` is empty when `companies.salary_percentage` counts.
+- `company_payouts` has one row per person and week. The money is a `transfer_out` on the first account of the company and a
+  `transfer_in` on the oldest checking account of the player, both with the key `salary:{company}:{week}:{player}`.
+- `company_sales.after_transaction_id` is the last transaction of the company when the sale was made. Only a newer payment
+  can pay for the sale, so an old payment never becomes a tip.
+
+## Wholesale and notifications
+
+The Dashboard fills these tables. Cities only reads `wholesale_orders`, because a company with open orders cannot be closed.
+
+- Lock both companies before changing an order, the one with the lowest ID first. Cities uses the same order.
+- An order is open until `delivered_at` or `cancelled_at` is set. **The money of an open order is in no account.** `total` says
+  how much it is.
+- The first account of the buyer gets a `payment` when ordering and a `refund` when it is cancelled. The first account of the
+  wholesaler gets a `transfer_in` when the items are handed over. The keys are `order:{id}:payment`, `order:{id}:refund` and
+  `order:{id}:delivery`.
+- `company_products.max_per_order` only counts for a wholesaler. Empty means no limit.
+- `company_notifications` has one row per product at most, with `item_id`.
 
 ## Items and grants
 

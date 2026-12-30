@@ -1,7 +1,7 @@
-@props(['route', 'icon', 'active' => $route])
+@props(['route', 'icon', 'active' => $route, 'params' => []])
 
 <a
-    href="{{ route($route) }}"
+    href="{{ route($route, $params) }}"
     title="{{ $slot }}"
     @if (request()->routeIs($active)) aria-current="page" @endif
     @class([
