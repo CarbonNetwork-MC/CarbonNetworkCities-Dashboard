@@ -2,6 +2,10 @@
     $user = auth()->user();
     $player = $user->accountLink?->player;
     $adminGroups = $player ? App\Support\AdminMenu::for($user) : [];
+    // The company whose pages are open. Those pages check the access themselves.
+    $company = $player && request()->routeIs('companies.*') && request()->route('company')
+        ? App\Models\Company::query()->workedAtBy($player)->with('employees')->find(request()->route('company'))
+        : null;
     $row = 'flex w-full items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-200';
 @endphp
 
@@ -52,7 +56,17 @@
         @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
             <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
-            <x-nav-item route="companies.index" active="companies.*" icon="briefcase">{{ __('dashboard.companies.title') }}</x-nav-item>
+            <x-nav-item route="companies.index" icon="briefcase">{{ __('dashboard.companies.title') }}</x-nav-item>
+            @if ($company)
+                <x-nav-group :label="$company->name" icon="building" :active="true">
+                    <x-nav-item route="companies.show" :params="[$company->id]" :active="['companies.show', 'companies.account']" icon="home">{{ __('dashboard.companies.overview') }}</x-nav-item>
+                    <x-nav-item route="companies.sales" :params="[$company->id]" :active="['companies.sales', 'companies.sale', 'companies.sell']" icon="cash">{{ __('dashboard.shop.sales') }}</x-nav-item>
+                    <x-nav-item route="companies.products" :params="[$company->id]" :active="['companies.products', 'companies.product']" icon="list">{{ __('dashboard.shop.products') }}</x-nav-item>
+                    @if ($company->roleOf($player) !== 'employee')
+                        <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
+                    @endif
+                </x-nav-group>
+            @endif
             @if ($adminGroups)
                 <div class="mt-auto border-t border-zinc-200 py-3 dark:border-zinc-800">
                     <x-nav-item route="admin.index" active="admin.*" icon="shield">{{ __('dashboard.admin') }}</x-nav-item>

@@ -41,6 +41,14 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::livewire('/companies/{company}', 'pages::companies.show')->whereNumber('company')->name('companies.show');
         Route::livewire('/companies/{company}/accounts/{account}', 'pages::companies.account')
             ->whereNumber(['company', 'account'])->name('companies.account');
+        Route::prefix('companies/{company}')->name('companies.')->whereNumber('company')->group(function (): void {
+            Route::livewire('/products', 'pages::companies.products')->name('products');
+            Route::livewire('/products/{product}', 'pages::companies.product')->whereNumber('product')->name('product');
+            Route::livewire('/stock', 'pages::companies.stock')->name('stock');
+            Route::livewire('/sales', 'pages::companies.sales')->name('sales');
+            Route::livewire('/sales/create', 'pages::companies.sell')->name('sell');
+            Route::livewire('/sales/{sale}', 'pages::companies.sale')->whereNumber('sale')->name('sale');
+        });
 
         Route::redirect('/grants', '/admin/grants');
 
