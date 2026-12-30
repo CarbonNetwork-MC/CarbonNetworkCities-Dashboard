@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property array<string, mixed>|null $data
+ */
 #[Fillable([
     'internal_id',
     'category_id',
@@ -22,6 +25,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Item extends Model
 {
     use HasImmutableAttributes;
+
+    private const COC_CARD = 'carbonnetwork:coc_card';
+
+    /**
+     * Whether staff may set the item ready for a player. Cards belong to an account or a company, and money must come
+     * from a bank account. ItemGiveService in Cities has the same rule.
+     */
+    public function isGrantable(): bool
+    {
+        return $this->enabled
+            && $this->internal_id !== self::COC_CARD
+            && ! isset($this->data['cash'])
+            && ! isset($this->data['account_reference']);
+    }
+
+    /** Returns the name without the colors of Minecraft. */
+    public function plainName(): string
+    {
+        return strip_tags($this->display_name);
+    }
 
     /**
      * @return array<string, string>

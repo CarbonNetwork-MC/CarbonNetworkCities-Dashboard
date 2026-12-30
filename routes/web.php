@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\DashboardPermission;
 use App\Http\Controllers\AccountLinkController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\GrantController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +44,13 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
     // Every other page needs a linked player.
     Route::middleware('linked')->group(function (): void {
         Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+        Route::get('/grants', [GrantController::class, 'index'])
+            ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants.index');
+        Route::middleware('can:'.DashboardPermission::ManageGrants->value)->group(function (): void {
+            Route::post('/grants', [GrantController::class, 'store'])->name('grants.store');
+            Route::delete('/grants/{grant}', [GrantController::class, 'destroy'])->whereNumber('grant')->name('grants.destroy');
+        });
     });
 });
 

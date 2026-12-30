@@ -46,6 +46,33 @@ return [
         'password_saved' => 'Je wachtwoord is gewijzigd.',
     ],
 
+    'grants' => [
+        'title' => 'Grants',
+        'add' => 'Grant toevoegen',
+        'player' => 'Speler',
+        'item' => 'Item',
+        'quantity' => 'Aantal',
+        'help' => 'De speler haalt het item op met /grants in Cities. Een speler die nu online is, krijgt bericht bij de volgende join.',
+        'submit' => 'Grant toevoegen',
+        'search' => 'Speler zoeken',
+        'status' => 'Status',
+        'statuses' => [
+            'unclaimed' => 'Niet opgehaald',
+            'claimed' => 'Opgehaald',
+            'all' => 'Alle',
+        ],
+        'filter' => 'Filteren',
+        'none' => 'Geen grants gevonden.',
+        'added_on' => 'Toegevoegd op',
+        'remove' => 'Intrekken',
+        'remove_confirm' => 'Ja, intrekken',
+        'added' => 'Het item staat klaar voor **:username**.',
+        'removed' => 'De grant is ingetrokken.',
+        'not_removable' => 'Deze grant is al opgehaald of ingetrokken.',
+        'player_not_found' => 'Deze speler heeft nog nooit op Cities gespeeld.',
+        'item_unavailable' => 'Dit item kan niet worden klaargezet.',
+    ],
+
     'auth' => [
         'name' => 'Naam',
         'email' => 'E-mailadres',

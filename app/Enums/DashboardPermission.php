@@ -10,6 +10,8 @@ enum DashboardPermission: string
     case ManageRoles = 'roles.manage';
     case ViewPlayers = 'players.view';
     case ManagePlayers = 'players.manage';
+    case ViewGrants = 'grants.view';
+    case ManageGrants = 'grants.manage';
 
     public function displayName(): string
     {
@@ -19,6 +21,8 @@ enum DashboardPermission: string
             self::ManageRoles => 'Manage roles',
             self::ViewPlayers => 'View players',
             self::ManagePlayers => 'Manage players',
+            self::ViewGrants => 'View grants',
+            self::ManageGrants => 'Add and remove grants',
         };
     }
 }

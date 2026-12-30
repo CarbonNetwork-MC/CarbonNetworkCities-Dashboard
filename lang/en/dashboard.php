@@ -46,6 +46,33 @@ return [
         'password_saved' => 'Your password is changed.',
     ],
 
+    'grants' => [
+        'title' => 'Grants',
+        'add' => 'Add a grant',
+        'player' => 'Player',
+        'item' => 'Item',
+        'quantity' => 'Quantity',
+        'help' => 'The player claims the item with /grants in Cities. A player who is online now is told at the next join.',
+        'submit' => 'Add grant',
+        'search' => 'Search player',
+        'status' => 'Status',
+        'statuses' => [
+            'unclaimed' => 'Unclaimed',
+            'claimed' => 'Claimed',
+            'all' => 'All',
+        ],
+        'filter' => 'Filter',
+        'none' => 'No grants found.',
+        'added_on' => 'Added on',
+        'remove' => 'Remove',
+        'remove_confirm' => 'Yes, remove',
+        'added' => 'The item is ready for **:username**.',
+        'removed' => 'The grant is removed.',
+        'not_removable' => 'This grant is already claimed or removed.',
+        'player_not_found' => 'This player has never played on Cities.',
+        'item_unavailable' => 'This item cannot be granted.',
+    ],
+
     'auth' => [
         'name' => 'Name',
         'email' => 'Email address',
