@@ -117,6 +117,11 @@ prices. An item with a `tool` object in its data is a tool: `profession` and `re
 `speed` how fast it works, and with `level_reward` players receive it once as a grant when they reach that level. Run the
 migrations and `MiningSeeder` before starting Cities 0.11.0.
 
+`mine_statistics` holds per mine and hour how long players mined, the most players at once, the mined blocks and ores,
+and how many of the checked blocks were empty. `mine_item_statistics` holds the items that came out, and
+`progression_statistics` the time, blocks and experience per level. Hours are in UTC and nothing is stored per player.
+Run the migration before starting Cities 0.12.0.
+
 `MiningSeeder` adds the resources, the pickaxes and a starting balance. It keeps settings that already exist, so it can run again:
 
 ```shell
