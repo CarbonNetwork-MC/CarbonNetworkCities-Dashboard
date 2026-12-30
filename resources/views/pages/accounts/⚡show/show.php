@@ -1,7 +1,6 @@
 <?php
 
-use App\Enums\BankTransactionType;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\Transactions;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -11,8 +10,6 @@ use Livewire\WithPagination;
 new class extends Component
 {
     use WithPagination;
-
-    private const DIRECTIONS = ['all', 'incoming', 'outgoing'];
 
     #[Locked]
     public string $accountId;
@@ -34,18 +31,10 @@ new class extends Component
     public function render()
     {
         $account = auth()->user()->accountLink->player->personalBankAccounts()->findOrFail($this->accountId);
-        if (! in_array($this->direction, self::DIRECTIONS, true)) {
-            $this->direction = 'all';
-        }
 
         return $this->view([
             'account' => $account,
-            'transactions' => $account->transactions()
-                ->when($this->direction === 'incoming', fn (Builder $query) => $query->whereNotIn('type', BankTransactionType::outgoing()))
-                ->when($this->direction === 'outgoing', fn (Builder $query) => $query->whereIn('type', BankTransactionType::outgoing()))
-                ->orderByDesc('id')
-                ->simplePaginate(25),
-            'directions' => self::DIRECTIONS,
+            'transactions' => Transactions::of($account, $this->direction),
         ])->title($account->displayName());
     }
 };

@@ -25,6 +25,21 @@ class AdminMenu
                 ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
                 ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
             ]],
+            ['map', 'dashboard.admin_groups.world', [
+                ['admin.cities.index', 'admin.cities.*', 'building', 'dashboard.world.cities.title', DashboardPermission::ManageRegions],
+                ['admin.regions.index', 'admin.regions.*', 'map', 'dashboard.world.regions.title', DashboardPermission::ManageRegions],
+                ['admin.plots.index', 'admin.plots.*', 'pin', 'dashboard.world.plots.title', DashboardPermission::ViewPlots],
+            ]],
+            ['bank', 'dashboard.admin_groups.economy', [
+                ['admin.companies.index', 'admin.companies.*', 'briefcase', 'dashboard.companies.title', DashboardPermission::ViewCompanies],
+                ['admin.groups.index', 'admin.groups.*', 'list', 'dashboard.shop.groups', DashboardPermission::ManageProducts],
+                ['admin.accounts.index', 'admin.accounts.*', 'bank', 'dashboard.accounts.title', DashboardPermission::ViewAccounts],
+                ['admin.consoles', 'admin.consoles', 'card', 'dashboard.bank.consoles.title', DashboardPermission::ManagePinConsoles],
+            ]],
+            ['box', 'dashboard.admin_groups.items', [
+                ['admin.items.index', 'admin.items.*', 'box', 'dashboard.items.title', DashboardPermission::ManageItems],
+                ['admin.categories.index', 'admin.categories.*', 'list', 'dashboard.items.categories.title', DashboardPermission::ManageItems],
+            ]],
             ['list', 'dashboard.admin_groups.lists', [
                 ['admin.colors.index', 'admin.colors.*', 'swatch', 'dashboard.lists.colors.title', DashboardPermission::ManageLists],
                 ['admin.countries.index', 'admin.countries.*', 'flag', 'dashboard.lists.countries.title', DashboardPermission::ManageLists],

@@ -20,6 +20,12 @@ class CompanyBankAccount extends Model
         ];
     }
 
+    /** The same method as for a personal account. A company account always has a name. */
+    public function displayName(): string
+    {
+        return $this->name;
+    }
+
     /** @return BelongsTo<Company, $this> */
     public function company(): BelongsTo
     {

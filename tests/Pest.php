@@ -71,3 +71,5 @@ function createPlot(string $code = 'AMS-001'): Plot
         ...$bounds,
     ]);
 }
+
+require_once __DIR__.'/shop.php';

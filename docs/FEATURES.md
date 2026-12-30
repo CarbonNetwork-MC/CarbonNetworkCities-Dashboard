@@ -58,22 +58,116 @@ Cities.
 
 ## Player overview
 
-Players with a linked account see their own data, read-only. Only Cities changes it. These are Livewire pages, which
-refresh every 10 seconds while they are open.
+Players with a linked account see their own data. Only Cities changes it, except for the products, sales,
+salaries and orders of a company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
 
 | Page | Shows |
 |---|---|
 | `/dashboard` | The player, with playtime, country, language, selected prefix and bank accounts |
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
+| `/companies` | The open companies the player owns or works at |
+| `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see notifications, amounts, bank accounts and PIN consoles |
+| `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
+| `/companies/{id}/products` | What the company sells, with the price and stock |
+| `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
+| `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
+| `/companies/{id}/orders` | For the owner and managers: what the company orders at wholesalers |
+| `/companies/{id}/orders/create` | For the owner and managers: compare wholesalers and order |
+| `/companies/{id}/orders/{id}` | An order, for the company that buys and for the wholesaler |
+| `/companies/{id}/deliveries` | For everyone who works at a wholesaler: what others order there |
+| `/companies/{id}/salaries` | For the owner and managers: what everyone earned per week, to pay it. Employees see what they earned themselves |
+| `/companies/{id}/settings` | For the owner and managers: the percentages for salaries and who gets the tips |
+| `/companies/{id}/sales` | All sales for the owner and managers, and the own sales for employees |
+| `/companies/{id}/sales/create` | A new sale |
+| `/companies/{id}/sales/{id}` | A sale, to link its payment or cancel it |
 
 - Every query starts at the linked player. The account of someone else gives the same 404 as one that does not exist.
 - An open page checks the login, the session and the link again at every refresh. `AppServiceProvider` adds the middleware
   that Livewire does not repeat by itself.
-- Staff see only their own player here as well. Company accounts are not shown.
+- Staff see only their own player here as well.
+- The role in a company is checked at every refresh, so someone who is fired loses the page at once.
 - Playtime and balances are the values that Cities saved last. Times are shown as stored, in the time zone of the
   database server.
 - `BankTransactionType::outgoing()` and `AtmHistoryMenu` in Cities have the same list, so change both together.
+
+## Shops
+
+Staff decide what a company sells and the advised price. The owner and managers choose their own price, keep the stock and
+set the limits for a warning. The actions are in `app/Actions/Shop`.
+
+1. Someone who works at the company fills in the customer and chooses the products and quantities. The
+   server calculates the total and takes the items from the stock.
+2. They copy the `/pin set` command from the page of the sale and use it at the PIN console, and the customer pays in Cities.
+3. They link the payment to the sale. A sale that is not paid can be cancelled, and the items go back to the stock.
+
+- Employees only see their own sales. They can only use payments that they asked for in the game and that the customer of
+  the sale made. The owner and managers can use every payment, and see it when someone else paid.
+- The last seven days only count paid sales, without what a customer paid extra. Employees see no amounts there.
+- Counting the stock saves nothing when the stock of a product changed while the form was open.
+- A payment can be higher than the total, but never lower, and pays for one sale only.
+- Cash, bank cards and the CoC card cannot be products, with the same rule as for grants.
+- The Dashboard does not give items to the customer. The seller hands them over in the game.
+
+## Salaries and tips
+
+People who work at a company earn a percentage of their own sales. It starts at 15% and can differ per person. What a
+customer pays above the total is a tip, for the seller or shared by everyone who works there. The actions are in
+`app/Actions/Salaries`.
+
+- The salary and tip are stored when the sale is paid. New settings only count for sales that are paid later.
+- The owner earns nothing, and neither does someone who left before the sale was paid. That money stays with the company.
+- A week runs from Monday to Sunday in Dutch time. The owner or a manager pays it when it is over, for one person or
+  everyone at once. The money goes from Main to the oldest checking account. When something is wrong, nobody is paid.
+- Someone who left is still paid for what they earned.
+- Managers cannot change their own percentage. When they change the one of the company, they keep what they had.
+- A company with unpaid salaries or tips cannot be closed, on the Dashboard and in Cities.
+
+## Item catalog
+
+Staff with `items.manage` create and change items on `/admin/items`. The actions are in `app/Actions/Items`. Every Cities
+server loads the catalog again after a change. The Dashboard must check everything that Cities checks: a server does not start
+with a mistake in food, tools or cash.
+
+- An item is regular, food or a tool. The kind and the ID never change. Cards and cash need code in Cities, so staff can only
+  change their look and category.
+- Items cannot be deleted, because players can have them in their inventory. They can be turned off, except cards, cash, the
+  starter items, items from the mines and the spoiled version of food. `ItemUsage` has these rules.
+- Names and lore can only have the colors and styles in `MiniMessage`, so the preview is correct.
+- `resources/data/materials.json` holds the materials. After an update of Paper, run `scripts/update-materials.ps1` with the
+  jar of the Paper API. It needs `javap` from a JDK.
+- `item_model` is only checked on how it is written. The Dashboard does not know the resource pack.
+- Deleting a category moves its items to another one.
+
+## Wholesale
+
+A wholesaler is a normal company that staff with `companies.wholesale` marked on `/admin/companies/{id}`. There can be many,
+each with its own products, prices, stock and highest quantity per order. The actions are in `app/Actions/Wholesale`.
+
+1. The owner or a manager compares the wholesalers and orders. They only see products that their own company sells too. One
+   form makes one order per wholesaler, or none at all when something is wrong.
+2. The items leave the stock of the wholesaler and the money leaves Main at once.
+3. Someone at the wholesaler prepares the order and marks it as ready.
+4. The owner or a manager of the buyer collects it. The employee checks the CoC card and gives the items in the game, and
+   chooses who collects on the Dashboard. The stock of the buyer goes up and the wholesaler gets the money.
+
+- The buyer can cancel until the order is ready, and the wholesaler until it is handed over. Only the owner and managers can
+  cancel. The money and the items go back.
+- An order keeps its prices. When the total changed since the page was opened, nothing is ordered.
+- A company that stops as a wholesaler gets no new orders, but can finish the open ones.
+- A company with open orders cannot be closed, on the Dashboard and in Cities. A product in an open order cannot be removed.
+- Nobody earns a salary with an order.
+
+## Notifications of companies
+
+The owner and managers see notifications on the page of their company. One of them marks a notification as read for all of
+them, and it disappears after seven days.
+
+- A product has one notification when its stock is low, critical or sold out. It goes away when the stock is fine, and is new
+  again when the stock gets worse.
+- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready or handed over, and to
+  the other company when they are cancelled.
+- Staff with `companies.messages` can send a message from `/admin/companies/{id}`. It is in the audit log.
 
 ## Grants
 
@@ -99,7 +193,12 @@ an ID, and Cities reads the rest from the database.
 |---|---|
 | `GRANT_ADDED` | Staff added a grant |
 | `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
+| `REGIONS_CHANGED` | Staff changed a city or region. Cities loads all of them again |
+| `PLOTS_CHANGED` | Staff changed a plot, its owner or its members. Cities loads all plots again |
+| `COMPANIES_CHANGED` | Staff changed a company, its owner or its employees. Cities loads all companies and plots again |
+| `PIN_CONSOLES_CHANGED` | Staff turned a PIN console on or off. Cities loads all of them again, since 0.24.4 |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
+| `ITEMS_CHANGED` | Staff changed an item or category. Cities loads the whole catalog again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
 - Without `CITIES_SYNC_STREAM`, nothing is sent. When Redis does not answer, the change is still saved and the error is
@@ -124,8 +223,18 @@ with one page for the user is shown as just that page.
 |---|---|---|
 | `/admin/users` | `users.view`, `users.manage` to change them, and `roles.manage` to give roles | Users with their player, roles and permissions |
 | `/admin/roles` | `roles.manage` | Roles with their permissions |
-| `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes and chat colors |
+| `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes, chat colors and plots |
 | `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
+| `/admin/cities` | `regions.manage` | Cities |
+| `/admin/regions` | `regions.manage` | Regions |
+| `/admin/plots` | `plots.view`, and `plots.manage` to change them | Plots with their owner, members and locks |
+| `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
+| `/admin/companies/{id}/products` | `companies.view`, and `companies.products` to change them | What a company sells |
+| `/admin/item-groups` | `companies.products` | Lists to add many products to a company at once |
+| `/admin/items` | `items.manage` | The item catalog of Cities |
+| `/admin/item-categories` | `items.manage` | The groups in the `/items` menu of Cities |
+| `/admin/accounts` | `accounts.view`, `accounts.open` to open them, and `accounts.correct` to correct a balance | Personal and company accounts with their transactions |
+| `/admin/consoles` | `pin_consoles.manage` | PIN consoles, to turn them on and off |
 | `/admin/colors` | `lists.manage` | Chat colors |
 | `/admin/countries` | `lists.manage` | Countries |
 | `/admin/languages` | `lists.manage` | Languages |
@@ -142,6 +251,25 @@ Staff can add, change and delete chat colors and countries. The rows that the se
 those colors and the code of those countries are fixed. A deleted color is also taken from the players who have it. A
 country can only be deleted when no player, city or onboarding uses it. Languages can only be viewed, because a new one needs
 texts in the plugins. The onboarding only loads countries when it starts.
+
+Staff can add cities, change the display name and country of a city, and change the display name, city and borders of a region. They
+can change the name, type, borders, teleport point, owner and members of a plot. The rules are the same as in the game: only
+an empty city, region or plot can be deleted, and the members stay when the owner changes. Regions and plots are created in
+the game, where staff can see the borders. Internal names and plot codes are fixed, and locks are only shown. The actions
+are in `app/Actions/World`.
+
+New borders are refused when they overlap another region or plot, when a plot is not completely inside one region, or when a
+fridge, placed item, lock or PIN console would be outside its plot. `AreaLock` takes the same database lock as Cities, so a
+change in the game at the same moment cannot cause an overlap. The Dashboard does not know which worlds exist.
+
+Companies follow the same rules as `/company` in the game: a name is never used twice, someone who leaves is also taken off
+the plots of the company, and a company with plots, unpaid salaries, open orders or money cannot be closed. The permissions belong to jobs, such as the
+municipality and the bank, so owners cannot hire or fire. These changes are in `company_history` instead of the audit log,
+with the player of the user who made them. The actions are in `app/Actions/Companies` and `app/Actions/Bank`.
+
+A player or company can have ten accounts. A balance is only corrected with a transaction. It needs a reason, which the
+owner of the account sees, and is shown as a transfer. The audit log has the amount and the reason. Cards are issued and PIN
+consoles are placed in the game.
 
 Every page starts with `x-page-header`, a box with the title and links to the pages above it.
 

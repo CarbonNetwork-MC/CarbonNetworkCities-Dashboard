@@ -51,6 +51,28 @@
         </x-card>
     @endif
 
+    <x-card :title="__('dashboard.players.plots')">
+        @if ($plots->isEmpty())
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.players.no_plots') }}</p>
+        @else
+            <ul class="divide-y divide-gray-200 text-sm dark:divide-gray-700">
+                @foreach ($plots as $plot)
+                    <li wire:key="plot-{{ $plot->id }}" class="flex items-center justify-between gap-4 py-3">
+                        <span class="min-w-0 [overflow-wrap:anywhere]">
+                            @if (auth()->user()->can(App\Enums\DashboardPermission::ViewPlots->value))
+                                <a href="{{ route('admin.plots.show', $plot->id) }}" class="font-medium text-green-700 hover:underline dark:text-green-400">{{ $plot->code }}</a>
+                            @else
+                                <span class="font-medium">{{ $plot->code }}</span>
+                            @endif
+                            <span class="text-gray-600 dark:text-gray-400">{{ $plot->name }}</span>
+                        </span>
+                        <span class="shrink-0 text-gray-600 dark:text-gray-400">{{ __($plot->owner_player_uuid === $player->uuid ? 'dashboard.players.plot_owner' : 'dashboard.players.plot_member') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-card>
+
     <x-card :title="__('dashboard.players.prefixes')">
         @if ($prefixes->isEmpty())
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.players.no_prefixes') }}</p>
