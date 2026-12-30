@@ -5,6 +5,7 @@ namespace App\Actions\Shop;
 use App\Enums\StockChangeReason;
 use App\Models\CompanyProduct;
 use App\Models\Player;
+use App\Support\CompanyNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -15,17 +16,22 @@ class ManageStock
      * Existing sales keep their price.
      *
      * @param  string  $price  at least zero, with at most two decimals
+     * @param  int<1, max>|null  $maxPerOrder  only counts for a wholesaler; null for no limit
      */
     public function saveSettings(
         Player $player, int $companyId, int $productId, string $price, int $preferred, int $warning, int $critical,
+        ?int $maxPerOrder = null,
     ): void {
-        DB::transaction(function () use ($player, $companyId, $productId, $price, $preferred, $warning, $critical): void {
-            self::product($player, $companyId, $productId)->update([
+        DB::transaction(function () use ($player, $companyId, $productId, $price, $preferred, $warning, $critical, $maxPerOrder): void {
+            $product = self::product($player, $companyId, $productId);
+            $product->update([
                 'price' => $price,
                 'preferred_stock' => $preferred,
                 'warning_stock' => $warning,
                 'critical_stock' => $critical,
+                'max_per_order' => $maxPerOrder,
             ]);
+            CompanyNotifications::stock($product);
         });
     }
 

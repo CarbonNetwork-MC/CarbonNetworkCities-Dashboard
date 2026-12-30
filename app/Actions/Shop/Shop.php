@@ -8,6 +8,8 @@ use App\Models\Company;
 use App\Models\CompanyProduct;
 use App\Models\CompanySale;
 use App\Models\Player;
+use App\Models\WholesaleOrder;
+use App\Support\CompanyNotifications;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
@@ -56,7 +58,7 @@ class Shop
     }
 
     /**
-     * Changes the stock and adds a row to its history.
+     * Changes the stock and adds a row to its history. Also updates the notification about low stock.
      *
      * @param  int  $quantity  less than zero to take items
      * @param  string  $field  gets the error
@@ -65,7 +67,7 @@ class Shop
      */
     public static function changeStock(
         CompanyProduct $product, Player $player, StockChangeReason $reason, int $quantity, string $field,
-        ?CompanySale $sale = null, ?string $note = null,
+        CompanySale|WholesaleOrder|null $source = null, ?string $note = null,
     ): void {
         $stock = $product->stock + $quantity;
         if ($stock < 0) {
@@ -73,8 +75,8 @@ class Shop
                 $field => __('dashboard.shop.not_enough_stock', ['item' => $product->item->plainName(), 'stock' => $product->stock]),
             ]);
         }
-        // Items of a cancelled sale always come back.
-        if ($stock > self::MAX_STOCK && $sale === null) {
+        // Items of a cancelled sale or an order always fit, because they are paid or were here before.
+        if ($stock > self::MAX_STOCK && $source === null) {
             throw ValidationException::withMessages([$field => __('dashboard.shop.too_much_stock', ['max' => self::MAX_STOCK])]);
         }
 
@@ -84,9 +86,11 @@ class Shop
             'reason' => $reason,
             'quantity' => $quantity,
             'stock_after' => $stock,
-            'company_sale_id' => $sale?->id,
+            'company_sale_id' => $source instanceof CompanySale ? $source->id : null,
+            'wholesale_order_id' => $source instanceof WholesaleOrder ? $source->id : null,
             'note' => $note,
             'player_uuid' => $player->uuid,
         ]);
+        CompanyNotifications::stock($product);
     }
 }

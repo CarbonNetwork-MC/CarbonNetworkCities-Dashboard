@@ -7,6 +7,7 @@ use App\Enums\AuditSource;
 use App\Models\AuditLog;
 use App\Models\ChatColor;
 use App\Models\City;
+use App\Models\Company;
 use App\Models\CompanyBankAccount;
 use App\Models\CompanyProduct;
 use App\Models\Country;
@@ -20,7 +21,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-/** Records changes of users, roles, players, lists, cities, regions, plots, bank accounts, PIN consoles, products and item groups. The email address of a user is never recorded. */
+/** Records changes of users, roles, players, lists, cities, regions, plots, bank accounts, PIN consoles, companies, products and item groups. The email address of a user is never recorded. */
 class StaffAudit
 {
     /**
@@ -31,7 +32,7 @@ class StaffAudit
     public static function record(
         ?User $actor,
         AuditAction $action,
-        User|Role|Player|ChatColor|Country|City|Region|Plot|PersonalBankAccount|CompanyBankAccount|PinConsole|CompanyProduct|ItemGroup $subject,
+        User|Role|Player|ChatColor|Country|City|Region|Plot|PersonalBankAccount|CompanyBankAccount|PinConsole|Company|CompanyProduct|ItemGroup $subject,
         ?array $before = null,
         ?array $after = null,
         ?string $playerUuid = null,

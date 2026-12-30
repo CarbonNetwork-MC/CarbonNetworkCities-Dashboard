@@ -19,6 +19,8 @@ enum DashboardPermission: string
     case ManageCompanies = 'companies.manage';
     case ManageEmployees = 'companies.employees';
     case ManageProducts = 'companies.products';
+    case ManageWholesalers = 'companies.wholesale';
+    case MessageCompanies = 'companies.messages';
     case ViewAccounts = 'accounts.view';
     case OpenAccounts = 'accounts.open';
     case CorrectAccounts = 'accounts.correct';
@@ -43,6 +45,8 @@ enum DashboardPermission: string
             self::ManageCompanies => 'Register and close companies, and change their owner',
             self::ManageEmployees => 'Change the employees of companies',
             self::ManageProducts => 'Choose the products of companies and manage item groups',
+            self::ManageWholesalers => 'Choose which companies are wholesalers',
+            self::MessageCompanies => 'Send messages to companies',
             self::ViewAccounts => 'View bank accounts',
             self::OpenAccounts => 'Open bank accounts',
             self::CorrectAccounts => 'Correct balances',

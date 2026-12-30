@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['company_id', 'item_id', 'reason', 'quantity', 'stock_after', 'company_sale_id', 'note', 'player_uuid'])]
+#[Fillable(['company_id', 'item_id', 'reason', 'quantity', 'stock_after', 'company_sale_id', 'wholesale_order_id', 'note', 'player_uuid'])]
 class CompanyStockChange extends Model
 {
     public const UPDATED_AT = null;

@@ -9,7 +9,9 @@ use App\Models\CompanyProduct;
 use App\Models\Item;
 use App\Models\ItemGroup;
 use App\Models\User;
+use App\Models\WholesaleOrder;
 use App\Support\StaffAudit;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -84,7 +86,7 @@ class ChangeProducts
     /**
      * Removes a product. The sales and the history of the stock stay.
      *
-     * @throws ValidationException when there is stock left, or an open sale that can still give stock back
+     * @throws ValidationException when there is stock left, or an open sale or order that can still change the stock
      */
     public function remove(User $actor, int $companyId, int $productId): void
     {
@@ -92,11 +94,15 @@ class ChangeProducts
             $product = self::product($companyId, $productId);
             $inOpenSale = $product->company->sales()->whereNull('paid_at')->whereNull('cancelled_at')
                 ->whereRelation('items', 'item_id', $product->item_id)->exists();
-            if ($product->stock > 0 || $inOpenSale) {
+            $inOpenOrder = WholesaleOrder::query()->open()->whereRelation('items', 'item_id', $product->item_id)
+                ->where(fn (Builder $query) => $query->where('buyer_company_id', $companyId)->orWhere('wholesaler_company_id', $companyId))
+                ->exists();
+            if ($product->stock > 0 || $inOpenSale || $inOpenOrder) {
                 throw ValidationException::withMessages(['product' => __('dashboard.shop.still_used')]);
             }
 
             $before = self::values($product);
+            $product->company->notifications()->where('item_id', $product->item_id)->delete();
             $product->delete();
             StaffAudit::record($actor, AuditAction::CompanyProductRemoved, $product, before: $before);
         });

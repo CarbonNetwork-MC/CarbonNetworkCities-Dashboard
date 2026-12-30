@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $salary_percentage
  * @property TipScheme $tip_scheme
  */
-#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'salary_percentage', 'tip_scheme', 'closed_at'])]
+#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'is_wholesaler', 'salary_percentage', 'tip_scheme', 'closed_at'])]
 class Company extends Model
 {
     protected function casts(): array
@@ -24,6 +24,7 @@ class Company extends Model
         return [
             'salary_percentage' => 'decimal:2',
             'tip_scheme' => TipScheme::class,
+            'is_wholesaler' => 'boolean',
             'closed_at' => 'datetime',
         ];
     }
@@ -115,6 +116,32 @@ class Company extends Model
     public function stockChanges(): HasMany
     {
         return $this->hasMany(CompanyStockChange::class);
+    }
+
+    /**
+     * What this company orders at wholesalers.
+     *
+     * @return HasMany<WholesaleOrder, $this>
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(WholesaleOrder::class, 'buyer_company_id');
+    }
+
+    /**
+     * What other companies order here.
+     *
+     * @return HasMany<WholesaleOrder, $this>
+     */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(WholesaleOrder::class, 'wholesaler_company_id');
+    }
+
+    /** @return HasMany<CompanyNotification, $this> */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(CompanyNotification::class);
     }
 
     /** @return HasMany<CompanyEarning, $this> */
