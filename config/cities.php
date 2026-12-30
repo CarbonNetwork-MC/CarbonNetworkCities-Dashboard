@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // The Redis stream of the Cities servers, `redis.streams.sync` in their config.yml. Empty sends nothing.
+    'sync_stream' => env('CITIES_SYNC_STREAM'),
+
     'starter' => [
         'account' => [
             'type' => 'checking',
