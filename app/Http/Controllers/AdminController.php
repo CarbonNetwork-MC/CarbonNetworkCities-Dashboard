@@ -11,9 +11,9 @@ class AdminController extends Controller
     /** Opens the first page for staff that the user may see. */
     public function __invoke(Request $request): RedirectResponse
     {
-        $pages = AdminMenu::for($request->user());
-        abort_if($pages === [], 403);
+        $groups = AdminMenu::for($request->user());
+        abort_if($groups === [], 403);
 
-        return redirect()->route($pages[0]['route']);
+        return redirect()->route($groups[0]['pages'][0]['route']);
     }
 }

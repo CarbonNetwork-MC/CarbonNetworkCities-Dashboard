@@ -9,6 +9,10 @@ return [
     'welcome' => 'Welcome, :name',
 
     'admin' => 'Administration',
+    'admin_groups' => [
+        'access' => 'Access',
+        'players' => 'Player management',
+    ],
     'back_to_dashboard' => 'Back to Dashboard',
     'breadcrumbs' => 'You are here',
     'cancel' => 'Cancel',

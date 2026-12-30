@@ -116,7 +116,8 @@ This language is separate from the language of the player in Cities.
 
 Pages for staff have their own sidebar and an address that starts with `/admin`. The menu item "Administration" is only
 visible to users who may open at least one of these pages, and opens the first one. Every page needs its own permission
-and a linked player. `app/Support/AdminMenu.php` lists the pages in the sidebar.
+and a linked player. `app/Support/AdminMenu.php` lists the pages in the sidebar, in groups that open and close. A group
+with one page for the user is shown as just that page.
 
 | Page | Permission | Shows |
 |---|---|---|

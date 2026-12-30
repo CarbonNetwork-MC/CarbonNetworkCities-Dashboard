@@ -1,7 +1,7 @@
 @php
     $user = auth()->user();
     $player = $user->accountLink?->player;
-    $adminPages = $player ? App\Support\AdminMenu::for($user) : [];
+    $adminGroups = $player ? App\Support\AdminMenu::for($user) : [];
     $row = 'flex w-full items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-200';
 @endphp
 
@@ -38,13 +38,21 @@
         @if ($player && request()->routeIs('admin.*'))
             <x-nav-item route="dashboard" icon="chevron-left">{{ __('dashboard.back_to_dashboard') }}</x-nav-item>
             <hr class="border-zinc-200 dark:border-zinc-800">
-            @foreach ($adminPages as $page)
-                <x-nav-item :route="$page['route']" :active="$page['active']" :icon="$page['icon']">{{ $page['label'] }}</x-nav-item>
+            @foreach ($adminGroups as $group)
+                @if (count($group['pages']) === 1)
+                    <x-nav-item :route="$group['pages'][0]['route']" :active="$group['pages'][0]['active']" :icon="$group['pages'][0]['icon']">{{ $group['pages'][0]['label'] }}</x-nav-item>
+                @else
+                    <x-nav-group :label="$group['label']" :icon="$group['icon']" :active="$group['active']">
+                        @foreach ($group['pages'] as $page)
+                            <x-nav-item :route="$page['route']" :active="$page['active']" :icon="$page['icon']">{{ $page['label'] }}</x-nav-item>
+                        @endforeach
+                    </x-nav-group>
+                @endif
             @endforeach
         @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
             <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
-            @if ($adminPages)
+            @if ($adminGroups)
                 <div class="mt-auto border-t border-zinc-200 py-3 dark:border-zinc-800">
                     <x-nav-item route="admin.index" active="admin.*" icon="shield">{{ __('dashboard.admin') }}</x-nav-item>
                 </div>

@@ -9,6 +9,10 @@ return [
     'welcome' => 'Welkom, :name',
 
     'admin' => 'Beheer',
+    'admin_groups' => [
+        'access' => 'Toegang',
+        'players' => 'Spelersbeheer',
+    ],
     'back_to_dashboard' => 'Terug naar Dashboard',
     'breadcrumbs' => 'Je bent hier',
     'cancel' => 'Annuleren',

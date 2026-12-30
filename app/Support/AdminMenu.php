@@ -9,23 +9,41 @@ use App\Models\User;
 class AdminMenu
 {
     /**
-     * Returns the pages that the user may open, in the order of the menu.
+     * Returns the groups with pages that the user may open, in the order of the menu. A group with one page is shown as
+     * just that page.
      *
-     * @return list<array{route: string, active: string, icon: string, label: string}>
+     * @return list<array{icon: string, label: string, active: bool, pages: non-empty-list<array{route: string, active: string, icon: string, label: string}>}>
      */
     public static function for(User $user): array
     {
-        $pages = [
-            ['admin.users.index', 'admin.users.*', 'users', 'dashboard.users.title', DashboardPermission::ViewUsers],
-            ['admin.roles.index', 'admin.roles.*', 'shield', 'dashboard.roles.title', DashboardPermission::ManageRoles],
-            ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
-            ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
-            ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
+        $groups = [
+            ['shield', 'dashboard.admin_groups.access', [
+                ['admin.users.index', 'admin.users.*', 'users', 'dashboard.users.title', DashboardPermission::ViewUsers],
+                ['admin.roles.index', 'admin.roles.*', 'shield', 'dashboard.roles.title', DashboardPermission::ManageRoles],
+            ]],
+            ['user', 'dashboard.admin_groups.players', [
+                ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
+                ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
+            ]],
+            ['document', 'dashboard.logs.title', [
+                ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
+            ]],
         ];
         $allowed = [];
-        foreach ($pages as [$route, $active, $icon, $label, $permission]) {
-            if ($user->can($permission->value)) {
-                $allowed[] = ['route' => $route, 'active' => $active, 'icon' => $icon, 'label' => __($label)];
+        foreach ($groups as [$groupIcon, $groupLabel, $rows]) {
+            $pages = [];
+            foreach ($rows as [$route, $active, $icon, $label, $permission]) {
+                if ($user->can($permission->value)) {
+                    $pages[] = ['route' => $route, 'active' => $active, 'icon' => $icon, 'label' => __($label)];
+                }
+            }
+            if ($pages !== []) {
+                $allowed[] = [
+                    'icon' => $groupIcon,
+                    'label' => __($groupLabel),
+                    'active' => request()->routeIs(array_column($pages, 'active')),
+                    'pages' => $pages,
+                ];
             }
         }
 
