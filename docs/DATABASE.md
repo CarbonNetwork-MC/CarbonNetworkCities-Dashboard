@@ -26,6 +26,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `placed_items` | Catalog items that players placed in the world |
 | `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
 | `elevator_floors` | The floors that elevators stop at |
+| `transport_destinations`, `boarding_areas`, `ticket_npcs` | Destinations with a timetable, the areas where players board, and the NPCs with the tickets |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -116,7 +117,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 
 - `teleport_points.server_name` is the name of the server in Velocity. Cities fills it in with its own `server-name`.
 - `teleporters` holds the block of the pressure plate. One point can have many teleporters.
-- A point with teleporters cannot be deleted.
+- A point with teleporters or transport destinations cannot be deleted.
 - Cities servers keep both tables in memory. Change them with `/teleporter` in the game.
 
 ## Elevators
@@ -125,6 +126,18 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - Floors are not linked to each other. Players travel to the nearest floor straight above or below them.
 - Floors never overlap. Any program that adds one must take the database lock `cities_regions` first.
 - Cities servers keep the table in memory. Change it with `/elevator` in the game.
+
+## Transport
+
+- `transport_destinations` leave every `interval_minutes`, counted from `first_minute` after midnight. The first is 1 to
+  1440 and the second is less than the first. This is the real time in the time zone of `game_clock`.
+- `color` is the name of a Minecraft color or `#rrggbb`, and `icon_material` a Bukkit material.
+- `boarding_areas` belong to one destination and are removed with it. Both corners belong to the area. Areas of different
+  destinations can overlap.
+- `ticket_npcs` sell the tickets of every destination that leaves from their server. `skin_value` and `skin_signature`
+  come from Mojang and are only valid together.
+- Tickets are not stored. Everything about a ticket is on the item itself.
+- Cities servers keep the tables in memory. Change them with `/transport` in the game.
 
 ## Inventories
 
