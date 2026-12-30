@@ -320,6 +320,47 @@ it('refuses payments that do not belong to the sale', function () {
     expect($sale->refresh()->status())->toBe('paid');
 });
 
+it('lets an employee only use payments of the customer', function () {
+    $company = shop();
+    $sale = sale($company, shopProduct($company));
+    $other = pinPayment($company, '6.00', payer: 'Friend');
+    shopPage(seller($company), 'sale', $company, ['sale' => $sale->id])->assertSee(__('dashboard.shop.waiting'))
+        ->call('pay', $other->id)->assertHasErrors('sale');
+    expect($sale->refresh()->status())->toBe('open');
+
+    $payment = pinPayment($company, '7.25');
+    shopPage(seller($company), 'sale', $company, ['sale' => $sale->id])->assertSee(['€7.25', '€2.25'])->assertDontSee('€6.00')
+        ->call('pay', $payment->id)->assertHasNoErrors();
+    expect($sale->refresh()->payment->is($payment))->toBeTrue();
+});
+
+it('shows managers the payments of the customer first and warns for others', function () {
+    $company = shop();
+    $sale = sale($company, shopProduct($company));
+    $payment = pinPayment($company, '5.00');
+    $others = collect(range(1, 10))->map(fn () => pinPayment($company, '6.00', payer: 'Friend'));
+    $warning = __('dashboard.shop.other_payer', ['player' => 'Friend']);
+
+    $page = shopPage($company->owner, 'sale', $company, ['sale' => $sale->id])->assertSee($warning);
+    expect($page->viewData('payments')->pluck('id')->all())
+        ->toBe([$payment->id, ...$others->reverse()->take(9)->pluck('id')->all()])
+        ->and($page->viewData('payments')->first())->toMatchArray(['tip' => null, 'otherPayer' => null]);
+    $page->call('pay', $others->last()->id)->assertHasNoErrors();
+    expect($sale->refresh()->status())->toBe('paid');
+});
+
+it('accepts every payer for an old sale without a customer', function () {
+    $company = shop();
+    $sale = sale($company, shopProduct($company));
+    $sale->update(['customer_player_uuid' => null]);
+    $payment = pinPayment($company, '5.00', payer: 'Friend');
+
+    shopPage(seller($company), 'sale', $company, ['sale' => $sale->id])
+        ->assertDontSee(__('dashboard.shop.other_payer', ['player' => 'Friend']))
+        ->call('pay', $payment->id)->assertHasNoErrors();
+    expect($sale->refresh()->status())->toBe('paid');
+});
+
 it('puts the items back when a sale is cancelled', function () {
     $company = shop();
     $product = shopProduct($company);

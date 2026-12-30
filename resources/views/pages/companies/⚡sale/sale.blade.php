@@ -73,12 +73,18 @@
             @else
                 <ul class="mt-2 divide-y divide-gray-200 text-sm dark:divide-gray-700">
                     @foreach ($payments as $payment)
-                        <li wire:key="payment-{{ $payment->id }}" class="flex items-center justify-between gap-4 py-3">
-                            <span>
-                                <x-money :amount="$payment->amount" class="font-medium" />
-                                <span class="block text-gray-600 dark:text-gray-400">{{ $payment->created_at?->format('d-m-Y H:i') }} · {{ $payment->player->username ?? '–' }}</span>
+                        <li wire:key="payment-{{ $payment['id'] }}" class="flex items-center justify-between gap-4 py-3">
+                            <span class="min-w-0">
+                                <x-money :amount="$payment['amount']" class="font-medium" />
+                                @if ($payment['tip'])
+                                    · {{ __('dashboard.salary.tip') }} <x-money :amount="$payment['tip']" />
+                                @endif
+                                <span class="block text-gray-600 dark:text-gray-400">{{ $payment['details'] }}</span>
+                                @if ($payment['otherPayer'])
+                                    <span class="block font-medium text-red-600 dark:text-red-400">{{ __('dashboard.shop.other_payer', ['player' => $payment['otherPayer']]) }}</span>
+                                @endif
                             </span>
-                            <button type="button" wire:click="pay({{ $payment->id }})" class="shrink-0 cursor-pointer font-medium text-green-700 hover:underline dark:text-green-400">{{ __('dashboard.shop.link_payment') }}</button>
+                            <button type="button" wire:click="pay({{ $payment['id'] }})" class="shrink-0 cursor-pointer font-medium text-green-700 hover:underline dark:text-green-400">{{ __('dashboard.shop.link_payment') }}</button>
                         </li>
                     @endforeach
                 </ul>

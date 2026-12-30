@@ -117,6 +117,8 @@ Only the Dashboard uses these tables. The stock is administrative: no items move
 - A sale takes its items from the stock at once, and gives them back when it is cancelled.
 - A sale is open until `paid_at` or `cancelled_at` is set. `company_bank_transaction_id` is the PIN payment. It is unique,
   so one payment never pays for two sales. It can be higher than `total`.
+- Cities stores who paid in `company_bank_transactions.data`, as `customer_player_uuid`. `player_uuid` is the employee who
+  asked for the payment.
 - A company gets a copy of an item group, so later changes of the group do not reach it.
 
 ## Salaries and tips

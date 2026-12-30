@@ -87,10 +87,11 @@ function sale(Company $company, CompanyProduct $product, int $quantity = 2, ?Pla
         ->handle($player ?? seller($company), $company->id, $customer, [$product->id => $quantity], (string) Str::uuid());
 }
 
-function pinPayment(Company $company, string $amount, ?Player $player = null, string $type = 'payment_received'): CompanyBankTransaction
+function pinPayment(Company $company, string $amount, ?Player $player = null, string $type = 'payment_received', string $payer = 'Buyer'): CompanyBankTransaction
 {
     return $company->bankAccounts()->firstOrFail()->transactions()->create([
         'type' => $type, 'amount' => $amount, 'balance_after' => '100.00', 'idempotency_key' => (string) Str::uuid(),
         'player_uuid' => ($player ?? seller($company))->uuid, 'description' => 'PIN',
+        'data' => ['pin_console_id' => 1, 'customer_player_uuid' => customer($payer)->uuid],
     ]);
 }

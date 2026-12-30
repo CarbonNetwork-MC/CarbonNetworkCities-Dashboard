@@ -97,8 +97,8 @@ set the limits for a warning. The actions are in `app/Actions/Shop`.
 2. They copy the `/pin set` command from the page of the sale and use it at the PIN console, and the customer pays in Cities.
 3. They link the payment to the sale. A sale that is not paid can be cancelled, and the items go back to the stock.
 
-- Employees only see their own sales, and can only use payments that they asked for in the game. The owner and managers can
-  use every payment of the company.
+- Employees only see their own sales. They can only use payments that they asked for in the game and that the customer of
+  the sale made. The owner and managers can use every payment, and see it when someone else paid.
 - The last seven days only count paid sales, without what a customer paid extra. Employees see no amounts there.
 - Counting the stock saves nothing when the stock of a product changed while the form was open.
 - A payment can be higher than the total, but never lower, and pays for one sale only.

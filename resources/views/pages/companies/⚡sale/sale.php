@@ -2,8 +2,12 @@
 
 use App\Actions\Shop\FinishSale;
 use App\Models\Company;
+use App\Models\CompanyBankTransaction;
+use App\Models\CompanySale;
 use App\Models\Player;
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Masmerise\Toaster\Toaster;
@@ -11,6 +15,8 @@ use Masmerise\Toaster\Toaster;
 /** Shows a sale and links it to the payment in the game. */
 new class extends Component
 {
+    private const SHOWN_PAYMENTS = 10;
+
     #[Locked]
     public string $companyId;
 
@@ -48,10 +54,37 @@ new class extends Component
             'company' => $company,
             'sale' => $sale,
             'isOpen' => $isOpen,
-            'payments' => $isOpen
-                ? FinishSale::payments($company, $player, $sale)->with('player')->orderByDesc('id')->limit(10)->get()
-                : collect(),
+            'payments' => $isOpen ? $this->payments($company, $player, $sale) : collect(),
         ])->title(__('dashboard.shop.sale').' #'.$sale->id);
+    }
+
+    /**
+     * Shows the newest payments of the customer first, and then those of others.
+     *
+     * @return Collection<int, array{id: int, amount: string, tip: string|null, details: string, otherPayer: string|null}>
+     */
+    private function payments(Company $company, Player $player, CompanySale $sale): Collection
+    {
+        $query = FinishSale::payments($company, $player, $sale)->with('player')->orderByDesc('id');
+        $payments = $query->clone()->where(FinishSale::PAYER, $sale->customer_player_uuid)->limit(self::SHOWN_PAYMENTS)->get();
+        $payments = $payments->concat(
+            $query->whereKeyNot($payments->modelKeys())->limit(self::SHOWN_PAYMENTS - $payments->count())->get(),
+        );
+        $payers = Player::query()->whereIn('uuid', $payments->pluck('data.customer_player_uuid')->filter())->pluck('username', 'uuid');
+
+        return $payments->map(function (CompanyBankTransaction $payment) use ($sale, $payers): array {
+            $payer = $payment->data['customer_player_uuid'] ?? null;
+            $tip = Money::toCents($payment->amount) - Money::toCents($sale->total);
+
+            return [
+                'id' => $payment->id,
+                'amount' => $payment->amount,
+                'tip' => $tip > 0 ? Money::fromCents($tip) : null,
+                'details' => $payment->created_at?->format('d-m-Y H:i').' · '.($payment->player->username ?? '–'),
+                'otherPayer' => $sale->customer_player_uuid === null || $payer === $sale->customer_player_uuid
+                    ? null : $payers[$payer] ?? '–',
+            ];
+        });
     }
 
     private function player(): Player

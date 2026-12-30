@@ -17,8 +17,14 @@ use Illuminate\Validation\ValidationException;
 /** Pays or cancels an open sale. The customer pays in the game, so no money moves here. */
 class FinishSale
 {
+    /** Cities stores who paid in the data of the transaction. */
+    public const PAYER = 'data->customer_player_uuid';
+
     /**
-     * Finds the PIN payments that can pay for the sale. They are newer than the sale. An employee only uses payments that they asked for in the game.
+     * Finds the PIN payments that can pay for the sale. They are newer than the sale.
+     *
+     * An employee only uses payments that they asked for in the game and that the customer of the sale made. The owner and
+     * managers can use every payment. A sale from before customers were stored has no customer to compare.
      *
      * @return Builder<CompanyBankTransaction>
      */
@@ -30,7 +36,10 @@ class FinishSale
             ->where('id', '>', $sale->after_transaction_id)
             ->where('amount', '>=', $sale->total)
             ->whereDoesntHave('sale')
-            ->when($company->roleOf($player) === 'employee', fn (Builder $query) => $query->where('player_uuid', $player->uuid));
+            ->when($company->roleOf($player) === 'employee', fn (Builder $query) => $query
+                ->where('player_uuid', $player->uuid)
+                ->when($sale->customer_player_uuid !== null, fn (Builder $query) => $query
+                    ->where(self::PAYER, $sale->customer_player_uuid)));
     }
 
     /**
