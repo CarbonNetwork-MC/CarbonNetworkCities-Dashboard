@@ -30,6 +30,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
+| `audit_logs` | Changes by staff in the game and on the Dashboard |
 
 ## Players
 
@@ -157,6 +158,19 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `fridge_interaction_anchors` holds the locations where players can open the fridge.
 - A fridge with an `owner_plot_id` can be opened by the owner and members of that plot. Without one, only
   `owner_player_uuid` can open it.
+
+## Audit log
+
+- `audit_logs` records who changed what. Add a row in the same transaction as the change, and never change or remove one.
+- `action` starts with the type of the subject, such as `plot.owner_set`. The game uses the actions in `AuditAction` of
+  the Cities plugin.
+- `subject` is a readable name, such as the code of a plot, and stays after the subject is removed. An elevator floor or
+  teleporter has no name, so its place is used.
+- `player_uuid` is the player the change was about.
+- After an update, `before` and `after` hold only the columns that changed. A new row has no `before`, a removed one no `after`.
+- Without `actor_player_uuid` and `actor_user_uuid`, it was the console or someone who was removed.
+- These actions have their own table and are not in it: changes of companies in `company_history`, given items in
+  `given_items`, issued cards in `bank_cards`, and who opened a bank account in the account itself.
 
 ## Game clock
 
