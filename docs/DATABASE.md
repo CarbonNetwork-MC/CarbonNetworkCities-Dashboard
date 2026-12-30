@@ -30,6 +30,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
 | `mines`, `mine_ores` | Public mines and the blocks that players can mine in them |
 | `mine_statistics`, `mine_item_statistics`, `progression_statistics` | How busy the mines are and how fast players level |
+| `trader_npcs`, `resource_prices`, `resource_sales` | The NPCs that buy resources, what they pay, and what players sold |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -165,6 +166,17 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   `progression_statistics` the time, blocks and experience per level. Hours are in UTC and nothing is stored per player.
 - `MiningSeeder` adds the resources, the pickaxes and the first settings of the ores. It keeps settings that already
   exist, so it can run again: `php artisan db:seed --class=MiningSeeder`.
+
+## Traders
+
+- `trader_npcs` buy resources from players. `skin_value` and `skin_signature` come from Mojang and are only valid
+  together.
+- `resource_prices` holds what every trader pays for one item, in cents. An item without a price cannot be sold.
+- `resource_sales` holds every sale, with the price of that moment. Cities writes it together with the inventory of the
+  player, so do not change it by hand. An item in it cannot be deleted; set `enabled` to false instead.
+- `ResourcePriceSeeder` adds the first prices, only for items that exist. It keeps prices that already exist, so it can
+  run again: `php artisan db:seed --class=ResourcePriceSeeder`.
+- Cities servers keep the traders and prices in memory. Change them with `/trader` in the game.
 
 ## Inventories
 
