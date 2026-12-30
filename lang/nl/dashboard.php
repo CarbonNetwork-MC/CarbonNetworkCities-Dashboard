@@ -378,12 +378,24 @@ return [
             'transport_destination' => 'Bestemming',
             'boarding_area' => 'Instapgebied',
             'ticket_npc' => 'Ticket-NPC',
+            'mine' => 'Mijn',
+            'mine_ore' => 'Erts',
             'chat_color' => 'Chatkleur',
             'country' => 'Land',
             'user' => 'Gebruiker',
             'role' => 'Rol',
         ],
         'actions' => [
+            'mine' => [
+                'created' => 'Mijn aangemaakt',
+                'blocks_set' => 'Blokken van mijn gewijzigd',
+                'deleted' => 'Mijn verwijderd',
+            ],
+            'mine_ore' => [
+                'added' => 'Erts toegevoegd',
+                'changed' => 'Erts gewijzigd',
+                'removed' => 'Erts verwijderd',
+            ],
             'chat_color' => [
                 'added' => 'Chatkleur toegevoegd',
                 'changed' => 'Chatkleur gewijzigd',
