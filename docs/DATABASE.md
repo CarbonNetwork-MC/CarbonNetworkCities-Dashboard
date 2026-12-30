@@ -27,6 +27,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
 | `elevator_floors` | The floors that elevators stop at |
 | `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
+| `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
+| `mines`, `mine_ores` | Public mines and the blocks that players can mine in them |
+| `mine_statistics`, `mine_item_statistics`, `progression_statistics` | How busy the mines are and how fast players level |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -141,6 +144,26 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   also after its last chosen destination is removed.
 - Tickets are not stored. Everything about a ticket is on the item itself.
 - Cities servers keep the tables in memory. Change them with `/transport` in the game.
+
+## Professions
+
+- `player_profession_states` holds the chosen profession and the daily bonus of a player.
+- `player_progressions` holds the experience per profession, with two decimals. Cities calculates the level from it.
+- `player_progression_upgrades` holds the rank of each upgrade a player bought. Cities defines the upgrades and their
+  prices.
+- An item with a `tool` object in `items.data` is a tool. `profession` and `required_level` decide who can use it and
+  `speed` how fast it works. With `level_reward`, players receive it once as a grant when they reach that level.
+
+## Mines
+
+- `mines` holds the public mines. `blocks` are the blocks that come back in the mine, written like a WorldEdit pattern,
+  such as `80%stone,20%coal_ore`.
+- `mine_ores` holds the blocks that players can mine in every mine, with the item, experience and required level.
+- `mine_statistics` holds per mine and hour how long players mined, the most players at once, the mined blocks and ores,
+  and how many of the checked blocks were empty. `mine_item_statistics` holds the items that came out, and
+  `progression_statistics` the time, blocks and experience per level. Hours are in UTC and nothing is stored per player.
+- `MiningSeeder` adds the resources, the pickaxes and the first settings of the ores. It keeps settings that already
+  exist, so it can run again: `php artisan db:seed --class=MiningSeeder`.
 
 ## Inventories
 
