@@ -24,6 +24,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
 | `placed_items` | Catalog items that players placed in the world |
+| `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
+| `elevator_floors` | The floors that elevators stop at |
+| `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -109,6 +112,35 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
+
+## Teleporters
+
+- `teleport_points.server_name` is the name of the server in Velocity. Cities fills it in with its own `server-name`.
+- `teleporters` holds the block of the pressure plate. One point can have many teleporters.
+- A point with teleporters or transport destinations cannot be deleted.
+- Cities servers keep both tables in memory. Change them with `/teleporter` in the game.
+
+## Elevators
+
+- Every row of `elevator_floors` is the floor of an elevator on one level, one block high. Both corners belong to it.
+- Floors are not linked to each other. Players travel to the nearest floor straight above or below them.
+- Floors never overlap. Any program that adds one must take the database lock `cities_regions` first.
+- Cities servers keep the table in memory. Change it with `/elevator` in the game.
+
+## Transport
+
+- `transport_destinations` leave every `interval_minutes`, counted from `first_minute` after midnight. The first is 1 to
+  1440 and the second is less than the first. This is the real time in the time zone of `game_clock`.
+- `type` is `bus`, `train`, `metro`, `tram`, `plane` or `boat`. Cities uses it in the countdown.
+- `color` is the name of a Minecraft color or `#rrggbb`, and `icon_material` a Bukkit material.
+- `boarding_areas` belong to one destination and are removed with it. Both corners belong to the area. Areas of different
+  destinations can overlap.
+- `ticket_npcs` sell the tickets of every destination that leaves from their server. `skin_value` and `skin_signature`
+  come from Mojang and are only valid together.
+- `ticket_npc_destinations` limits an NPC to the destinations that staff chose. An NPC without rows offers all of them,
+  also after its last chosen destination is removed.
+- Tickets are not stored. Everything about a ticket is on the item itself.
+- Cities servers keep the tables in memory. Change them with `/transport` in the game.
 
 ## Inventories
 
