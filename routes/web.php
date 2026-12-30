@@ -1,10 +1,10 @@
 <?php
 
 use App\Enums\DashboardPermission;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\GrantController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,11 +38,13 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
         Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
 
-        Route::get('/grants', [GrantController::class, 'index'])
-            ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants.index');
-        Route::middleware('can:'.DashboardPermission::ManageGrants->value)->group(function (): void {
-            Route::post('/grants', [GrantController::class, 'store'])->name('grants.store');
-            Route::delete('/grants/{grant}', [GrantController::class, 'destroy'])->whereNumber('grant')->name('grants.destroy');
+        Route::redirect('/grants', '/admin/grants');
+
+        // AdminMenu shows these pages in the sidebar.
+        Route::prefix('admin')->name('admin.')->group(function (): void {
+            Route::get('/', AdminController::class)->name('index');
+            Route::livewire('/grants', 'pages::admin.grants')
+                ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
         });
     });
 });

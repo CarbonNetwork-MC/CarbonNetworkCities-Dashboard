@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Grants\AddGrant;
 use App\Enums\DashboardPermission;
 use App\Models\AuditLog;
 use App\Models\Item;
@@ -10,6 +11,9 @@ use App\Services\CitiesEvents;
 use Database\Seeders\ItemCatalogSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
+use Masmerise\Toaster\Toaster;
 
 beforeEach(function () {
     $this->seed([RolesAndPermissionsSeeder::class, ItemCatalogSeeder::class]);
@@ -33,12 +37,10 @@ function grantItem(string $id = 'schrikhek'): Item
     return Item::query()->where('internal_id', "carbonnetwork:{$id}")->sole();
 }
 
-/** @return array<string, mixed> */
-function grantForm(array $values = []): array
+function grantsPage(User $user, array $values = []): Testable
 {
-    return [
-        'username' => 'Builder', 'item_id' => grantItem()->id, 'quantity' => 3, 'request_id' => (string) Str::uuid(), ...$values,
-    ];
+    return Livewire::actingAs($user)->test('pages::admin.grants')
+        ->set(['username' => 'Builder', 'item_id' => (string) grantItem()->id, 'quantity' => '3', ...$values]);
 }
 
 function createGrant(Player $player, bool $claimed = false): PlayerGrant
@@ -53,25 +55,27 @@ it('needs a permission to view and another one to change grants', function () {
     $grant = createGrant(createGrantPlayer('Builder'));
     $staff = createGrantStaff();
     $this->actingAs($staff);
-    $this->get('/grants')->assertForbidden();
-    $this->get('/dashboard')->assertDontSee(route('grants.index'));
+    $this->get('/admin/grants')->assertForbidden();
 
     $staff->givePermissionTo(DashboardPermission::ViewGrants);
-    $this->get('/dashboard')->assertSee(route('grants.index'));
-    $this->get('/grants')->assertOk()->assertSee('Builder')
+    $this->get('/grants')->assertRedirect('/admin/grants');
+    $this->get('/admin/grants')->assertOk()->assertSee('Builder')
         ->assertDontSee(__('dashboard.grants.add'))->assertDontSee(__('dashboard.grants.remove_confirm'));
-    $this->post('/grants', grantForm())->assertForbidden();
-    $this->delete("/grants/{$grant->id}")->assertForbidden();
+    grantsPage($staff)->call('add')->assertForbidden();
+    grantsPage($staff)->call('remove', $grant->id)->assertForbidden();
 
     expect(PlayerGrant::query()->count())->toBe(1)->and(AuditLog::query()->count())->toBe(0);
 });
 
 it('sets an item ready for a player and records who did it', function () {
+    Toaster::fake();
     $player = createGrantPlayer('Builder');
     $staff = createGrantStaff(DashboardPermission::ViewGrants, DashboardPermission::ManageGrants);
 
-    $this->actingAs($staff)->post('/grants', grantForm())->assertRedirect('/grants');
+    grantsPage($staff, ['username' => ' Builder '])->call('add')->assertHasNoErrors()
+        ->assertSet('username', '')->assertSee('Builder');
 
+    Toaster::assertDispatched(__('dashboard.grants.added', ['username' => 'Builder']));
     $grant = PlayerGrant::query()->sole();
     expect($grant->player_uuid)->toBe($player->uuid)
         ->and($grant->item_id)->toBe(grantItem()->id)
@@ -87,15 +91,23 @@ it('sets an item ready for a player and records who did it', function () {
 
 it('adds one grant when the form is sent twice', function () {
     createGrantPlayer('Builder');
-    $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants));
-    $this->mock(CitiesEvents::class)->shouldReceive('send')->twice()->with('GRANT_ADDED', Mockery::type('int'));
-    $form = grantForm();
+    $staff = createGrantStaff(DashboardPermission::ManageGrants);
+    $this->mock(CitiesEvents::class)->shouldReceive('send')->once()->with('GRANT_ADDED', Mockery::type('int'));
+    $requestId = (string) Str::uuid();
 
-    $this->post('/grants', $form)->assertRedirect('/grants');
-    $this->post('/grants', $form)->assertRedirect('/grants');
+    foreach (range(1, 2) as $attempt) {
+        app(AddGrant::class)->handle($staff, 'Builder', grantItem()->id, 3, $requestId);
+    }
+
     expect(PlayerGrant::query()->count())->toBe(1)->and(AuditLog::query()->count())->toBe(1);
+});
 
-    $this->post('/grants', grantForm());
+it('can add the same grant again on purpose', function () {
+    createGrantPlayer('Builder');
+    $form = ['username' => 'Builder', 'item_id' => (string) grantItem()->id];
+
+    grantsPage(createGrantStaff(DashboardPermission::ManageGrants))->call('add')->set($form)->call('add')->assertHasNoErrors();
+
     expect(PlayerGrant::query()->count())->toBe(2);
 });
 
@@ -103,26 +115,20 @@ it('gives the item to the last player who joined with the name', function () {
     createGrantPlayer('Builder', '2026-01-01 12:00:00');
     $current = createGrantPlayer('Builder', '2026-06-01 12:00:00');
 
-    $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants))->post('/grants', grantForm());
+    grantsPage(createGrantStaff(DashboardPermission::ManageGrants))->call('add');
 
     expect(PlayerGrant::query()->sole()->player_uuid)->toBe($current->uuid);
 });
 
-it('refuses an unknown player and an impossible quantity', function (array $values, string $field) {
+it('refuses an unknown player and an impossible quantity', function (string $field, string $value) {
     createGrantPlayer('Builder');
     $this->mock(CitiesEvents::class)->shouldNotReceive('send');
 
-    $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants))
-        ->post('/grants', grantForm($values))->assertSessionHasErrors($field);
+    grantsPage(createGrantStaff(DashboardPermission::ManageGrants), [$field => $value])
+        ->call('add')->assertHasErrors($field);
 
     expect(PlayerGrant::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0);
-})->with([
-    [['username' => 'Nobody'], 'username'],
-    [['quantity' => 0], 'quantity'],
-    [['quantity' => 2305], 'quantity'],
-    [['item_id' => 999999], 'item_id'],
-    [['request_id' => 'x'], 'request_id'],
-]);
+})->with([['username', 'Nobody'], ['quantity', '0'], ['quantity', '2305'], ['item_id', '999999'], ['item_id', '']]);
 
 it('refuses money, cards and disabled items', function (string $id) {
     createGrantPlayer('Builder');
@@ -130,22 +136,24 @@ it('refuses money, cards and disabled items', function (string $id) {
     if ($id === 'schrikhek') {
         $item->update(['enabled' => false]);
     }
-    $this->actingAs(createGrantStaff(DashboardPermission::ViewGrants, DashboardPermission::ManageGrants));
 
-    $this->get('/grants')->assertOk()->assertDontSee("<option value=\"{$item->id}\"", false);
-    $this->post('/grants', grantForm(['item_id' => $item->id]))->assertSessionHasErrors('item_id');
+    grantsPage(createGrantStaff(DashboardPermission::ManageGrants), ['item_id' => (string) $item->id])
+        ->assertDontSeeHtml("<option value=\"{$item->id}\"")
+        ->call('add')->assertHasErrors('item_id');
 
     expect(PlayerGrant::query()->count())->toBe(0);
 })->with(['cash_eur_100', 'credit_card', 'company_card', 'coc_card', 'schrikhek']);
 
 it('removes an unclaimed grant and records who did it', function () {
+    Toaster::fake();
     $player = createGrantPlayer('Builder');
     $grant = createGrant($player);
     $staff = createGrantStaff(DashboardPermission::ManageGrants);
 
-    $this->actingAs($staff)->delete("/grants/{$grant->id}")->assertRedirect();
-    $this->delete("/grants/{$grant->id}")->assertRedirect();
+    grantsPage($staff)->call('remove', $grant->id)->call('remove', $grant->id);
 
+    Toaster::assertDispatched(__('dashboard.grants.removed'));
+    Toaster::assertDispatched(__('dashboard.grants.not_removable'));
     expect(PlayerGrant::query()->count())->toBe(0);
     $log = AuditLog::query()->sole();
     expect($log->action)->toBe('grant.removed')
@@ -158,7 +166,7 @@ it('removes an unclaimed grant and records who did it', function () {
 it('keeps a claimed grant', function () {
     $grant = createGrant(createGrantPlayer('Builder'), claimed: true);
 
-    $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants))->delete("/grants/{$grant->id}");
+    grantsPage(createGrantStaff(DashboardPermission::ManageGrants))->call('remove', $grant->id);
 
     expect($grant->fresh())->not->toBeNull()->and(AuditLog::query()->count())->toBe(0);
 });
@@ -169,8 +177,8 @@ it('filters on player and status', function () {
     createGrant(createGrantPlayer('Claimer'), claimed: true);
     $this->actingAs(createGrantStaff(DashboardPermission::ViewGrants));
 
-    $this->get('/grants')->assertSee(['Builder_1', 'BuilderX1'])->assertDontSee('Claimer');
-    $this->get('/grants?status=claimed')->assertSee('Claimer')->assertDontSee('BuilderX1');
-    $this->get('/grants?status=all&player=')->assertSee(['Builder_1', 'Claimer']);
-    $this->get('/grants?player=builder_')->assertSee('Builder_1')->assertDontSee('BuilderX1');
+    $this->get('/admin/grants')->assertSee(['Builder_1', 'BuilderX1'])->assertDontSee('Claimer');
+    $this->get('/admin/grants?status=claimed')->assertSee('Claimer')->assertDontSee('BuilderX1');
+    $this->get('/admin/grants?status=all')->assertSee(['Builder_1', 'Claimer']);
+    $this->get('/admin/grants?status=x&player=builder_')->assertSee('Builder_1')->assertDontSee('BuilderX1');
 });

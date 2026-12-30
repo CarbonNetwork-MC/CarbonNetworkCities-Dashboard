@@ -8,6 +8,8 @@ return [
     'language' => 'Taal',
     'welcome' => 'Welkom, :name',
 
+    'admin' => 'Beheer',
+    'back_to_dashboard' => 'Terug naar Dashboard',
     'too_many_changes' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
 
     'player' => [
@@ -99,6 +101,7 @@ return [
         'add' => 'Grant toevoegen',
         'player' => 'Speler',
         'item' => 'Item',
+        'choose_item' => 'Kies een item',
         'quantity' => 'Aantal',
         'help' => 'De speler krijgt bericht in Cities en haalt het item op met /grants. Wie offline is, krijgt bericht bij de volgende join.',
         'submit' => 'Grant toevoegen',
@@ -109,7 +112,6 @@ return [
             'claimed' => 'Opgehaald',
             'all' => 'Alle',
         ],
-        'filter' => 'Filteren',
         'none' => 'Geen grants gevonden.',
         'added_on' => 'Toegevoegd op',
         'remove' => 'Intrekken',

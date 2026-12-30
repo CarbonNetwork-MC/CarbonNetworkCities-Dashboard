@@ -8,6 +8,8 @@ return [
     'language' => 'Language',
     'welcome' => 'Welcome, :name',
 
+    'admin' => 'Administration',
+    'back_to_dashboard' => 'Back to Dashboard',
     'too_many_changes' => 'Too many attempts. Try again in :seconds seconds.',
 
     'player' => [
@@ -99,6 +101,7 @@ return [
         'add' => 'Add a grant',
         'player' => 'Player',
         'item' => 'Item',
+        'choose_item' => 'Choose an item',
         'quantity' => 'Quantity',
         'help' => 'The player gets a message in Cities and claims the item with /grants. A player who is offline is told at the next join.',
         'submit' => 'Add grant',
@@ -109,7 +112,6 @@ return [
             'claimed' => 'Claimed',
             'all' => 'All',
         ],
-        'filter' => 'Filter',
         'none' => 'No grants found.',
         'added_on' => 'Added on',
         'remove' => 'Remove',

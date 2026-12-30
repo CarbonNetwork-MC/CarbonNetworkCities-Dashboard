@@ -1,6 +1,7 @@
 @php
     $user = auth()->user();
     $player = $user->accountLink?->player;
+    $adminPages = $player ? App\Support\AdminMenu::for($user) : [];
     $row = 'flex w-full items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-200';
 @endphp
 
@@ -33,13 +34,21 @@
         </button>
     </div>
 
-    <nav aria-label="{{ __('dashboard.menu') }}" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
-        @if ($player)
+    <nav aria-label="{{ __('dashboard.menu') }}" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        @if ($player && request()->routeIs('admin.*'))
+            <x-nav-item route="dashboard" icon="chevron-left">{{ __('dashboard.back_to_dashboard') }}</x-nav-item>
+            <hr class="border-zinc-200 dark:border-zinc-800">
+            @foreach ($adminPages as $page)
+                <x-nav-item :route="$page['route']" :icon="$page['icon']">{{ $page['label'] }}</x-nav-item>
+            @endforeach
+        @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
             <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
-            @can(App\Enums\DashboardPermission::ViewGrants->value)
-                <x-nav-item route="grants.index" icon="gift">{{ __('dashboard.grants.title') }}</x-nav-item>
-            @endcan
+            @if ($adminPages)
+                <div class="mt-auto border-t border-zinc-200 py-3 dark:border-zinc-800">
+                    <x-nav-item route="admin.index" active="admin.*" icon="shield">{{ __('dashboard.admin') }}</x-nav-item>
+                </div>
+            @endif
         @else
             <x-nav-item route="link.create" icon="link">{{ __('dashboard.link.title') }}</x-nav-item>
         @endif
