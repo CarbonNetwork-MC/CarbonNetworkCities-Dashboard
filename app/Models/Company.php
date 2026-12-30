@@ -92,6 +92,24 @@ class Company extends Model
         return $this->hasMany(CompanyBankAccount::class);
     }
 
+    /** @return HasMany<CompanyProduct, $this> */
+    public function products(): HasMany
+    {
+        return $this->hasMany(CompanyProduct::class);
+    }
+
+    /** @return HasMany<CompanySale, $this> */
+    public function sales(): HasMany
+    {
+        return $this->hasMany(CompanySale::class);
+    }
+
+    /** @return HasMany<CompanyStockChange, $this> */
+    public function stockChanges(): HasMany
+    {
+        return $this->hasMany(CompanyStockChange::class);
+    }
+
     /** @return HasMany<CompanyHistory, $this> */
     public function history(): HasMany
     {

@@ -28,6 +28,12 @@ enum AuditAction: string
     case BankAccountCorrected = 'bank_account.corrected';
     case PinConsoleTurnedOn = 'pin_console.turned_on';
     case PinConsoleTurnedOff = 'pin_console.turned_off';
+    case CompanyProductAdded = 'company_product.added';
+    case CompanyProductChanged = 'company_product.changed';
+    case CompanyProductRemoved = 'company_product.removed';
+    case ItemGroupCreated = 'item_group.created';
+    case ItemGroupChanged = 'item_group.changed';
+    case ItemGroupDeleted = 'item_group.deleted';
     case ChatColorAdded = 'chat_color.added';
     case ChatColorChanged = 'chat_color.changed';
     case ChatColorRemoved = 'chat_color.removed';
