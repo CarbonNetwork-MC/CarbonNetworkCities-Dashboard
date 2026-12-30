@@ -87,7 +87,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - A player can have several `checking` and `savings` accounts. `name` is optional and unique per player.
 - A company has an account named `Main`, made together with the company, and can have more. Names are unique per company.
 - Every balance change needs a row in `bank_transactions` or `company_bank_transactions`, in the same database
-  transaction. Never edit a balance directly; correct it with such a row.
+  transaction. Never edit a balance directly; correct it with such a row. A correction by staff is a transfer with
+  `data.correction` and a key that starts with `correction:`.
 - Balances are unsigned, so the database refuses to spend money that is not there.
 - `company_bank_transactions.player_uuid` is the player who used the account.
 - `idempotency_key` is unique per account, so the same transaction cannot be stored twice.

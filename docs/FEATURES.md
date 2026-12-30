@@ -66,11 +66,15 @@ refresh every 10 seconds while they are open.
 | `/dashboard` | The player, with playtime, country, language, selected prefix and bank accounts |
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
+| `/companies` | The open companies the player owns or works at |
+| `/companies/{id}` | The CoC number, owner and own role. The owner and managers also see the employees, bank accounts and PIN consoles |
+| `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
 
 - Every query starts at the linked player. The account of someone else gives the same 404 as one that does not exist.
 - An open page checks the login, the session and the link again at every refresh. `AppServiceProvider` adds the middleware
   that Livewire does not repeat by itself.
-- Staff see only their own player here as well. Company accounts are not shown.
+- Staff see only their own player here as well.
+- The role in a company is checked at every refresh, so someone who is fired loses the page at once.
 - Playtime and balances are the values that Cities saved last. Times are shown as stored, in the time zone of the
   database server.
 - `BankTransactionType::outgoing()` and `AtmHistoryMenu` in Cities have the same list, so change both together.
@@ -101,6 +105,8 @@ an ID, and Cities reads the rest from the database.
 | `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
 | `REGIONS_CHANGED` | Staff changed a city or region. Cities loads all of them again |
 | `PLOTS_CHANGED` | Staff changed a plot, its owner or its members. Cities loads all plots again |
+| `COMPANIES_CHANGED` | Staff changed a company, its owner or its employees. Cities loads all companies and plots again |
+| `PIN_CONSOLES_CHANGED` | Staff turned a PIN console on or off. Cities loads all of them again, since 0.24.4 |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
@@ -131,6 +137,9 @@ with one page for the user is shown as just that page.
 | `/admin/cities` | `regions.manage` | Cities |
 | `/admin/regions` | `regions.manage` | Regions |
 | `/admin/plots` | `plots.view`, and `plots.manage` to change them | Plots with their owner, members and locks |
+| `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
+| `/admin/accounts` | `accounts.view`, `accounts.open` to open them, and `accounts.correct` to correct a balance | Personal and company accounts with their transactions |
+| `/admin/consoles` | `pin_consoles.manage` | PIN consoles, to turn them on and off |
 | `/admin/colors` | `lists.manage` | Chat colors |
 | `/admin/countries` | `lists.manage` | Countries |
 | `/admin/languages` | `lists.manage` | Languages |
@@ -157,6 +166,15 @@ are in `app/Actions/World`.
 New borders are refused when they overlap another region or plot, when a plot is not completely inside one region, or when a
 fridge, placed item, lock or PIN console would be outside its plot. `AreaLock` takes the same database lock as Cities, so a
 change in the game at the same moment cannot cause an overlap. The Dashboard does not know which worlds exist.
+
+Companies follow the same rules as `/company` in the game: a name is never used twice, someone who leaves is also taken off
+the plots of the company, and a company with plots or money cannot be closed. The permissions belong to jobs, such as the
+municipality and the bank, so owners cannot hire or fire. These changes are in `company_history` instead of the audit log,
+with the player of the user who made them. The actions are in `app/Actions/Companies` and `app/Actions/Bank`.
+
+A player or company can have ten accounts. A balance is only corrected with a transaction. It needs a reason, which the
+owner of the account sees, and is shown as a transfer. The audit log has the amount and the reason. Cards are issued and PIN
+consoles are placed in the game.
 
 Every page starts with `x-page-header`, a box with the title and links to the pages above it.
 

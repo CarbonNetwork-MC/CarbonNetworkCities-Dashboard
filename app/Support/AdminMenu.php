@@ -30,6 +30,11 @@ class AdminMenu
                 ['admin.regions.index', 'admin.regions.*', 'map', 'dashboard.world.regions.title', DashboardPermission::ManageRegions],
                 ['admin.plots.index', 'admin.plots.*', 'pin', 'dashboard.world.plots.title', DashboardPermission::ViewPlots],
             ]],
+            ['bank', 'dashboard.admin_groups.economy', [
+                ['admin.companies.index', 'admin.companies.*', 'briefcase', 'dashboard.companies.title', DashboardPermission::ViewCompanies],
+                ['admin.accounts.index', 'admin.accounts.*', 'bank', 'dashboard.accounts.title', DashboardPermission::ViewAccounts],
+                ['admin.consoles', 'admin.consoles', 'card', 'dashboard.bank.consoles.title', DashboardPermission::ManagePinConsoles],
+            ]],
             ['list', 'dashboard.admin_groups.lists', [
                 ['admin.colors.index', 'admin.colors.*', 'swatch', 'dashboard.lists.colors.title', DashboardPermission::ManageLists],
                 ['admin.countries.index', 'admin.countries.*', 'flag', 'dashboard.lists.countries.title', DashboardPermission::ManageLists],

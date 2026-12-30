@@ -73,6 +73,21 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
                 Route::livewire('/plots', 'pages::admin.plots.index')->name('index');
                 Route::livewire('/plots/{plot}', 'pages::admin.plots.show')->whereNumber('plot')->name('show');
             });
+            Route::middleware('can:'.DashboardPermission::ViewCompanies->value)->name('companies.')->group(function (): void {
+                Route::livewire('/companies', 'pages::admin.companies.index')->name('index');
+                Route::livewire('/companies/create', 'pages::admin.companies.create')
+                    ->middleware('can:'.DashboardPermission::ManageCompanies->value)->name('create');
+                Route::livewire('/companies/{company}', 'pages::admin.companies.show')->whereNumber('company')->name('show');
+            });
+            Route::middleware('can:'.DashboardPermission::ViewAccounts->value)->name('accounts.')->group(function (): void {
+                Route::livewire('/accounts', 'pages::admin.accounts.index')->name('index');
+                Route::livewire('/accounts/create', 'pages::admin.accounts.create')
+                    ->middleware('can:'.DashboardPermission::OpenAccounts->value)->name('create');
+                Route::livewire('/accounts/{kind}/{account}', 'pages::admin.accounts.show')
+                    ->whereIn('kind', ['personal', 'company'])->whereNumber('account')->name('show');
+            });
+            Route::livewire('/consoles', 'pages::admin.consoles')
+                ->middleware('can:'.DashboardPermission::ManagePinConsoles->value)->name('consoles');
             Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
                 Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');
                 Route::livewire('/colors/create', 'pages::admin.colors.edit')->name('colors.create');
