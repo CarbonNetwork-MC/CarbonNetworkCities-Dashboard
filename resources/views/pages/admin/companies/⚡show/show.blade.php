@@ -4,7 +4,11 @@
 @php($canViewPlots = auth()->user()->can(App\Enums\DashboardPermission::ViewPlots->value))
 
 <div class="mx-auto max-w-3xl space-y-4">
-    <x-page-header :pages="['admin.index' => __('dashboard.admin'), 'admin.companies.index' => __('dashboard.companies.title')]" :title="$company->name" :help="$company->closed_at ? __('dashboard.companies.is_closed') : null" />
+    <x-page-header :pages="['admin.index' => __('dashboard.admin'), 'admin.companies.index' => __('dashboard.companies.title')]" :title="$company->name" :help="$company->closed_at ? __('dashboard.companies.is_closed') : null">
+        <x-slot:actions>
+            <a href="{{ route('admin.companies.products', $company->id) }}" class="text-sm font-medium text-green-700 hover:underline dark:text-green-400">{{ __('dashboard.shop.products') }}</a>
+        </x-slot:actions>
+    </x-page-header>
 
     {{-- Someone else can close the company while this page is open. --}}
     @error('company')
