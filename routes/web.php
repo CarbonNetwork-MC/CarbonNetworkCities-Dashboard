@@ -43,7 +43,9 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
 
     // Every other page needs a linked player.
     Route::middleware('linked')->group(function (): void {
-        Route::view('/dashboard', 'dashboard')->name('dashboard');
+        Route::livewire('/dashboard', 'pages::dashboard')->name('dashboard');
+        Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
+        Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
 
         Route::get('/grants', [GrantController::class, 'index'])
             ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants.index');

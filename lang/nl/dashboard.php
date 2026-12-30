@@ -12,6 +12,52 @@ return [
         'title' => 'Minecraft-account',
         'linked' => 'Gekoppeld aan :username.',
         'not_linked' => 'Er is nog geen Minecraft-account gekoppeld.',
+        'level' => 'Level :level',
+        'playtime' => 'Speeltijd',
+        'playtime_value' => ':hours u :minutes min',
+        'country' => 'Land',
+        'language' => 'Taal in Cities',
+        'prefix' => 'Prefix',
+        'first_joined' => 'Voor het eerst gespeeld',
+        'last_login' => 'Laatste login',
+    ],
+
+    'money' => [
+        'thousands' => '.',
+        'decimal' => ',',
+    ],
+
+    'accounts' => [
+        'menu' => 'Bank',
+        'title' => 'Bankrekeningen',
+        'none' => 'Je hebt nog geen bankrekening.',
+        'date' => 'Datum',
+        'type' => 'Soort',
+        'description' => 'Omschrijving',
+        'amount' => 'Bedrag',
+        'balance_after' => 'Saldo erna',
+        'transactions' => 'Transacties',
+        'no_transactions' => 'Geen transacties gevonden.',
+        'filter' => 'Transacties filteren',
+        'types' => [
+            'checking' => 'Betaalrekening',
+            'savings' => 'Spaarrekening',
+        ],
+        'directions' => [
+            'all' => 'Alles',
+            'incoming' => 'Bij',
+            'outgoing' => 'Af',
+        ],
+        'transaction_types' => [
+            'opening_balance' => 'Beginsaldo',
+            'deposit' => 'Contante storting',
+            'withdrawal' => 'Contante opname',
+            'transfer_in' => 'Overboeking ontvangen',
+            'transfer_out' => 'Overboeking verstuurd',
+            'payment' => 'Betaling',
+            'payment_received' => 'Betaling ontvangen',
+            'refund' => 'Terugbetaling',
+        ],
     ],
 
     'languages' => [

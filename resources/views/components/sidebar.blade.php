@@ -36,6 +36,7 @@
     <nav aria-label="{{ __('dashboard.menu') }}" class="min-h-0 flex-1 space-y-2 overflow-y-auto">
         @if ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
+            <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
             @can(App\Enums\DashboardPermission::ViewGrants->value)
                 <x-nav-item route="grants.index" icon="gift">{{ __('dashboard.grants.title') }}</x-nav-item>
             @endcan

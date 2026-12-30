@@ -12,6 +12,52 @@ return [
         'title' => 'Minecraft account',
         'linked' => 'Linked to :username.',
         'not_linked' => 'No Minecraft account is linked yet.',
+        'level' => 'Level :level',
+        'playtime' => 'Playtime',
+        'playtime_value' => ':hours h :minutes min',
+        'country' => 'Country',
+        'language' => 'Language in Cities',
+        'prefix' => 'Prefix',
+        'first_joined' => 'First joined',
+        'last_login' => 'Last login',
+    ],
+
+    'money' => [
+        'thousands' => ',',
+        'decimal' => '.',
+    ],
+
+    'accounts' => [
+        'menu' => 'Bank',
+        'title' => 'Bank accounts',
+        'none' => 'You do not have a bank account yet.',
+        'date' => 'Date',
+        'type' => 'Type',
+        'description' => 'Description',
+        'amount' => 'Amount',
+        'balance_after' => 'Balance after',
+        'transactions' => 'Transactions',
+        'no_transactions' => 'No transactions found.',
+        'filter' => 'Filter transactions',
+        'types' => [
+            'checking' => 'Checking account',
+            'savings' => 'Savings account',
+        ],
+        'directions' => [
+            'all' => 'All',
+            'incoming' => 'Incoming',
+            'outgoing' => 'Outgoing',
+        ],
+        'transaction_types' => [
+            'opening_balance' => 'Opening balance',
+            'deposit' => 'Cash deposit',
+            'withdrawal' => 'Cash withdrawal',
+            'transfer_in' => 'Transfer received',
+            'transfer_out' => 'Transfer sent',
+            'payment' => 'Payment',
+            'payment_received' => 'Payment received',
+            'refund' => 'Refund',
+        ],
     ],
 
     'languages' => [
