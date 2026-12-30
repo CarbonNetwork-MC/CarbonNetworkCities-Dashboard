@@ -49,7 +49,22 @@ shows them with `grants.view`. Adding and removing also needs `grants.manage`.
   an item, so a large grant of an item with smaller stacks may not fit. Remove it and add a smaller one.
 - Only unclaimed grants can be removed. This includes items from the onboarding.
 - Every change is recorded in the audit log.
-- Cities does not hear about the change. The item is in `/grants` at once, but the player is told at the next join.
+- A player who is online in Cities is told at once, others at the next join. This needs the
+  [connection with Cities](#connection-with-cities).
+
+## Connection with Cities
+
+After some changes, the Dashboard sends a message to the Cities servers through Redis. It holds the type of the change and
+an ID, and Cities reads the rest from the database.
+
+| Type | Sent after |
+|---|---|
+| `GRANT_ADDED` | Staff added a grant |
+
+- `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
+- Without `CITIES_SYNC_STREAM`, nothing is sent. When Redis does not answer, the change is still saved and the error is
+  in the log.
+- The settings are in [Deployment](DEPLOYMENT.md#redis).
 
 ## Languages
 
