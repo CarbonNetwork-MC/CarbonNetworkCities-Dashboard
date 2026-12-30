@@ -99,6 +99,8 @@ an ID, and Cities reads the rest from the database.
 |---|---|
 | `GRANT_ADDED` | Staff added a grant |
 | `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
+| `REGIONS_CHANGED` | Staff changed a city or region. Cities loads all of them again |
+| `PLOTS_CHANGED` | Staff changed a plot, its owner or its members. Cities loads all plots again |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
@@ -124,8 +126,11 @@ with one page for the user is shown as just that page.
 |---|---|---|
 | `/admin/users` | `users.view`, `users.manage` to change them, and `roles.manage` to give roles | Users with their player, roles and permissions |
 | `/admin/roles` | `roles.manage` | Roles with their permissions |
-| `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes and chat colors |
+| `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes, chat colors and plots |
 | `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
+| `/admin/cities` | `regions.manage` | Cities |
+| `/admin/regions` | `regions.manage` | Regions |
+| `/admin/plots` | `plots.view`, and `plots.manage` to change them | Plots with their owner, members and locks |
 | `/admin/colors` | `lists.manage` | Chat colors |
 | `/admin/countries` | `lists.manage` | Countries |
 | `/admin/languages` | `lists.manage` | Languages |
@@ -142,6 +147,16 @@ Staff can add, change and delete chat colors and countries. The rows that the se
 those colors and the code of those countries are fixed. A deleted color is also taken from the players who have it. A
 country can only be deleted when no player, city or onboarding uses it. Languages can only be viewed, because a new one needs
 texts in the plugins. The onboarding only loads countries when it starts.
+
+Staff can add cities, change the display name and country of a city, and change the display name, city and borders of a region. They
+can change the name, type, borders, teleport point, owner and members of a plot. The rules are the same as in the game: only
+an empty city, region or plot can be deleted, and the members stay when the owner changes. Regions and plots are created in
+the game, where staff can see the borders. Internal names and plot codes are fixed, and locks are only shown. The actions
+are in `app/Actions/World`.
+
+New borders are refused when they overlap another region or plot, when a plot is not completely inside one region, or when a
+fridge, placed item, lock or PIN console would be outside its plot. `AreaLock` takes the same database lock as Cities, so a
+change in the game at the same moment cannot cause an overlap. The Dashboard does not know which worlds exist.
 
 Every page starts with `x-page-header`, a box with the title and links to the pages above it.
 

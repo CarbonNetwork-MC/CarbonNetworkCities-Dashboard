@@ -114,6 +114,7 @@ new class extends Component
             'languages' => $canManage
                 ? Language::query()->whereIn('iso', config('cities.languages'))->orderBy('name')->pluck('name', 'id')
                 : collect(),
+            'plots' => $player->ownedPlots()->get()->concat($player->memberPlots()->get())->sortBy('code'),
             'prefixes' => $player->prefixes()->orderBy('id')->get(),
             'colorTypes' => ChatColorType::cases(),
             'owned' => $owned,

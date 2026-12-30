@@ -13,6 +13,17 @@ enum AuditAction: string
     case PlayerPrefixRemoved = 'player.prefix_removed';
     case PlayerColorAdded = 'player.color_added';
     case PlayerColorRemoved = 'player.color_removed';
+    case CityCreated = 'city.created';
+    case CityChanged = 'city.changed';
+    case CityDeleted = 'city.deleted';
+    case RegionChanged = 'region.changed';
+    case RegionDeleted = 'region.deleted';
+    case PlotChanged = 'plot.changed';
+    case PlotDeleted = 'plot.deleted';
+    case PlotOwnerSet = 'plot.owner_set';
+    case PlotOwnerRemoved = 'plot.owner_removed';
+    case PlotMemberAdded = 'plot.member_added';
+    case PlotMemberRemoved = 'plot.member_removed';
     case ChatColorAdded = 'chat_color.added';
     case ChatColorChanged = 'chat_color.changed';
     case ChatColorRemoved = 'chat_color.removed';

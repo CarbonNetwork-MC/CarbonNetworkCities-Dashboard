@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 #[Fillable([
     'code',
@@ -82,6 +83,42 @@ class Plot extends Model
     public function fridges(): HasMany
     {
         return $this->hasMany(Fridge::class, 'owner_plot_id');
+    }
+
+    /** @return HasMany<PlacedItem, $this> */
+    public function placedItems(): HasMany
+    {
+        return $this->hasMany(PlacedItem::class);
+    }
+
+    /** Whether the plot can be deleted. */
+    public function isEmpty(): bool
+    {
+        return $this->fridges()->doesntExist() && $this->placedItems()->doesntExist();
+    }
+
+    /** @return HasMany<PinConsole, $this> */
+    public function pinConsoles(): HasMany
+    {
+        return $this->hasMany(PinConsole::class);
+    }
+
+    /**
+     * Returns the blocks of everything that belongs to the plot and must stay inside it.
+     *
+     * @return Collection<int, array{kind: string, world: string, x: int, y: int, z: int}>
+     */
+    public function blocks(): Collection
+    {
+        $things = [
+            'fridge' => $this->fridges()->get(), 'item' => $this->placedItems()->get(),
+            'lock' => $this->locks()->get(), 'console' => $this->pinConsoles()->get(),
+        ];
+
+        return collect($things)->flatMap(fn (Collection $rows, string $kind) => $rows->map(fn (Model $row): array => [
+            // An item on a slab stands at half a block.
+            'kind' => $kind, 'world' => $row->world, 'x' => $row->x, 'y' => (int) floor($row->y), 'z' => $row->z,
+        ])->all())->values();
     }
 
     /** @return HasMany<PlotLock, $this> */
