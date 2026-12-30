@@ -55,8 +55,8 @@ Otherwise all users share the IP address of the proxy and block each other.
 
 4. Open `/health`. Every line should show `OK`.
 
-The seeders can run again. They keep the game clock and existing role assignments, but restore the original values of
-the countries, languages, chat colors, onboarding states and catalog items they manage.
+The seeders can run again. They keep the game clock, existing role assignments, and the countries and chat colors that
+staff changed. They restore the original values of the languages, onboarding states and catalog items they manage.
 
 ## Update
 

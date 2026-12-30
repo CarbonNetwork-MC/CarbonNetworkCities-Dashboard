@@ -12,6 +12,7 @@ return [
     'admin_groups' => [
         'access' => 'Access',
         'players' => 'Player management',
+        'lists' => 'Lists',
     ],
     'back_to_dashboard' => 'Back to Dashboard',
     'breadcrumbs' => 'You are here',
@@ -177,6 +178,51 @@ return [
         'colors_removed' => ':count color is taken.|:count colors are taken.',
     ],
 
+    'lists' => [
+        'name' => 'Name',
+        'name_taken' => 'This name is already in use.',
+        'iso_taken' => 'Another country already has this code.',
+        'save' => 'Save',
+        'saved' => 'The change is saved.',
+        'nothing_changed' => 'Nothing changed.',
+        'delete_confirm' => 'Yes, delete',
+        'player_count' => ':count player|:count players',
+        'city_count' => ':count city|:count cities',
+        'colors' => [
+            'title' => 'Chat colors',
+            'help' => 'Players get a color from staff and choose which one is active.',
+            'create' => 'New color',
+            'hex' => 'Color',
+            'bold' => 'Bold text',
+            'name_format' => 'Only use letters, numbers and spaces in the name.',
+            'standard_help' => 'This is a standard color. Its name is fixed and it cannot be deleted, because Cities uses the color itself.',
+            'delete' => 'Delete color',
+            'delete_help' => '{0} No player has this color.|{1} :count player loses this color. If it is active, the player gets the default color.|[2,*] :count players lose this color. Players who have it active get the default color.',
+            'deleted' => 'The color is deleted.',
+        ],
+        'countries' => [
+            'title' => 'Countries',
+            'help' => 'Players choose their country in the onboarding. The flag is in their nametag.',
+            'create' => 'New country',
+            'iso' => 'Country code',
+            'flag' => 'Flag code',
+            'head' => 'HeadDB number',
+            'name_format' => 'Do not use <, >, \\ or § in the name.',
+            'iso_format' => 'Use a country code of two letters, such as NL.',
+            'flag_format' => 'Use a code from \\ue000 to \\uf8ff, such as \\ue230.',
+            'form_help' => 'The resource pack must have the flag with this code. The HeadDB number is the icon in the menu of the onboarding. The onboarding shows a change after a restart.',
+            'standard_help' => 'This is a standard country. Its code is fixed and it cannot be deleted.',
+            'delete' => 'Delete country',
+            'delete_help' => 'Restart the onboarding after this. Until then, the country is still in its menu and a player who chooses it cannot continue.',
+            'in_use' => 'This country cannot be deleted, because a player, city or onboarding uses it.',
+            'deleted' => 'The country is deleted.',
+        ],
+        'languages' => [
+            'title' => 'Languages',
+            'help' => 'Languages can only be viewed here. A new language first needs texts in Cities and the onboarding.',
+        ],
+    ],
+
     'permissions' => [
         'users' => [
             'view' => 'View users',
@@ -192,6 +238,9 @@ return [
         'grants' => [
             'view' => 'View grants',
             'manage' => 'Add and remove grants',
+        ],
+        'lists' => [
+            'manage' => 'Manage chat colors and countries',
         ],
         'logs' => [
             'view' => 'View logs',
@@ -329,10 +378,22 @@ return [
             'transport_destination' => 'Destination',
             'boarding_area' => 'Boarding area',
             'ticket_npc' => 'Ticket NPC',
+            'chat_color' => 'Chat color',
+            'country' => 'Country',
             'user' => 'User',
             'role' => 'Role',
         ],
         'actions' => [
+            'chat_color' => [
+                'added' => 'Chat color added',
+                'changed' => 'Chat color changed',
+                'removed' => 'Chat color deleted',
+            ],
+            'country' => [
+                'added' => 'Country added',
+                'changed' => 'Country changed',
+                'removed' => 'Country deleted',
+            ],
             'user' => [
                 'reset_link_sent' => 'Password reset link sent',
                 'unlinked' => 'Player unlinked from user',

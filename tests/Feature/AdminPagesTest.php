@@ -56,6 +56,16 @@ it('shows only the pages for staff that the user may open', function () {
     $this->get('/admin/logs')->assertSee(route('admin.grants'));
 });
 
+it('groups the pages for staff and opens the group of the current page', function () {
+    $this->actingAs(adminStaff(DashboardPermission::ViewGrants, DashboardPermission::ManageLists));
+
+    // A group with one page has no heading.
+    $this->get('/admin/countries')->assertOk()->assertSee(__('dashboard.admin_groups.lists'))
+        ->assertSee(route('admin.colors.index'))->assertSee(route('admin.languages'))->assertSee('{ open: true }', false)
+        ->assertSee(route('admin.grants'))->assertDontSee(__('dashboard.admin_groups.players'));
+    $this->get('/admin/grants')->assertSee('{ open: false }', false)->assertDontSee('{ open: true }', false);
+});
+
 it('needs a linked player for the pages for staff', function () {
     $user = User::factory()->create()->givePermissionTo(DashboardPermission::ViewLogs);
 

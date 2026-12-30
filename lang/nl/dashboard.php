@@ -12,6 +12,7 @@ return [
     'admin_groups' => [
         'access' => 'Toegang',
         'players' => 'Spelersbeheer',
+        'lists' => 'Lijsten',
     ],
     'back_to_dashboard' => 'Terug naar Dashboard',
     'breadcrumbs' => 'Je bent hier',
@@ -177,6 +178,51 @@ return [
         'colors_removed' => ':count kleur is afgenomen.|:count kleuren zijn afgenomen.',
     ],
 
+    'lists' => [
+        'name' => 'Naam',
+        'name_taken' => 'Deze naam is al in gebruik.',
+        'iso_taken' => 'Een ander land heeft deze landcode al.',
+        'save' => 'Opslaan',
+        'saved' => 'De wijziging is opgeslagen.',
+        'nothing_changed' => 'Er is niets gewijzigd.',
+        'delete_confirm' => 'Ja, verwijderen',
+        'player_count' => ':count speler|:count spelers',
+        'city_count' => ':count stad|:count steden',
+        'colors' => [
+            'title' => 'Chatkleuren',
+            'help' => 'Spelers krijgen een kleur van staff en kiezen zelf welke actief is.',
+            'create' => 'Nieuwe kleur',
+            'hex' => 'Kleur',
+            'bold' => 'Vette tekst',
+            'name_format' => 'Gebruik alleen letters, cijfers en spaties in de naam.',
+            'standard_help' => 'Dit is een standaardkleur. De naam ligt vast en de kleur kan niet worden verwijderd, omdat Cities de kleur zelf gebruikt.',
+            'delete' => 'Kleur verwijderen',
+            'delete_help' => '{0} Geen enkele speler heeft deze kleur.|{1} :count speler raakt deze kleur kwijt. Is de kleur actief, dan krijgt de speler de standaardkleur.|[2,*] :count spelers raken deze kleur kwijt. Wie de kleur actief heeft, krijgt de standaardkleur.',
+            'deleted' => 'De kleur is verwijderd.',
+        ],
+        'countries' => [
+            'title' => 'Landen',
+            'help' => 'Spelers kiezen hun land in de onboarding. De vlag staat in hun nametag.',
+            'create' => 'Nieuw land',
+            'iso' => 'Landcode',
+            'flag' => 'Vlagcode',
+            'head' => 'HeadDB-nummer',
+            'name_format' => 'Gebruik geen <, >, \\ of § in de naam.',
+            'iso_format' => 'Gebruik een landcode van twee letters, zoals NL.',
+            'flag_format' => 'Gebruik een code van \\ue000 tot en met \\uf8ff, zoals \\ue230.',
+            'form_help' => 'De vlag moet met deze code in de resource pack staan. Het HeadDB-nummer is het icoon in het menu van de onboarding. De onboarding toont een wijziging pas na een herstart.',
+            'standard_help' => 'Dit is een standaardland. De landcode ligt vast en het land kan niet worden verwijderd.',
+            'delete' => 'Land verwijderen',
+            'delete_help' => 'Herstart daarna de onboarding. Tot die tijd staat het land daar nog in het menu en kan een speler die het kiest niet verder.',
+            'in_use' => 'Dit land kan niet worden verwijderd, omdat een speler, stad of onboarding het gebruikt.',
+            'deleted' => 'Het land is verwijderd.',
+        ],
+        'languages' => [
+            'title' => 'Talen',
+            'help' => 'Talen kun je hier alleen bekijken. Een nieuwe taal heeft eerst teksten nodig in Cities en de onboarding.',
+        ],
+    ],
+
     'permissions' => [
         'users' => [
             'view' => 'Gebruikers bekijken',
@@ -192,6 +238,9 @@ return [
         'grants' => [
             'view' => 'Grants bekijken',
             'manage' => 'Grants toevoegen en intrekken',
+        ],
+        'lists' => [
+            'manage' => 'Kleuren en landen beheren',
         ],
         'logs' => [
             'view' => 'Logs bekijken',
@@ -329,10 +378,22 @@ return [
             'transport_destination' => 'Bestemming',
             'boarding_area' => 'Instapgebied',
             'ticket_npc' => 'Ticket-NPC',
+            'chat_color' => 'Chatkleur',
+            'country' => 'Land',
             'user' => 'Gebruiker',
             'role' => 'Rol',
         ],
         'actions' => [
+            'chat_color' => [
+                'added' => 'Chatkleur toegevoegd',
+                'changed' => 'Chatkleur gewijzigd',
+                'removed' => 'Chatkleur verwijderd',
+            ],
+            'country' => [
+                'added' => 'Land toegevoegd',
+                'changed' => 'Land gewijzigd',
+                'removed' => 'Land verwijderd',
+            ],
             'user' => [
                 'reset_link_sent' => 'Link voor nieuw wachtwoord gestuurd',
                 'unlinked' => 'Speler van gebruiker ontkoppeld',

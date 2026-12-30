@@ -58,6 +58,16 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             });
             Route::livewire('/grants', 'pages::admin.grants')
                 ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
+            Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
+                Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');
+                Route::livewire('/colors/create', 'pages::admin.colors.edit')->name('colors.create');
+                Route::livewire('/colors/{color}', 'pages::admin.colors.edit')->whereNumber('color')->name('colors.edit');
+                Route::livewire('/countries', 'pages::admin.countries.index')->name('countries.index');
+                Route::livewire('/countries/create', 'pages::admin.countries.edit')->name('countries.create');
+                Route::livewire('/countries/{country}', 'pages::admin.countries.edit')
+                    ->whereNumber('country')->name('countries.edit');
+                Route::livewire('/languages', 'pages::admin.languages')->name('languages');
+            });
             Route::livewire('/logs', 'pages::admin.logs')
                 ->middleware('can:'.DashboardPermission::ViewLogs->value)->name('logs');
         });

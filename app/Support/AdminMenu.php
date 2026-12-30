@@ -25,6 +25,11 @@ class AdminMenu
                 ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
                 ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
             ]],
+            ['list', 'dashboard.admin_groups.lists', [
+                ['admin.colors.index', 'admin.colors.*', 'swatch', 'dashboard.lists.colors.title', DashboardPermission::ManageLists],
+                ['admin.countries.index', 'admin.countries.*', 'flag', 'dashboard.lists.countries.title', DashboardPermission::ManageLists],
+                ['admin.languages', 'admin.languages', 'language', 'dashboard.lists.languages.title', DashboardPermission::ManageLists],
+            ]],
             ['document', 'dashboard.logs.title', [
                 ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
             ]],

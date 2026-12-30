@@ -5,12 +5,14 @@ namespace App\Support;
 use App\Enums\AuditAction;
 use App\Enums\AuditSource;
 use App\Models\AuditLog;
+use App\Models\ChatColor;
+use App\Models\Country;
 use App\Models\Player;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-/** Records changes of users, roles and players. The email address of a user is never recorded. */
+/** Records changes of users, roles, players and lists. The email address of a user is never recorded. */
 class StaffAudit
 {
     /**
@@ -21,7 +23,7 @@ class StaffAudit
     public static function record(
         ?User $actor,
         AuditAction $action,
-        User|Role|Player $subject,
+        User|Role|Player|ChatColor|Country $subject,
         ?array $before = null,
         ?array $after = null,
         ?string $playerUuid = null,

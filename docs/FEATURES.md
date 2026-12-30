@@ -99,6 +99,7 @@ an ID, and Cities reads the rest from the database.
 |---|---|
 | `GRANT_ADDED` | Staff added a grant |
 | `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
+| `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
 - Without `CITIES_SYNC_STREAM`, nothing is sent. When Redis does not answer, the change is still saved and the error is
@@ -125,6 +126,9 @@ with one page for the user is shown as just that page.
 | `/admin/roles` | `roles.manage` | Roles with their permissions |
 | `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes and chat colors |
 | `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
+| `/admin/colors` | `lists.manage` | Chat colors |
+| `/admin/countries` | `lists.manage` | Countries |
+| `/admin/languages` | `lists.manage` | Languages |
 | `/admin/logs` | `logs.view` | What staff did |
 
 The logs page has a tab for the audit log, given items, companies and bank cards. Nothing can be changed there. Users are
@@ -133,6 +137,11 @@ shown there by name, never with their email address. Transactions of players are
 Staff give and take prefixes and chat colors, and the player chooses which one is active in Cities. The rules and the rows
 in the audit log are the same as for `/modify`. A language can only be chosen when it is in `languages` in
 `config/cities.php`, which must match `languages.supported` of Cities. The username, level and playtime cannot be changed.
+
+Staff can add, change and delete chat colors and countries. The rows that the seeders add cannot be deleted, and the name of
+those colors and the code of those countries are fixed. A deleted color is also taken from the players who have it. A
+country can only be deleted when no player, city or onboarding uses it. Languages can only be viewed, because a new one needs
+texts in the plugins. The onboarding only loads countries when it starts.
 
 Every page starts with `x-page-header`, a box with the title and links to the pages above it.
 
