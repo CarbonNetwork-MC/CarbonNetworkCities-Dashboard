@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-3xl space-y-4">
-    <h1 class="text-xl font-semibold">{{ __('dashboard.profile.title') }}</h1>
+    <x-page-header :pages="$player ? ['dashboard' => __('dashboard.title')] : []" :title="__('dashboard.profile.title')" />
 
     <x-card :title="__('dashboard.profile.details')">
         <form wire:submit="save" class="space-y-5">

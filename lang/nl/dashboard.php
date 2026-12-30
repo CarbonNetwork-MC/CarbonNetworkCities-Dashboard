@@ -10,6 +10,7 @@ return [
 
     'admin' => 'Beheer',
     'back_to_dashboard' => 'Terug naar Dashboard',
+    'breadcrumbs' => 'Je bent hier',
     'too_many_changes' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
 
     'player' => [

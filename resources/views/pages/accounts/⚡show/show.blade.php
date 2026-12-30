@@ -1,10 +1,6 @@
 <div wire:poll.10s class="mx-auto max-w-5xl space-y-4">
-    <a href="{{ route('accounts.index') }}" class="inline-flex items-center gap-1 text-sm text-green-700 hover:underline dark:text-green-400">
-        <x-icon name="chevron-left" class="size-4!" />
-        {{ __('dashboard.accounts.title') }}
-    </a>
-
     <x-card>
+        <x-breadcrumbs :pages="['dashboard' => __('dashboard.title'), 'accounts.index' => __('dashboard.accounts.menu')]" :current="$account->displayName()" class="mb-3" />
         <h1 class="text-xl font-semibold break-words">{{ $account->displayName() }} <span class="font-normal text-gray-600 dark:text-gray-400">#{{ $account->id }}</span></h1>
         @if ($account->name)
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.accounts.types.'.$account->type->value) }}</p>

@@ -106,6 +106,8 @@ and a linked player. `app/Support/AdminMenu.php` lists the pages in the sidebar.
 The logs page has a tab for the audit log, given items, companies and bank cards. Nothing can be changed there. Users are
 shown by name, never with their email address. Transactions of players are not in it.
 
+Every page starts with `x-page-header`, a box with the title and links to the pages above it.
+
 An action that is new in Cities shows its key, such as `plot.owner_set`, until it has a text in `logs.actions` of
 `lang/en/dashboard.php` and `lang/nl/dashboard.php`.
 

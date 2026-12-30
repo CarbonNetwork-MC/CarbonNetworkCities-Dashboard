@@ -1,5 +1,5 @@
 <div wire:poll.10s class="mx-auto max-w-5xl space-y-4">
-    <h1 class="text-xl font-semibold">{{ __('dashboard.welcome', ['name' => auth()->user()->name]) }}</h1>
+    <x-page-header :title="__('dashboard.welcome', ['name' => auth()->user()->name])" />
 
     <x-card>
         <div class="mb-5 flex items-center gap-4">

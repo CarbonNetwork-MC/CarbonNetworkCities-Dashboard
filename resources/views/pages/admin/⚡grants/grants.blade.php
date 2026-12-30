@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-5xl space-y-4">
-    <h1 class="text-xl font-semibold">{{ __('dashboard.grants.title') }}</h1>
+    <x-page-header :pages="['admin.index' => __('dashboard.admin')]" :title="__('dashboard.grants.title')" />
 
     @can(App\Enums\DashboardPermission::ManageGrants->value)
         <x-card :title="__('dashboard.grants.add')">

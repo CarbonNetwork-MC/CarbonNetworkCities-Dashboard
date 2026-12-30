@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-6xl space-y-4">
-    <h1 class="text-xl font-semibold">{{ __('dashboard.logs.title') }}</h1>
+    <x-page-header :pages="['admin.index' => __('dashboard.admin')]" :title="__('dashboard.logs.title')" />
 
     <div role="group" aria-label="{{ __('dashboard.logs.title') }}" class="flex flex-wrap gap-2 text-sm">
         @foreach ($tabs as $option)

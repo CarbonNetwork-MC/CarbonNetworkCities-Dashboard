@@ -10,6 +10,7 @@ return [
 
     'admin' => 'Administration',
     'back_to_dashboard' => 'Back to Dashboard',
+    'breadcrumbs' => 'You are here',
     'too_many_changes' => 'Too many attempts. Try again in :seconds seconds.',
 
     'player' => [
