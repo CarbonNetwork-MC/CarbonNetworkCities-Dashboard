@@ -45,6 +45,8 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             Route::get('/', AdminController::class)->name('index');
             Route::livewire('/grants', 'pages::admin.grants')
                 ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
+            Route::livewire('/logs', 'pages::admin.logs')
+                ->middleware('can:'.DashboardPermission::ViewLogs->value)->name('logs');
         });
     });
 });

@@ -17,6 +17,7 @@ class AdminMenu
     {
         $pages = [
             ['admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
+            ['admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
         ];
         $allowed = [];
         foreach ($pages as [$route, $icon, $label, $permission]) {

@@ -58,7 +58,7 @@ refresh every 10 seconds while they are open.
 
 ## Grants
 
-A grant is an item that is ready for a player until they claim it with `/grants` in Cities. `/grants` on the Dashboard
+A grant is an item that is ready for a player until they claim it with `/grants` in Cities. `/admin/grants` on the Dashboard
 shows them with `grants.view`. Adding and removing also needs `grants.manage`.
 
 - The player must have played on Cities before, but does not have to be online.
@@ -91,6 +91,23 @@ The Dashboard is available in English and Dutch. A guest's choice is kept in the
 account. To add a language, create its folder in `lang/` and add it to `APP_AVAILABLE_LOCALES`.
 
 This language is separate from the language of the player in Cities.
+
+## Pages for staff
+
+Pages for staff have their own sidebar and an address that starts with `/admin`. The menu item "Administration" is only
+visible to users who may open at least one of these pages, and opens the first one. Every page needs its own permission
+and a linked player. `app/Support/AdminMenu.php` lists the pages in the sidebar.
+
+| Page | Permission | Shows |
+|---|---|---|
+| `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
+| `/admin/logs` | `logs.view` | What staff did |
+
+The logs page has a tab for the audit log, given items, companies and bank cards. Nothing can be changed there. Users are
+shown by name, never with their email address. Transactions of players are not in it.
+
+An action that is new in Cities shows its key, such as `plot.owner_set`, until it has a text in `logs.actions` of
+`lang/en/dashboard.php` and `lang/nl/dashboard.php`.
 
 ## Health page
 
