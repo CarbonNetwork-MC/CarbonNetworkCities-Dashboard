@@ -37,6 +37,25 @@ code. Both the Dashboard and `/account unlink` in Cities can remove the link.
 Both applications must calculate the hash in the same way: `AccountLinkCode::hash()` here and `LinkCode.hash()` in
 Cities.
 
+## Player overview
+
+Players with a linked account see their own data, read-only. Only Cities changes it. These are Livewire pages, which
+refresh every 10 seconds while they are open.
+
+| Page | Shows |
+|---|---|
+| `/dashboard` | The player, with playtime, country, language, selected prefix and bank accounts |
+| `/accounts` | The personal bank accounts |
+| `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
+
+- Every query starts at the linked player. The account of someone else gives the same 404 as one that does not exist.
+- An open page checks the login, the session and the link again at every refresh. `AppServiceProvider` adds the middleware
+  that Livewire does not repeat by itself.
+- Staff see only their own player here as well. Company accounts are not shown.
+- Playtime and balances are the values that Cities saved last. Times are shown as stored, in the time zone of the
+  database server.
+- `BankTransactionType::outgoing()` and `AtmHistoryMenu` in Cities have the same list, so change both together.
+
 ## Grants
 
 A grant is an item that is ready for a player until they claim it with `/grants` in Cities. `/grants` on the Dashboard
