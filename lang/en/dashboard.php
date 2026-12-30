@@ -8,6 +8,8 @@ return [
     'language' => 'Language',
     'welcome' => 'Welcome, :name',
 
+    'too_many_changes' => 'Too many attempts. Try again in :seconds seconds.',
+
     'player' => [
         'title' => 'Minecraft account',
         'linked' => 'Linked to :username.',

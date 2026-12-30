@@ -8,6 +8,8 @@ return [
     'language' => 'Taal',
     'welcome' => 'Welkom, :name',
 
+    'too_many_changes' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
+
     'player' => [
         'title' => 'Minecraft-account',
         'linked' => 'Gekoppeld aan :username.',

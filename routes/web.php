@@ -1,13 +1,11 @@
 <?php
 
 use App\Enums\DashboardPermission;
-use App\Http\Controllers\AccountLinkController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\GrantController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -31,15 +29,8 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'auth.session'])->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/link', [AccountLinkController::class, 'create'])->name('link.create');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::delete('/link', [AccountLinkController::class, 'destroy'])->name('link.destroy');
-
-    Route::middleware('throttle:accounts')->group(function (): void {
-        Route::post('/link', [AccountLinkController::class, 'store'])->name('link.store');
-        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    });
+    Route::livewire('/link', 'pages::link')->name('link.create');
+    Route::livewire('/profile', 'pages::profile')->name('profile.edit');
 
     // Every other page needs a linked player.
     Route::middleware('linked')->group(function (): void {
