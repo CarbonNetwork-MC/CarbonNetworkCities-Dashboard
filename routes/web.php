@@ -112,6 +112,15 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
             });
             Route::livewire('/consoles', 'pages::admin.consoles')
                 ->middleware('can:'.DashboardPermission::ManagePinConsoles->value)->name('consoles');
+            Route::middleware('can:'.DashboardPermission::ManageItems->value)->group(function (): void {
+                Route::livewire('/items', 'pages::admin.items.index')->name('items.index');
+                Route::livewire('/items/create', 'pages::admin.items.edit')->name('items.create');
+                Route::livewire('/items/{item}', 'pages::admin.items.edit')->whereNumber('item')->name('items.edit');
+                Route::livewire('/item-categories', 'pages::admin.categories.index')->name('categories.index');
+                Route::livewire('/item-categories/create', 'pages::admin.categories.edit')->name('categories.create');
+                Route::livewire('/item-categories/{category}', 'pages::admin.categories.edit')
+                    ->whereNumber('category')->name('categories.edit');
+            });
             Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
                 Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');
                 Route::livewire('/colors/create', 'pages::admin.colors.edit')->name('colors.create');

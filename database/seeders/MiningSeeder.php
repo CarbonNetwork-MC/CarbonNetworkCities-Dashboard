@@ -36,7 +36,7 @@ class MiningSeeder extends Seeder
 
     public function run(): void
     {
-        $category = ItemCategory::query()->updateOrCreate(
+        $category = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'resources'],
             ['display_name' => 'Resources', 'icon_material' => 'RAW_IRON']
         );
@@ -75,7 +75,7 @@ class MiningSeeder extends Seeder
 
     private function addPickaxes(): void
     {
-        $category = ItemCategory::query()->updateOrCreate(
+        $category = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'tools'],
             ['display_name' => 'Tools', 'icon_material' => 'IRON_PICKAXE']
         );

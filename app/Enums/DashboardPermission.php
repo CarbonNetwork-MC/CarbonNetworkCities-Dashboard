@@ -25,6 +25,7 @@ enum DashboardPermission: string
     case OpenAccounts = 'accounts.open';
     case CorrectAccounts = 'accounts.correct';
     case ManagePinConsoles = 'pin_consoles.manage';
+    case ManageItems = 'items.manage';
     case ManageLists = 'lists.manage';
     case ViewLogs = 'logs.view';
 
@@ -51,6 +52,7 @@ enum DashboardPermission: string
             self::OpenAccounts => 'Open bank accounts',
             self::CorrectAccounts => 'Correct balances',
             self::ManagePinConsoles => 'Turn PIN consoles on and off',
+            self::ManageItems => 'Manage items and their categories',
             self::ManageLists => 'Manage chat colors and countries',
             self::ViewLogs => 'View logs',
         };

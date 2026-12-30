@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\ItemCategory;
 use Illuminate\Database\Seeder;
 
+/** Adds the standard items. Items and categories that already exist are kept, because staff can change them on the Dashboard. */
 class ItemCatalogSeeder extends Seeder
 {
     /** The euro notes and coins, in cents. */
@@ -13,16 +14,16 @@ class ItemCatalogSeeder extends Seeder
 
     public function run(): void
     {
-        $utilityCategory = ItemCategory::query()->updateOrCreate(
+        $utilityCategory = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'utility'],
             ['display_name' => 'Utility', 'icon_material' => 'PAPER']
         );
-        $foodCategory = ItemCategory::query()->updateOrCreate(
+        $foodCategory = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'food'],
             ['display_name' => 'Food', 'icon_material' => 'COOKED_BEEF']
         );
 
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:credit_card'],
             [
                 'definition_version' => 1,
@@ -36,7 +37,7 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:company_card'],
             [
                 'definition_version' => 1,
@@ -50,7 +51,7 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:coc_card'],
             [
                 'definition_version' => 1,
@@ -64,7 +65,7 @@ class ItemCatalogSeeder extends Seeder
             ]
         );
         $this->seedCash();
-        $spoiledFood = Item::query()->updateOrCreate(
+        $spoiledFood = Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:spoiled_food'],
             [
                 'definition_version' => 1,
@@ -77,7 +78,7 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:starter_food'],
             [
                 'definition_version' => 1,
@@ -96,7 +97,7 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:test_food'],
             [
                 'definition_version' => 1,
@@ -115,7 +116,7 @@ class ItemCatalogSeeder extends Seeder
                 ],
             ]
         );
-        Item::query()->updateOrCreate(
+        Item::query()->firstOrCreate(
             ['internal_id' => 'carbonnetwork:schrikhek'],
             [
                 'definition_version' => 1,
@@ -134,7 +135,7 @@ class ItemCatalogSeeder extends Seeder
     /** The plugin reads the value from `data`, so the name and material can change freely. */
     private function seedCash(): void
     {
-        $category = ItemCategory::query()->updateOrCreate(
+        $category = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'cash'],
             ['display_name' => 'Cash', 'icon_material' => 'EMERALD']
         );
@@ -142,7 +143,7 @@ class ItemCatalogSeeder extends Seeder
         foreach (self::EURO_CENTS as $cents) {
             $isNote = $cents >= 500;
 
-            Item::query()->updateOrCreate(
+            Item::query()->firstOrCreate(
                 ['internal_id' => "carbonnetwork:cash_eur_{$cents}"],
                 [
                     'definition_version' => 1,

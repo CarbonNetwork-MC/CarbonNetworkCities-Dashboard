@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ItemKind;
 use App\Models\Concerns\HasImmutableAttributes;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -35,9 +36,51 @@ class Item extends Model
     public function isGrantable(): bool
     {
         return $this->enabled
-            && $this->internal_id !== self::COC_CARD
-            && ! isset($this->data['cash'])
-            && ! isset($this->data['account_reference']);
+            && $this->kind() !== ItemKind::Card
+            && $this->kind() !== ItemKind::Cash;
+    }
+
+    public function kind(): ItemKind
+    {
+        return match (true) {
+            $this->internal_id === self::COC_CARD, isset($this->data['account_reference']) => ItemKind::Card,
+            isset($this->data['cash']) => ItemKind::Cash,
+            isset($this->data['food']) => ItemKind::Food,
+            isset($this->data['tool']) => ItemKind::Tool,
+            default => ItemKind::Regular,
+        };
+    }
+
+    /** Returns the ID of the item that this food turns into, or null when it stays food or is no food. */
+    public function spoiledItemId(): ?int
+    {
+        return $this->data['food']['spoiled_item_definition_id'] ?? null;
+    }
+
+    /** Whether spoiled food can turn into this item. ItemDefinitionCache in Cities refuses food and items that are off. */
+    public function canReplaceFood(): bool
+    {
+        return $this->enabled && $this->kind() === ItemKind::Regular;
+    }
+
+    /** @return array<string, scalar|null> */
+    public function auditValues(): array
+    {
+        $data = $this->data ?? [];
+        $values = [
+            'name' => $this->display_name,
+            'category' => $this->category->display_name,
+            'material' => $this->material,
+            'lore' => implode(' | ', $data['lore'] ?? []),
+            'item_model' => $data['item_model'] ?? null,
+        ];
+        foreach (['placement', 'food', 'tool'] as $part) {
+            foreach ($data[$part] ?? [] as $key => $value) {
+                $values["{$part}.{$key}"] = is_bool($value) ? ($value ? 'yes' : 'no') : $value;
+            }
+        }
+
+        return array_filter($values, fn (mixed $value): bool => $value !== null && $value !== '');
     }
 
     /** Returns the name without the colors of Minecraft. */

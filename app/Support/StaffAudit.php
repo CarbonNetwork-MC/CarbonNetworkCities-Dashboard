@@ -11,6 +11,8 @@ use App\Models\Company;
 use App\Models\CompanyBankAccount;
 use App\Models\CompanyProduct;
 use App\Models\Country;
+use App\Models\Item;
+use App\Models\ItemCategory;
 use App\Models\ItemGroup;
 use App\Models\PersonalBankAccount;
 use App\Models\PinConsole;
@@ -21,7 +23,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-/** Records changes of users, roles, players, lists, cities, regions, plots, bank accounts, PIN consoles, companies, products and item groups. The email address of a user is never recorded. */
+/** Records changes of users, roles, players, lists, cities, regions, plots, bank accounts, PIN consoles, companies, products, items, categories and item groups. The email address of a user is never recorded. */
 class StaffAudit
 {
     /**
@@ -32,7 +34,7 @@ class StaffAudit
     public static function record(
         ?User $actor,
         AuditAction $action,
-        User|Role|Player|ChatColor|Country|City|Region|Plot|PersonalBankAccount|CompanyBankAccount|PinConsole|Company|CompanyProduct|ItemGroup $subject,
+        User|Role|Player|ChatColor|Country|City|Region|Plot|PersonalBankAccount|CompanyBankAccount|PinConsole|Company|CompanyProduct|Item|ItemCategory|ItemGroup $subject,
         ?array $before = null,
         ?array $after = null,
         ?string $playerUuid = null,
@@ -49,6 +51,8 @@ class StaffAudit
                 $subject instanceof CompanyBankAccount => "#{$subject->id} {$subject->company->name}",
                 $subject instanceof PinConsole => "{$subject->world} {$subject->x} {$subject->y} {$subject->z}",
                 $subject instanceof CompanyProduct => "{$subject->company->name}: {$subject->item->plainName()}",
+                $subject instanceof Item => $subject->internal_id,
+                $subject instanceof ItemCategory => $subject->display_name,
                 default => $subject->name,
             }, 180),
             'player_uuid' => $playerUuid,

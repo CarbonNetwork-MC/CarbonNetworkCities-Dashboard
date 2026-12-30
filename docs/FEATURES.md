@@ -123,6 +123,22 @@ customer pays above the total is a tip, for the seller or shared by everyone who
 - Managers cannot change their own percentage. When they change the one of the company, they keep what they had.
 - A company with unpaid salaries or tips cannot be closed, on the Dashboard and in Cities.
 
+## Item catalog
+
+Staff with `items.manage` create and change items on `/admin/items`. The actions are in `app/Actions/Items`. Every Cities
+server loads the catalog again after a change. The Dashboard must check everything that Cities checks: a server does not start
+with a mistake in food, tools or cash.
+
+- An item is regular, food or a tool. The kind and the ID never change. Cards and cash need code in Cities, so staff can only
+  change their look and category.
+- Items cannot be deleted, because players can have them in their inventory. They can be turned off, except cards, cash, the
+  starter items, items from the mines and the spoiled version of food. `ItemUsage` has these rules.
+- Names and lore can only have the colors and styles in `MiniMessage`, so the preview is correct.
+- `resources/data/materials.json` holds the materials. After an update of Paper, run `scripts/update-materials.ps1` with the
+  jar of the Paper API. It needs `javap` from a JDK.
+- `item_model` is only checked on how it is written. The Dashboard does not know the resource pack.
+- Deleting a category moves its items to another one.
+
 ## Wholesale
 
 A wholesaler is a normal company that staff with `companies.wholesale` marked on `/admin/companies/{id}`. There can be many,
@@ -182,6 +198,7 @@ an ID, and Cities reads the rest from the database.
 | `COMPANIES_CHANGED` | Staff changed a company, its owner or its employees. Cities loads all companies and plots again |
 | `PIN_CONSOLES_CHANGED` | Staff turned a PIN console on or off. Cities loads all of them again, since 0.24.4 |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
+| `ITEMS_CHANGED` | Staff changed an item or category. Cities loads the whole catalog again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
 - Without `CITIES_SYNC_STREAM`, nothing is sent. When Redis does not answer, the change is still saved and the error is
@@ -214,6 +231,8 @@ with one page for the user is shown as just that page.
 | `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
 | `/admin/companies/{id}/products` | `companies.view`, and `companies.products` to change them | What a company sells |
 | `/admin/item-groups` | `companies.products` | Lists to add many products to a company at once |
+| `/admin/items` | `items.manage` | The item catalog of Cities |
+| `/admin/item-categories` | `items.manage` | The groups in the `/items` menu of Cities |
 | `/admin/accounts` | `accounts.view`, `accounts.open` to open them, and `accounts.correct` to correct a balance | Personal and company accounts with their transactions |
 | `/admin/consoles` | `pin_consoles.manage` | PIN consoles, to turn them on and off |
 | `/admin/colors` | `lists.manage` | Chat colors |

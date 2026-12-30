@@ -27,6 +27,12 @@ class ItemCategory extends Model
         return ['internal_key'];
     }
 
+    /** @return array<string, string> */
+    public function auditValues(): array
+    {
+        return ['name' => $this->display_name, 'icon' => $this->icon_material];
+    }
+
     /** @return BelongsTo<Player, $this> */
     public function creatorPlayer(): BelongsTo
     {
