@@ -39,24 +39,18 @@ class WeekOverview
         $product = fn (stdClass $row): array => [
             'name' => Item::query()->whereKey($row->item_id)->firstOrFail()->plainName(),
             'quantity' => (int) $row->quantity,
-            'amount' => self::amount($row->amount),
+            'amount' => Money::fromSum($row->amount),
         ];
 
         return [
-            'revenue' => self::amount($customers->sum('amount')),
+            'revenue' => Money::fromSum($customers->sum('amount')),
             'sales' => (int) $customers->sum('sales'),
             'customer' => $customer === null ? null : [
                 'name' => Player::query()->whereKey($customer->customer_player_uuid)->firstOrFail()->username,
-                'amount' => self::amount($customer->amount),
+                'amount' => Money::fromSum($customer->amount),
             ],
             'best' => $products->isEmpty() ? null : $product($products->first()),
             'worst' => $products->count() < 2 ? null : $product($products->last()),
         ];
-    }
-
-    /** The database returns a sum as text or as a float. */
-    private static function amount(mixed $sum): string
-    {
-        return Money::fromCents((int) round((float) $sum * 100));
     }
 }

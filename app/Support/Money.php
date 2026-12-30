@@ -22,6 +22,12 @@ class Money
         return (int) $euros * 100 + (int) str_pad($cents, 2, '0');
     }
 
+    /** Reads a sum from the database, which returns it as text or as a float. */
+    public static function fromSum(mixed $sum): string
+    {
+        return self::fromCents((int) round((float) $sum * 100));
+    }
+
     public static function fromCents(int $cents): string
     {
         return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);

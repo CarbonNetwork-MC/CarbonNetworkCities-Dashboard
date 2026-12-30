@@ -8,6 +8,7 @@ use App\Enums\BankTransactionType;
 use App\Models\CompanyBankAccount;
 use App\Models\PersonalBankAccount;
 use App\Models\User;
+use App\Support\BankBalance;
 use App\Support\StaffAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -36,14 +37,7 @@ class CorrectBalance
                 return false;
             }
 
-            // The database calculates, because PHP would turn the balance into a float. Without the cast MariaDB does that too.
-            $changed = $add
-                ? DB::update("UPDATE {$account->getTable()} SET balance = balance + CAST(? AS DECIMAL(16, 2)) WHERE id = ?", [$amount, $account->id])
-                : DB::update(
-                    "UPDATE {$account->getTable()} SET balance = balance - CAST(? AS DECIMAL(16, 2)) WHERE id = ? AND balance >= CAST(? AS DECIMAL(16, 2))",
-                    [$amount, $account->id, $amount],
-                );
-            if ($changed !== 1) {
+            if (! BankBalance::change($account, $add, $amount)) {
                 throw ValidationException::withMessages(['amount' => __('dashboard.bank.not_enough_money')]);
             }
 
@@ -51,7 +45,7 @@ class CorrectBalance
             $account->transactions()->create([
                 'type' => $type,
                 'amount' => $amount,
-                'balance_after' => $account->refresh()->balance,
+                'balance_after' => $account->balance,
                 'idempotency_key' => $key,
                 'description' => $reason,
                 'data' => ['correction' => true],
