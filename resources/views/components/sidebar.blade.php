@@ -52,6 +52,7 @@
         @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
             <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
+            <x-nav-item route="companies.index" active="companies.*" icon="briefcase">{{ __('dashboard.companies.title') }}</x-nav-item>
             @if ($adminGroups)
                 <div class="mt-auto border-t border-zinc-200 py-3 dark:border-zinc-800">
                     <x-nav-item route="admin.index" active="admin.*" icon="shield">{{ __('dashboard.admin') }}</x-nav-item>

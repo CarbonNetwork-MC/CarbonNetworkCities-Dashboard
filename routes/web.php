@@ -37,6 +37,10 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::livewire('/dashboard', 'pages::dashboard')->name('dashboard');
         Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
         Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
+        Route::livewire('/companies', 'pages::companies.index')->name('companies.index');
+        Route::livewire('/companies/{company}', 'pages::companies.show')->whereNumber('company')->name('companies.show');
+        Route::livewire('/companies/{company}/accounts/{account}', 'pages::companies.account')
+            ->whereNumber(['company', 'account'])->name('companies.account');
 
         Route::redirect('/grants', '/admin/grants');
 
