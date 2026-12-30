@@ -378,12 +378,24 @@ return [
             'transport_destination' => 'Destination',
             'boarding_area' => 'Boarding area',
             'ticket_npc' => 'Ticket NPC',
+            'mine' => 'Mine',
+            'mine_ore' => 'Ore',
             'chat_color' => 'Chat color',
             'country' => 'Country',
             'user' => 'User',
             'role' => 'Role',
         ],
         'actions' => [
+            'mine' => [
+                'created' => 'Mine created',
+                'blocks_set' => 'Blocks of mine changed',
+                'deleted' => 'Mine deleted',
+            ],
+            'mine_ore' => [
+                'added' => 'Ore added',
+                'changed' => 'Ore changed',
+                'removed' => 'Ore removed',
+            ],
             'chat_color' => [
                 'added' => 'Chat color added',
                 'changed' => 'Chat color changed',
@@ -447,6 +459,8 @@ return [
                 'prefix_removed' => 'Prefix taken',
                 'color_added' => 'Chat color given',
                 'color_removed' => 'Chat color taken',
+                'experience_given' => 'EXP given',
+                'upgrades_reset' => 'Upgrades reset',
                 'edit_mode_on' => 'Edit mode turned on',
                 'edit_mode_off' => 'Edit mode turned off',
             ],
