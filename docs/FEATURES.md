@@ -58,8 +58,8 @@ Cities.
 
 ## Player overview
 
-Players with a linked account see their own data, read-only. Only Cities changes it. These are Livewire pages, which
-refresh every 10 seconds while they are open.
+Players with a linked account see their own data. Only Cities changes it, except for the products and sales of a
+company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
 
 | Page | Shows |
 |---|---|
@@ -67,8 +67,14 @@ refresh every 10 seconds while they are open.
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
 | `/companies` | The open companies the player owns or works at |
-| `/companies/{id}` | The CoC number, owner and own role. The owner and managers also see the employees, bank accounts and PIN consoles |
+| `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see amounts, bank accounts and PIN consoles |
 | `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
+| `/companies/{id}/products` | What the company sells, with the price and stock |
+| `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
+| `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
+| `/companies/{id}/sales` | All sales for the owner and managers, and the own sales for employees |
+| `/companies/{id}/sales/create` | A new sale |
+| `/companies/{id}/sales/{id}` | A sale, to link its payment or cancel it |
 
 - Every query starts at the linked player. The account of someone else gives the same 404 as one that does not exist.
 - An open page checks the login, the session and the link again at every refresh. `AppServiceProvider` adds the middleware
@@ -78,6 +84,24 @@ refresh every 10 seconds while they are open.
 - Playtime and balances are the values that Cities saved last. Times are shown as stored, in the time zone of the
   database server.
 - `BankTransactionType::outgoing()` and `AtmHistoryMenu` in Cities have the same list, so change both together.
+
+## Shops
+
+Staff decide what a company sells and the advised price. The owner and managers choose their own price, keep the stock and
+set the limits for a warning. The actions are in `app/Actions/Shop`.
+
+1. Someone who works at the company fills in the customer and chooses the products and quantities. The
+   server calculates the total and takes the items from the stock.
+2. They copy the `/pin set` command from the page of the sale and use it at the PIN console, and the customer pays in Cities.
+3. They link the payment to the sale. A sale that is not paid can be cancelled, and the items go back to the stock.
+
+- Employees only see their own sales, and can only use payments that they asked for in the game. The owner and managers can
+  use every payment of the company.
+- The last seven days only count paid sales, without what a customer paid extra. Employees see no amounts there.
+- Counting the stock saves nothing when the stock of a product changed while the form was open.
+- A payment can be higher than the total, but never lower, and pays for one sale only.
+- Cash, bank cards and the CoC card cannot be products, with the same rule as for grants.
+- The Dashboard does not give items to the customer. The seller hands them over in the game.
 
 ## Grants
 
@@ -138,6 +162,8 @@ with one page for the user is shown as just that page.
 | `/admin/regions` | `regions.manage` | Regions |
 | `/admin/plots` | `plots.view`, and `plots.manage` to change them | Plots with their owner, members and locks |
 | `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
+| `/admin/companies/{id}/products` | `companies.view`, and `companies.products` to change them | What a company sells |
+| `/admin/item-groups` | `companies.products` | Lists to add many products to a company at once |
 | `/admin/accounts` | `accounts.view`, `accounts.open` to open them, and `accounts.correct` to correct a balance | Personal and company accounts with their transactions |
 | `/admin/consoles` | `pin_consoles.manage` | PIN consoles, to turn them on and off |
 | `/admin/colors` | `lists.manage` | Chat colors |

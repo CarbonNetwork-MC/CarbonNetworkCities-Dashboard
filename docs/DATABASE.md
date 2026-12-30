@@ -21,6 +21,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `company_bank_accounts`, `company_bank_transactions` | Money of companies |
 | `bank_cards` | Cards the bank issued |
 | `pin_consoles` | Blocks in plots of companies where players pay with their card |
+| `company_products`, `company_stock_changes` | What companies sell, with the stock and its history |
+| `company_sales`, `company_sale_items` | Sales of companies and the payment for each |
+| `item_groups`, `item_group_items` | Lists to add many products to a company at once |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
 | `placed_items` | Catalog items that players placed in the world |
@@ -100,6 +103,20 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - A row in `pin_consoles` only works while its plot belongs to the same company. It is removed together with the plot.
 - Cash is an item in an inventory and has no account. The notes and coins are in `items`, and `data.cash.cents` is their
   value. Never change the value of an existing note or coin; the items that players already have keep the old one.
+
+## Shops
+
+Only the Dashboard uses these tables. The stock is administrative: no items move in the game.
+
+- Lock the row in `companies` before changing products, stock or sales, as the actions in `app/Actions/Shop` do.
+- Staff choose the products and `base_price`. The owner and managers choose `price` and the limits of the stock.
+- `company_sales.customer_player_uuid` is the player who buys. It is empty for sales from before the column existed.
+- `company_products.stock` never changes without a row in `company_stock_changes`. Those rows are never changed or removed.
+- `company_sale_items.price` is the price at the time of the sale.
+- A sale takes its items from the stock at once, and gives them back when it is cancelled.
+- A sale is open until `paid_at` or `cancelled_at` is set. `company_bank_transaction_id` is the PIN payment. It is unique,
+  so one payment never pays for two sales. It can be higher than `total`.
+- A company gets a copy of an item group, so later changes of the group do not reach it.
 
 ## Items and grants
 
