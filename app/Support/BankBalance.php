@@ -2,12 +2,39 @@
 
 namespace App\Support;
 
+use App\Enums\BankTransactionType;
 use App\Models\CompanyBankAccount;
 use App\Models\PersonalBankAccount;
+use App\Models\Player;
 use Illuminate\Support\Facades\DB;
 
 class BankBalance
 {
+    /**
+     * Changes the balance and stores the transaction. Lock the account first.
+     *
+     * @param  string  $key  unique for the account, so the same money never moves twice
+     * @param  Player|null  $player  who did it; only a company account stores this
+     * @param  array<string, mixed>|null  $data
+     * @return bool false when there is not enough money
+     */
+    public static function book(
+        PersonalBankAccount|CompanyBankAccount $account, BankTransactionType $type, string $amount, string $key,
+        string $description, ?Player $player = null, ?array $data = null,
+    ): bool {
+        if (! self::change($account, ! $type->isOutgoing(), $amount)) {
+            return false;
+        }
+
+        $account->transactions()->create([
+            'type' => $type, 'amount' => $amount, 'balance_after' => $account->balance, 'idempotency_key' => $key,
+            'description' => $description, 'data' => $data,
+            ...($account instanceof CompanyBankAccount ? ['player_uuid' => $player?->uuid] : []),
+        ]);
+
+        return true;
+    }
+
     /**
      * Adds or takes money. Lock the account first, and store a transaction with the new balance in the same database
      * transaction.

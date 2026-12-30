@@ -5,7 +5,6 @@ namespace App\Actions\Salaries;
 use App\Actions\Shop\Shop;
 use App\Enums\BankAccountType;
 use App\Enums\BankTransactionType;
-use App\Models\CompanyBankAccount;
 use App\Models\PersonalBankAccount;
 use App\Models\Player;
 use App\Support\BankBalance;
@@ -51,14 +50,14 @@ class PaySalaries
                 $account = $accounts->get($uuid)?->first() ?? self::fail('no_account', ['player' => $player->username]);
                 $amount = Money::fromCents($rows->sum(fn ($row): int => Money::toCents($row->amount)));
                 $key = "salary:{$company->id}:{$week}:{$uuid}";
-                if (! BankBalance::change($main, false, $amount)) {
+                if (! BankBalance::book(
+                    $main, BankTransactionType::TransferOut, $amount, $key, "Salary {$week}: {$player->username}", $payer, ['salary' => true],
+                )) {
                     self::fail('not_enough_money');
                 }
-                self::record($main, BankTransactionType::TransferOut, $amount, $key, "Salary {$week}: {$player->username}", [
-                    'player_uuid' => $payer->uuid,
-                ]);
-                BankBalance::change($account, true, $amount);
-                self::record($account, BankTransactionType::TransferIn, $amount, $key, "Salary {$week}: {$company->name}");
+                BankBalance::book(
+                    $account, BankTransactionType::TransferIn, $amount, $key, "Salary {$week}: {$company->name}", data: ['salary' => true],
+                );
 
                 $payout = $company->payouts()->create([
                     'player_uuid' => $uuid, 'week_start' => $week, 'amount' => $amount, 'paid_by_player_uuid' => $payer->uuid,
@@ -68,17 +67,6 @@ class PaySalaries
 
             return $earnings->count();
         });
-    }
-
-    /** @param  array<string, string>  $extra */
-    private static function record(
-        PersonalBankAccount|CompanyBankAccount $account, BankTransactionType $type, string $amount, string $key,
-        string $description, array $extra = [],
-    ): void {
-        $account->transactions()->create([
-            'type' => $type, 'amount' => $amount, 'balance_after' => $account->balance, 'idempotency_key' => $key,
-            'description' => $description, 'data' => ['salary' => true], ...$extra,
-        ]);
     }
 
     /** @param  array<string, string>  $replace */
