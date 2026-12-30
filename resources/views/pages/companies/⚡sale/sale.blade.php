@@ -40,7 +40,7 @@
         </table>
         <p class="mt-4 border-t border-gray-200 pt-4 text-right dark:border-gray-700">{{ __('dashboard.shop.total') }} <x-money :amount="$sale->total" class="text-2xl font-semibold" /></p>
         @if ($sale->payment && $sale->payment->amount !== $sale->total)
-            <p class="mt-1 text-right text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.paid') }} <x-money :amount="$sale->payment->amount" /></p>
+            <p class="mt-1 text-right text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.paid') }} <x-money :amount="$sale->payment->amount" /> · {{ __('dashboard.salary.tip') }} <x-money :amount="App\Support\Money::fromCents(App\Support\Money::toCents($sale->payment->amount) - App\Support\Money::toCents($sale->total))" /></p>
         @endif
     </x-card>
 

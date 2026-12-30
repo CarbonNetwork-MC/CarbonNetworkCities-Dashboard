@@ -65,6 +65,10 @@
                     @if ($company->roleOf($player) !== 'employee')
                         <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
                     @endif
+                    <x-nav-item route="companies.salaries" :params="[$company->id]" icon="wallet">{{ __('dashboard.salary.title') }}</x-nav-item>
+                    @if ($company->roleOf($player) !== 'employee')
+                        <x-nav-item route="companies.settings" :params="[$company->id]" icon="cog">{{ __('dashboard.salary.settings') }}</x-nav-item>
+                    @endif
                 </x-nav-group>
             @endif
             @if ($adminGroups)

@@ -58,8 +58,8 @@ Cities.
 
 ## Player overview
 
-Players with a linked account see their own data. Only Cities changes it, except for the products and sales of a
-company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
+Players with a linked account see their own data. Only Cities changes it, except for the products, sales and
+salaries of a company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
 
 | Page | Shows |
 |---|---|
@@ -72,6 +72,8 @@ company. These are Livewire pages, and most of them refresh every 10 seconds whi
 | `/companies/{id}/products` | What the company sells, with the price and stock |
 | `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
 | `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
+| `/companies/{id}/salaries` | For the owner and managers: what everyone earned per week, to pay it. Employees see what they earned themselves |
+| `/companies/{id}/settings` | For the owner and managers: the percentages for salaries and who gets the tips |
 | `/companies/{id}/sales` | All sales for the owner and managers, and the own sales for employees |
 | `/companies/{id}/sales/create` | A new sale |
 | `/companies/{id}/sales/{id}` | A sale, to link its payment or cancel it |
@@ -102,6 +104,20 @@ set the limits for a warning. The actions are in `app/Actions/Shop`.
 - A payment can be higher than the total, but never lower, and pays for one sale only.
 - Cash, bank cards and the CoC card cannot be products, with the same rule as for grants.
 - The Dashboard does not give items to the customer. The seller hands them over in the game.
+
+## Salaries and tips
+
+People who work at a company earn a percentage of their own sales. It starts at 15% and can differ per person. What a
+customer pays above the total is a tip, for the seller or shared by everyone who works there. The actions are in
+`app/Actions/Salaries`.
+
+- The salary and tip are stored when the sale is paid. New settings only count for sales that are paid later.
+- The owner earns nothing, and neither does someone who left before the sale was paid. That money stays with the company.
+- A week runs from Monday to Sunday in Dutch time. The owner or a manager pays it when it is over, for one person or
+  everyone at once. The money goes from Main to the oldest checking account. When something is wrong, nobody is paid.
+- Someone who left is still paid for what they earned.
+- Managers cannot change their own percentage. When they change the one of the company, they keep what they had.
+- A company with unpaid salaries or tips cannot be closed, on the Dashboard and in Cities.
 
 ## Grants
 

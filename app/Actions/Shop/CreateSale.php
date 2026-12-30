@@ -4,6 +4,7 @@ namespace App\Actions\Shop;
 
 use App\Actions\World\ChangePlot;
 use App\Enums\StockChangeReason;
+use App\Models\CompanyBankTransaction;
 use App\Models\CompanySale;
 use App\Models\Player;
 use App\Support\Money;
@@ -45,6 +46,8 @@ class CreateSale
             $sale = $company->sales()->create([
                 'seller_player_uuid' => $player->uuid, 'customer_player_uuid' => $customer->uuid,
                 'total' => Money::fromCents($total), 'request_id' => $requestId,
+                'after_transaction_id' => (int) CompanyBankTransaction::query()
+                    ->whereIn('company_bank_account_id', $company->bankAccounts()->select('id'))->max('id'),
             ]);
             foreach ($products as $product) {
                 $quantity = $quantities[$product->id];

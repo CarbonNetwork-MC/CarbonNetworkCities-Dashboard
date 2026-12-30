@@ -23,6 +23,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `pin_consoles` | Blocks in plots of companies where players pay with their card |
 | `company_products`, `company_stock_changes` | What companies sell, with the stock and its history |
 | `company_sales`, `company_sale_items` | Sales of companies and the payment for each |
+| `company_earnings`, `company_payouts` | Salaries and tips, and the weeks that are paid |
 | `item_groups`, `item_group_items` | Lists to add many products to a company at once |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
@@ -117,6 +118,19 @@ Only the Dashboard uses these tables. The stock is administrative: no items move
 - A sale is open until `paid_at` or `cancelled_at` is set. `company_bank_transaction_id` is the PIN payment. It is unique,
   so one payment never pays for two sales. It can be higher than `total`.
 - A company gets a copy of an item group, so later changes of the group do not reach it.
+
+## Salaries and tips
+
+The Dashboard fills `company_earnings` and `company_payouts`. Cities only reads `company_earnings`, because a company with
+unpaid earnings cannot be closed.
+
+- A row in `company_earnings` is made when a sale is paid. Its amount never changes, also not with another percentage.
+- `week_start` is the Monday of the week in Dutch time.
+- `company_employees.salary_percentage` is empty when `companies.salary_percentage` counts.
+- `company_payouts` has one row per person and week. The money is a `transfer_out` on the first account of the company and a
+  `transfer_in` on the oldest checking account of the player, both with the key `salary:{company}:{week}:{player}`.
+- `company_sales.after_transaction_id` is the last transaction of the company when the sale was made. Only a newer payment
+  can pay for the sale, so an old payment never becomes a tip.
 
 ## Items and grants
 

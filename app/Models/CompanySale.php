@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'customer_player_uuid',
     'total',
     'request_id',
+    'after_transaction_id',
     'company_bank_transaction_id',
     'paid_at',
     'cancelled_at',
@@ -66,6 +67,12 @@ class CompanySale extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(CompanyBankTransaction::class, 'company_bank_transaction_id');
+    }
+
+    /** @return HasMany<CompanyEarning, $this> */
+    public function earnings(): HasMany
+    {
+        return $this->hasMany(CompanyEarning::class);
     }
 
     /** @return HasMany<CompanySaleItem, $this> */

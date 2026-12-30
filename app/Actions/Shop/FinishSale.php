@@ -2,6 +2,7 @@
 
 namespace App\Actions\Shop;
 
+use App\Actions\Salaries\StoreEarnings;
 use App\Enums\BankTransactionType;
 use App\Enums\StockChangeReason;
 use App\Models\Company;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 class FinishSale
 {
     /**
-     * Finds the PIN payments that can pay for the sale. An employee only uses payments that they asked for in the game.
+     * Finds the PIN payments that can pay for the sale. They are newer than the sale. An employee only uses payments that they asked for in the game.
      *
      * @return Builder<CompanyBankTransaction>
      */
@@ -26,12 +27,15 @@ class FinishSale
         return CompanyBankTransaction::query()
             ->whereIn('company_bank_account_id', $company->bankAccounts()->select('id'))
             ->where('type', BankTransactionType::PaymentReceived)
+            ->where('id', '>', $sale->after_transaction_id)
             ->where('amount', '>=', $sale->total)
             ->whereDoesntHave('sale')
             ->when($company->roleOf($player) === 'employee', fn (Builder $query) => $query->where('player_uuid', $player->uuid));
     }
 
     /**
+     * Also stores the salary and tips of this sale.
+     *
      * @throws ValidationException when the payment is used already, is too low, or the sale is not open
      */
     public function pay(Player $player, int $companyId, int $saleId, int $transactionId): void
@@ -44,6 +48,7 @@ class FinishSale
                 throw ValidationException::withMessages(['sale' => __('dashboard.shop.payment_unavailable')]);
             }
             $sale->update(['company_bank_transaction_id' => $payment->id, 'paid_at' => now()]);
+            StoreEarnings::handle($company, $sale, $payment);
         });
     }
 

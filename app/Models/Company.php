@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CompanyRole;
+use App\Enums\TipScheme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,12 +12,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'closed_at'])]
+/**
+ * @property string $salary_percentage
+ * @property TipScheme $tip_scheme
+ */
+#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'salary_percentage', 'tip_scheme', 'closed_at'])]
 class Company extends Model
 {
     protected function casts(): array
     {
         return [
+            'salary_percentage' => 'decimal:2',
+            'tip_scheme' => TipScheme::class,
             'closed_at' => 'datetime',
         ];
     }
@@ -69,14 +76,14 @@ class Company extends Model
     }
 
     /**
-     * The `role` on the pivot is a value of CompanyRole.
+     * The `role` on the pivot is a value of CompanyRole. Without a `salary_percentage` the one of the company counts.
      *
      * @return BelongsToMany<Player, $this>
      */
     public function employees(): BelongsToMany
     {
         return $this->belongsToMany(Player::class, 'company_employees', 'company_id', 'player_uuid', 'id', 'uuid')
-            ->withPivot('role')
+            ->withPivot('role', 'salary_percentage')
             ->withTimestamps();
     }
 
@@ -108,6 +115,18 @@ class Company extends Model
     public function stockChanges(): HasMany
     {
         return $this->hasMany(CompanyStockChange::class);
+    }
+
+    /** @return HasMany<CompanyEarning, $this> */
+    public function earnings(): HasMany
+    {
+        return $this->hasMany(CompanyEarning::class);
+    }
+
+    /** @return HasMany<CompanyPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(CompanyPayout::class);
     }
 
     /** @return HasMany<CompanyHistory, $this> */

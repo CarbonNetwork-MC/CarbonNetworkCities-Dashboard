@@ -15,13 +15,16 @@ class CloseCompany
     /**
      * Fires everyone and closes the company. The company and its history stay in the database.
      *
-     * @throws ValidationException when it still has plots or money, or is already closed
+     * @throws ValidationException when it still has plots, unpaid salaries or money, or is already closed
      */
     public function handle(User $actor, int $companyId): void
     {
         $this->changeCompany->handle($companyId, function (Company $company) use ($actor): bool {
             if ($company->plots()->exists()) {
                 throw ValidationException::withMessages(['company' => __('dashboard.companies.has_plots')]);
+            }
+            if ($company->earnings()->whereNull('company_payout_id')->exists()) {
+                throw ValidationException::withMessages(['company' => __('dashboard.companies.has_salaries')]);
             }
             // The lock waits for a payment that is still being stored.
             if ($company->bankAccounts()->lockForUpdate()->get()->contains(fn ($account): bool => (float) $account->balance > 0)) {
