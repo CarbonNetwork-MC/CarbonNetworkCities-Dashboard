@@ -11,18 +11,20 @@ class AdminMenu
     /**
      * Returns the pages that the user may open, in the order of the menu.
      *
-     * @return list<array{route: string, icon: string, label: string}>
+     * @return list<array{route: string, active: string, icon: string, label: string}>
      */
     public static function for(User $user): array
     {
         $pages = [
-            ['admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
-            ['admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
+            ['admin.users.index', 'admin.users.*', 'users', 'dashboard.users.title', DashboardPermission::ViewUsers],
+            ['admin.roles.index', 'admin.roles.*', 'shield', 'dashboard.roles.title', DashboardPermission::ManageRoles],
+            ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
+            ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
         ];
         $allowed = [];
-        foreach ($pages as [$route, $icon, $label, $permission]) {
+        foreach ($pages as [$route, $active, $icon, $label, $permission]) {
             if ($user->can($permission->value)) {
-                $allowed[] = ['route' => $route, 'icon' => $icon, 'label' => __($label)];
+                $allowed[] = ['route' => $route, 'active' => $active, 'icon' => $icon, 'label' => __($label)];
             }
         }
 

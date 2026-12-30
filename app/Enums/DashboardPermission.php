@@ -27,4 +27,12 @@ enum DashboardPermission: string
             self::ViewLogs => 'View logs',
         };
     }
+
+    /** Returns the text for a permission in the language of the user, or its name when the Dashboard does not know it. */
+    public static function label(string $permission): string
+    {
+        $key = "dashboard.permissions.{$permission}";
+
+        return trans()->has($key) ? __($key) : $permission;
+    }
 }

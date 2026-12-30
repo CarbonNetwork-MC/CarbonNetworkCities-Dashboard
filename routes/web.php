@@ -43,6 +43,15 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         // AdminMenu shows these pages in the sidebar.
         Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/', AdminController::class)->name('index');
+            Route::middleware('can:'.DashboardPermission::ViewUsers->value)->name('users.')->group(function (): void {
+                Route::livewire('/users', 'pages::admin.users.index')->name('index');
+                Route::livewire('/users/{user}', 'pages::admin.users.show')->whereUuid('user')->name('show');
+            });
+            Route::middleware('can:'.DashboardPermission::ManageRoles->value)->name('roles.')->group(function (): void {
+                Route::livewire('/roles', 'pages::admin.roles.index')->name('index');
+                Route::livewire('/roles/create', 'pages::admin.roles.edit')->name('create');
+                Route::livewire('/roles/{role}', 'pages::admin.roles.edit')->whereUuid('role')->name('edit');
+            });
             Route::livewire('/grants', 'pages::admin.grants')
                 ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
             Route::livewire('/logs', 'pages::admin.logs')

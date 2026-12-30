@@ -2,12 +2,15 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\AuditAction;
 use App\Enums\DashboardRole;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\StaffAudit;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 #[Signature('users:make-superadmin {email : The email address of a registered user}')]
@@ -30,7 +33,12 @@ class MakeSuperadmin extends Command
             return self::FAILURE;
         }
 
-        $user->assignRole($role);
+        if (! $user->hasRole($role)) {
+            DB::transaction(function () use ($user, $role): void {
+                $user->assignRole($role);
+                StaffAudit::record(null, AuditAction::UserRoleAdded, $user, after: ['role' => $role->name]);
+            });
+        }
         $this->info($user->name.' is now a Superadmin.');
 
         return self::SUCCESS;

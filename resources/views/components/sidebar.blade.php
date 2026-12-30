@@ -39,7 +39,7 @@
             <x-nav-item route="dashboard" icon="chevron-left">{{ __('dashboard.back_to_dashboard') }}</x-nav-item>
             <hr class="border-zinc-200 dark:border-zinc-800">
             @foreach ($adminPages as $page)
-                <x-nav-item :route="$page['route']" :icon="$page['icon']">{{ $page['label'] }}</x-nav-item>
+                <x-nav-item :route="$page['route']" :active="$page['active']" :icon="$page['icon']">{{ $page['label'] }}</x-nav-item>
             @endforeach
         @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>

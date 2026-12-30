@@ -13,15 +13,34 @@ email address yet. Set `AUTH_REGISTRATION_ENABLED=false` to close registration.
 
 ## Roles and permissions
 
-A new user has no permissions. The only role is `Superadmin`, which passes every permission check. Give it to a
-registered user with:
+A new user has no permissions. The role `Superadmin` passes every permission check. Give it to the first registered user
+with:
 
 ```sh
 php artisan users:make-superadmin user@example.com
 ```
 
 Permissions are listed in `app/Enums/DashboardPermission.php` and roles in `app/Enums/DashboardRole.php`. After
-changing them, run `php artisan db:seed --class=RolesAndPermissionsSeeder`. This keeps existing assignments.
+changing them, run `php artisan db:seed --class=RolesAndPermissionsSeeder`. This keeps existing assignments. A new
+permission also needs a text in `permissions` of `lang/en/dashboard.php` and `lang/nl/dashboard.php`.
+
+### Managing users and roles
+
+Other roles are made on the Dashboard. A role is a name with a set of permissions, and users only get permissions with a
+role. A permission that was given directly before keeps working and can be removed.
+
+- Staff can only give or take permissions that they have themselves.
+- Staff cannot change a user or role with more permissions than they have.
+- Nobody can change their own account or roles on these pages. Except for a Superadmin, nobody can change a role that they
+  have.
+- Only a Superadmin can give or take the role Superadmin. The role itself cannot be changed. Because nobody can change
+  themselves, one Superadmin always remains.
+- `StaffAuthority` checks these rules with the current rights of the staff member, and runs one change at a time. Use it for
+  every change of users or roles.
+- Staff cannot change the name, email address or password of someone else. Whoever controls the email address can take over
+  the account. They can send a link to choose a new password.
+- Deleting a user also deletes the link and roles, and logs the user out. The player in Cities stays.
+- Every change is recorded in the audit log with the name of the user, never the email address.
 
 ## Account linking
 
@@ -100,11 +119,13 @@ and a linked player. `app/Support/AdminMenu.php` lists the pages in the sidebar.
 
 | Page | Permission | Shows |
 |---|---|---|
+| `/admin/users` | `users.view`, `users.manage` to change them, and `roles.manage` to give roles | Users with their player, roles and permissions |
+| `/admin/roles` | `roles.manage` | Roles with their permissions |
 | `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
 | `/admin/logs` | `logs.view` | What staff did |
 
 The logs page has a tab for the audit log, given items, companies and bank cards. Nothing can be changed there. Users are
-shown by name, never with their email address. Transactions of players are not in it.
+shown there by name, never with their email address. Transactions of players are not in it.
 
 Every page starts with `x-page-header`, a box with the title and links to the pages above it.
 

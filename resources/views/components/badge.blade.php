@@ -1,0 +1,1 @@
+<span {{ $attributes->class('inline-flex max-w-full items-center gap-2 rounded-full bg-green-600/15 px-2.5 py-1 text-xs font-medium [overflow-wrap:anywhere] text-green-800 dark:text-green-300') }}>{{ $slot }}</span>
