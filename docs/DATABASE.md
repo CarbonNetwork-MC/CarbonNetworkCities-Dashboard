@@ -25,6 +25,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `given_items` | Catalog items that staff gave to players |
 | `placed_items` | Catalog items that players placed in the world |
 | `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
+| `elevator_floors` | The floors that elevators stop at |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -117,6 +118,13 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `teleporters` holds the block of the pressure plate. One point can have many teleporters.
 - A point with teleporters cannot be deleted.
 - Cities servers keep both tables in memory. Change them with `/teleporter` in the game.
+
+## Elevators
+
+- Every row of `elevator_floors` is the floor of an elevator on one level, one block high. Both corners belong to it.
+- Floors are not linked to each other. Players travel to the nearest floor straight above or below them.
+- Floors never overlap. Any program that adds one must take the database lock `cities_regions` first.
+- Cities servers keep the table in memory. Change it with `/elevator` in the game.
 
 ## Inventories
 
