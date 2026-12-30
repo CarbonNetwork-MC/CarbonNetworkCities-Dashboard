@@ -104,7 +104,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   from the resource pack. The personal card, the company card and the CoC card each have
   their own.
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
-  second grant.
+  second grant. Grants by staff have a key that starts with `staff:`. A grant that staff take back is deleted.
 - `given_items` only records who gave which item to whom. An item in it cannot be deleted; set `enabled` to false instead.
 - The optional `placement` in `items.data` lets players place the item. `area` is `street` or `plot`, `width` is 1 to 5
   blocks and `height` is in blocks.

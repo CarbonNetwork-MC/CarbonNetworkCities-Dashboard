@@ -37,6 +37,20 @@ code. Both the Dashboard and `/account unlink` in Cities can remove the link.
 Both applications must calculate the hash in the same way: `AccountLinkCode::hash()` here and `LinkCode.hash()` in
 Cities.
 
+## Grants
+
+A grant is an item that is ready for a player until they claim it with `/grants` in Cities. `/grants` on the Dashboard
+shows them with `grants.view`. Adding and removing also needs `grants.manage`.
+
+- The player must have played on Cities before, but does not have to be online.
+- Cash, bank cards and the CoC card cannot be granted. `Item::isGrantable()` and `ItemGiveService` in Cities have the
+  same rule, so change both together.
+- A grant holds at most 2304 items, which is a full inventory of stacks of 64. The Dashboard does not know the stack size of
+  an item, so a large grant of an item with smaller stacks may not fit. Remove it and add a smaller one.
+- Only unclaimed grants can be removed. This includes items from the onboarding.
+- Every change is recorded in the audit log.
+- Cities does not hear about the change. The item is in `/grants` at once, but the player is told at the next join.
+
 ## Languages
 
 The Dashboard is available in English and Dutch. A guest's choice is kept in the session and a user's choice in their
