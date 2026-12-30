@@ -24,6 +24,10 @@ enum AuditAction: string
     case PlotOwnerRemoved = 'plot.owner_removed';
     case PlotMemberAdded = 'plot.member_added';
     case PlotMemberRemoved = 'plot.member_removed';
+    case BankAccountOpened = 'bank_account.opened';
+    case BankAccountCorrected = 'bank_account.corrected';
+    case PinConsoleTurnedOn = 'pin_console.turned_on';
+    case PinConsoleTurnedOff = 'pin_console.turned_off';
     case ChatColorAdded = 'chat_color.added';
     case ChatColorChanged = 'chat_color.changed';
     case ChatColorRemoved = 'chat_color.removed';

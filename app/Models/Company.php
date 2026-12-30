@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\CompanyRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,6 +19,47 @@ class Company extends Model
         return [
             'closed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Finds the open companies that the player owns or works at.
+     *
+     * @param  Builder<Company>  $query
+     */
+    #[Scope]
+    protected function workedAtBy(Builder $query, Player $player): void
+    {
+        $query->whereNull('closed_at')->where(fn (Builder $query) => $query
+            ->where('owner_player_uuid', $player->uuid)
+            ->orWhereHas('employees', fn (Builder $query) => $query->whereKey($player->uuid)));
+    }
+
+    /**
+     * Finds the open companies that the player owns or manages.
+     *
+     * @param  Builder<Company>  $query
+     */
+    #[Scope]
+    protected function managedBy(Builder $query, Player $player): void
+    {
+        $query->whereNull('closed_at')->where(fn (Builder $query) => $query
+            ->where('owner_player_uuid', $player->uuid)
+            ->orWhereHas('employees', fn (Builder $query) => $query->whereKey($player->uuid)
+                ->where('company_employees.role', CompanyRole::Manager->value)));
+    }
+
+    /** Returns 'owner', 'manager', 'employee', or null for someone who does not work here. */
+    public function roleOf(Player $player): ?string
+    {
+        return $this->owner_player_uuid === $player->uuid
+            ? 'owner'
+            : $this->employees->find($player->uuid)?->getRelationValue('pivot')->role;
+    }
+
+    /** @return HasMany<PinConsole, $this> */
+    public function pinConsoles(): HasMany
+    {
+        return $this->hasMany(PinConsole::class);
     }
 
     /** @return BelongsTo<Player, $this> */

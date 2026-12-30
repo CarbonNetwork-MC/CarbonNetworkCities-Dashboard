@@ -32,6 +32,16 @@ class PinConsole extends Model
         ];
     }
 
+    /** Returns 'on', 'off' or 'other_plot', which means that the plot no longer belongs to the company. */
+    public function state(): string
+    {
+        return match (true) {
+            $this->plot->owner_company_id !== $this->company_id => 'other_plot',
+            $this->is_active => 'on',
+            default => 'off',
+        };
+    }
+
     /** @return BelongsTo<Plot, $this> */
     public function plot(): BelongsTo
     {
