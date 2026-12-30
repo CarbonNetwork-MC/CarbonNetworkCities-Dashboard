@@ -31,6 +31,9 @@ new class extends Component
 
     public string $critical = '';
 
+    /** Empty for no limit. */
+    public string $maxPerOrder = '';
+
     public string $change = 'add';
 
     public string $quantity = '';
@@ -46,6 +49,7 @@ new class extends Component
         $this->preferred = (string) $current->preferred_stock;
         $this->warning = (string) $current->warning_stock;
         $this->critical = (string) $current->critical_stock;
+        $this->maxPerOrder = (string) $current->max_per_order;
     }
 
     public function save(ManageStock $manageStock): void
@@ -57,16 +61,19 @@ new class extends Component
             'preferred' => $limit,
             'warning' => $limit,
             'critical' => [...$limit, 'lte:warning'],
+            'maxPerOrder' => ['nullable', 'integer', 'between:1,'.Shop::MAX_STOCK],
         ], [
             'price.regex' => __('dashboard.bank.amount_format'),
             'critical.lte' => __('dashboard.shop.critical_too_high'),
         ], [
             'price' => __('dashboard.shop.price'), 'preferred' => __('dashboard.shop.preferred'),
             'warning' => __('dashboard.shop.warning'), 'critical' => __('dashboard.shop.critical'),
+            'maxPerOrder' => __('dashboard.wholesale.max_per_order'),
         ]);
         $manageStock->saveSettings(
             $this->player(), (int) $this->companyId, (int) $this->productId, $this->price,
             (int) $this->preferred, (int) $this->warning, (int) $this->critical,
+            $this->maxPerOrder === '' ? null : (int) $this->maxPerOrder,
         );
         Toaster::success(__('dashboard.companies.saved'));
     }

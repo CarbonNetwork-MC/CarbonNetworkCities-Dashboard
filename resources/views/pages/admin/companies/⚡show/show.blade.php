@@ -74,6 +74,42 @@
         @endif
     </x-card>
 
+    @if ($company->is_wholesaler || $canSetWholesaler)
+        <x-card :title="__('dashboard.wholesale.wholesaler')">
+            <p class="{{ $muted }}">{{ __($company->is_wholesaler ? 'dashboard.wholesale.is_wholesaler' : 'dashboard.wholesale.set_help') }}</p>
+            @if ($canSetWholesaler)
+                <div class="mt-4" wire:key="wholesaler-{{ (int) $company->is_wholesaler }}">
+                    @if ($company->is_wholesaler)
+                        <x-confirm-button
+                            wire:click="setWholesaler(false)"
+                            :label="__('dashboard.wholesale.unset')"
+                            :help="__('dashboard.wholesale.unset_help')"
+                            :confirm="__('dashboard.wholesale.unset_confirm')"
+                        />
+                    @else
+                        <x-button type="button" wire:click="setWholesaler(true)">{{ __('dashboard.wholesale.set') }}</x-button>
+                    @endif
+                </div>
+            @endif
+        </x-card>
+    @endif
+
+    @if ($canSendMessage)
+        <x-card :title="__('dashboard.notifications.send')">
+            <form wire:submit="sendMessage" class="space-y-4">
+                <div>
+                    <label for="message" class="mb-2 block text-sm">{{ __('dashboard.notifications.message') }}</label>
+                    <textarea id="message" wire:model="message" rows="3" maxlength="500" required @error('message') aria-invalid="true" aria-describedby="message-error" @enderror class="block w-full rounded-lg border border-gray-300 bg-gray-100 p-2.5 text-sm text-gray-900 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600"></textarea>
+                    @error('message')
+                        <p id="message-error" class="mt-1.5 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+                <p class="{{ $muted }}">{{ __('dashboard.notifications.send_help') }}</p>
+                <x-button wire:loading.attr="disabled" wire:target="sendMessage">{{ __('dashboard.notifications.send') }}</x-button>
+            </form>
+        </x-card>
+    @endif
+
     @if ($canViewAccounts)
         <x-card :title="__('dashboard.companies.accounts')">
             <x-bank-accounts :accounts="$accounts" :href="fn ($account) => route('admin.accounts.show', ['company', $account->id])" />

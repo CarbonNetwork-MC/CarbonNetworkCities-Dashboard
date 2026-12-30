@@ -38,7 +38,7 @@
         </button>
     </div>
 
-    <nav aria-label="{{ __('dashboard.menu') }}" class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+    <nav aria-label="{{ __('dashboard.menu') }}" class="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto" :class="collapsed && 'lg:[scrollbar-width:none]'">
         @if ($player && request()->routeIs('admin.*'))
             <x-nav-item route="dashboard" icon="chevron-left">{{ __('dashboard.back_to_dashboard') }}</x-nav-item>
             <hr class="border-zinc-200 dark:border-zinc-800">
@@ -64,6 +64,13 @@
                     <x-nav-item route="companies.products" :params="[$company->id]" :active="['companies.products', 'companies.product']" icon="list">{{ __('dashboard.shop.products') }}</x-nav-item>
                     @if ($company->roleOf($player) !== 'employee')
                         <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
+                    @endif
+                    {{-- Without open orders, a company that stopped as a wholesaler has nothing to deliver. --}}
+                    @if ($company->is_wholesaler || $company->deliveries()->open()->exists())
+                        <x-nav-item route="companies.deliveries" :params="[$company->id]" icon="truck">{{ __('dashboard.wholesale.deliveries') }}</x-nav-item>
+                    @endif
+                    @if ($company->roleOf($player) !== 'employee')
+                        <x-nav-item route="companies.orders" :params="[$company->id]" :active="['companies.orders', 'companies.order-create']" icon="cart">{{ __('dashboard.wholesale.purchases') }}</x-nav-item>
                     @endif
                     <x-nav-item route="companies.salaries" :params="[$company->id]" icon="wallet">{{ __('dashboard.salary.title') }}</x-nav-item>
                     @if ($company->roleOf($player) !== 'employee')

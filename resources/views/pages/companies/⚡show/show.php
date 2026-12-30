@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\Companies\ReadNotifications;
 use App\Models\Company;
 use App\Models\CompanyProduct;
+use App\Support\CompanyNotifications;
 use App\Support\WeekOverview;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -12,12 +15,19 @@ new class extends Component
     /** The products that need attention most. The products page has all of them. */
     private const SHOWN_PRODUCTS = 8;
 
+    private const SHOWN_NOTIFICATIONS = 30;
+
     #[Locked]
     public string $companyId;
 
     public function mount(string $company): void
     {
         $this->companyId = $company;
+    }
+
+    public function read(ReadNotifications $readNotifications, ?int $notificationId = null): void
+    {
+        $readNotifications->handle(auth()->user()->accountLink->player, (int) $this->companyId, $notificationId);
     }
 
     /** Checks the role on every request, because someone can be fired while the page is open. */
@@ -36,6 +46,13 @@ new class extends Component
             'company' => $company,
             'role' => $role,
             'isManager' => $isManager,
+            'notifications' => $isManager
+                ? $company->notifications()->with(['item', 'order.buyer', 'order.wholesaler', 'readBy'])
+                    ->where(fn (Builder $query) => $query->whereNull('read_at')
+                        ->orWhere('read_at', '>=', now()->subDays(CompanyNotifications::DAYS_AFTER_READING)))
+                    ->orderByRaw('read_at IS NOT NULL')->orderByDesc('created_at')->orderByDesc('id')
+                    ->limit(self::SHOWN_NOTIFICATIONS)->get()
+                : collect(),
             'products' => $products->take(self::SHOWN_PRODUCTS),
             'moreProducts' => max(0, $products->count() - self::SHOWN_PRODUCTS),
             'week' => WeekOverview::of($company),

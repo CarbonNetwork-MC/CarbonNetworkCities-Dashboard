@@ -2,7 +2,9 @@
 
 use App\Actions\Companies\ChangeEmployees;
 use App\Actions\Companies\CloseCompany;
+use App\Actions\Companies\SendCompanyMessage;
 use App\Actions\Companies\SetCompanyOwner;
+use App\Actions\Companies\SetWholesaler;
 use App\Enums\CompanyRole;
 use App\Enums\DashboardPermission;
 use App\Models\Company;
@@ -21,6 +23,8 @@ new class extends Component
     public string $employeeName = '';
 
     public string $role = 'employee';
+
+    public string $message = '';
 
     public function mount(int $company): void
     {
@@ -73,6 +77,25 @@ new class extends Component
         Toaster::success(__('dashboard.companies.closed'));
     }
 
+    public function setWholesaler(bool $isWholesaler, SetWholesaler $setWholesaler): void
+    {
+        $this->authorize(DashboardPermission::ManageWholesalers->value);
+        $this->tell($setWholesaler->handle(auth()->user(), $this->companyId, $isWholesaler));
+    }
+
+    public function sendMessage(SendCompanyMessage $sendCompanyMessage): void
+    {
+        $this->authorize(DashboardPermission::MessageCompanies->value);
+        $this->message = trim($this->message);
+        $this->validate(
+            ['message' => ['required', 'string', 'max:500']],
+            attributes: ['message' => __('dashboard.notifications.message')],
+        );
+        $sendCompanyMessage->handle(auth()->user(), $this->companyId, $this->message);
+        Toaster::success(__('dashboard.notifications.sent'));
+        $this->reset('message');
+    }
+
     public function render()
     {
         $user = auth()->user();
@@ -84,6 +107,8 @@ new class extends Component
             'company' => $company,
             'canManage' => $isOpen && $user->can(DashboardPermission::ManageCompanies->value),
             'canChangeEmployees' => $isOpen && $user->can(DashboardPermission::ManageEmployees->value),
+            'canSetWholesaler' => $isOpen && $user->can(DashboardPermission::ManageWholesalers->value),
+            'canSendMessage' => $isOpen && $user->can(DashboardPermission::MessageCompanies->value),
             'canViewAccounts' => $canViewAccounts,
             'roles' => CompanyRole::cases(),
             'employees' => $company->employees()->orderBy('username')->get(),

@@ -5,6 +5,10 @@
         </x-slot:actions>
     </x-page-header>
 
+    @if ($isManager)
+        <x-notifications :company="$company" :notifications="$notifications" />
+    @endif
+
     <div class="grid grid-flow-dense gap-4 md:grid-cols-2 xl:grid-cols-3">
         <x-card :title="__('dashboard.shop.stock')" :href="route('companies.products', $company->id)">
             @if ($products->isEmpty())

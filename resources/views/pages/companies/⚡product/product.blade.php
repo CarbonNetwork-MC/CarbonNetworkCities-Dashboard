@@ -13,6 +13,9 @@
                 <x-input name="preferred" wire:model="preferred" type="number" min="0" :label="__('dashboard.shop.preferred')" :error="$errors->first('preferred')" required />
                 <x-input name="warning" wire:model="warning" type="number" min="0" :label="__('dashboard.shop.warning')" :error="$errors->first('warning')" required />
                 <x-input name="critical" wire:model="critical" type="number" min="0" :label="__('dashboard.shop.critical')" :error="$errors->first('critical')" required />
+                @if ($company->is_wholesaler)
+                    <x-input name="maxPerOrder" wire:model="maxPerOrder" type="number" min="1" :label="__('dashboard.wholesale.max_per_order')" :error="$errors->first('maxPerOrder')" :placeholder="__('dashboard.wholesale.no_max')" />
+                @endif
             </div>
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.price_help') }} {{ __('dashboard.shop.advised') }} <x-money :amount="$product->base_price" /></p>
             <x-button>{{ __('dashboard.lists.save') }}</x-button>
@@ -41,6 +44,8 @@
                             <span class="font-medium">{{ __('dashboard.shop.reasons.'.$row->reason->value) }}</span>
                             @if ($row->company_sale_id)
                                 <a href="{{ route('companies.sale', [$company->id, $row->company_sale_id]) }}" class="text-green-700 hover:underline dark:text-green-400">#{{ $row->company_sale_id }}</a>
+                            @elseif ($row->wholesale_order_id)
+                                <a href="{{ route('companies.order', [$company->id, $row->wholesale_order_id]) }}" class="text-green-700 hover:underline dark:text-green-400">#{{ $row->wholesale_order_id }}</a>
                             @endif
                             <span class="block [overflow-wrap:anywhere] text-gray-600 dark:text-gray-400">{{ collect([$row->created_at?->format('d-m-Y H:i'), $row->player?->username, $row->note])->filter()->implode(' · ') }}</span>
                         </span>
