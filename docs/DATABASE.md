@@ -162,7 +162,10 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
   blocks and `height` is in blocks.
 - `placed_items` holds what stands in the world. Cities writes it together with the inventory of the player, so do not
   change it by hand. `item_data` is written by Paper. Without a `plot_id`, the item stands on the street.
-- Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
+- Cities servers keep the catalog in memory. The Dashboard sends `ITEMS_CHANGED` after a change. After a change by hand, run
+  `/items reload` in the game.
+- `items.data` must be a JSON object, so write `{}` and not `[]` when it is empty.
+- `ItemCatalogSeeder` and `MiningSeeder` only add what is missing. They keep items that staff changed.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
 
