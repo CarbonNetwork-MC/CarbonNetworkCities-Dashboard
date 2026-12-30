@@ -24,6 +24,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
 | `placed_items` | Catalog items that players placed in the world |
+| `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -109,6 +110,13 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
+
+## Teleporters
+
+- `teleport_points.server_name` is the name of the server in Velocity. Cities fills it in with its own `server-name`.
+- `teleporters` holds the block of the pressure plate. One point can have many teleporters.
+- A point with teleporters cannot be deleted.
+- Cities servers keep both tables in memory. Change them with `/teleporter` in the game.
 
 ## Inventories
 
