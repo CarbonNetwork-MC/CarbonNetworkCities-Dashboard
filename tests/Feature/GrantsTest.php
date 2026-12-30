@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\Player;
 use App\Models\PlayerGrant;
 use App\Models\User;
+use App\Services\CitiesEvents;
 use Database\Seeders\ItemCatalogSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Str;
@@ -87,6 +88,7 @@ it('sets an item ready for a player and records who did it', function () {
 it('adds one grant when the form is sent twice', function () {
     createGrantPlayer('Builder');
     $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants));
+    $this->mock(CitiesEvents::class)->shouldReceive('send')->twice()->with('GRANT_ADDED', Mockery::type('int'));
     $form = grantForm();
 
     $this->post('/grants', $form)->assertRedirect('/grants');
@@ -108,6 +110,7 @@ it('gives the item to the last player who joined with the name', function () {
 
 it('refuses an unknown player and an impossible quantity', function (array $values, string $field) {
     createGrantPlayer('Builder');
+    $this->mock(CitiesEvents::class)->shouldNotReceive('send');
 
     $this->actingAs(createGrantStaff(DashboardPermission::ManageGrants))
         ->post('/grants', grantForm($values))->assertSessionHasErrors($field);

@@ -10,17 +10,23 @@ use App\Models\Item;
 use App\Models\Player;
 use App\Models\PlayerGrant;
 use App\Models\User;
+use App\Services\CitiesEvents;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class AddGrant
 {
+    /** GrantAddedHandler in Cities listens to the same type. */
+    private const EVENT_TYPE = 'GRANT_ADDED';
+
     /** One full inventory. More would never fit, so the player could not claim it. */
     public const MAX_QUANTITY = 2304;
 
+    public function __construct(private readonly CitiesEvents $citiesEvents) {}
+
     /**
-     * Sets items ready for a player.
+     * Sets items ready for a player and lets Cities tell the player.
      *
      * @param  string  $requestId  identifies the form, so sending it twice adds one grant
      *
@@ -41,7 +47,7 @@ class AddGrant
 
         $key = ['player_uuid' => $player->uuid, 'idempotency_key' => "staff:{$requestId}"];
         try {
-            return DB::transaction(function () use ($actor, $item, $quantity, $key): PlayerGrant {
+            $grant = DB::transaction(function () use ($actor, $item, $quantity, $key): PlayerGrant {
                 $grant = PlayerGrant::query()->create([
                     ...$key,
                     'grant_type' => PlayerGrantType::Item,
@@ -63,5 +69,9 @@ class AddGrant
         } catch (UniqueConstraintViolationException) {
             return PlayerGrant::query()->where($key)->firstOrFail();
         }
+
+        $this->citiesEvents->send(self::EVENT_TYPE, $grant->id);
+
+        return $grant;
     }
 }

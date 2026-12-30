@@ -52,7 +52,7 @@ return [
         'player' => 'Player',
         'item' => 'Item',
         'quantity' => 'Quantity',
-        'help' => 'The player claims the item with /grants in Cities. A player who is online now is told at the next join.',
+        'help' => 'The player gets a message in Cities and claims the item with /grants. A player who is offline is told at the next join.',
         'submit' => 'Add grant',
         'search' => 'Search player',
         'status' => 'Status',

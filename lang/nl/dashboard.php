@@ -52,7 +52,7 @@ return [
         'player' => 'Speler',
         'item' => 'Item',
         'quantity' => 'Aantal',
-        'help' => 'De speler haalt het item op met /grants in Cities. Een speler die nu online is, krijgt bericht bij de volgende join.',
+        'help' => 'De speler krijgt bericht in Cities en haalt het item op met /grants. Wie offline is, krijgt bericht bij de volgende join.',
         'submit' => 'Grant toevoegen',
         'search' => 'Speler zoeken',
         'status' => 'Status',
