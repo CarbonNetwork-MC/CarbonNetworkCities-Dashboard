@@ -12,6 +12,9 @@ enum DashboardPermission: string
     case ManagePlayers = 'players.manage';
     case ViewGrants = 'grants.view';
     case ManageGrants = 'grants.manage';
+    case ViewPlots = 'plots.view';
+    case ManagePlots = 'plots.manage';
+    case ManageRegions = 'regions.manage';
     case ManageLists = 'lists.manage';
     case ViewLogs = 'logs.view';
 
@@ -25,6 +28,9 @@ enum DashboardPermission: string
             self::ManagePlayers => 'Manage players',
             self::ViewGrants => 'View grants',
             self::ManageGrants => 'Add and remove grants',
+            self::ViewPlots => 'View plots',
+            self::ManagePlots => 'Manage plots',
+            self::ManageRegions => 'Manage cities and regions',
             self::ManageLists => 'Manage chat colors and countries',
             self::ViewLogs => 'View logs',
         };

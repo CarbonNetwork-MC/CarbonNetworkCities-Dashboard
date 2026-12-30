@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -81,6 +82,18 @@ class Player extends Model
     public function fridges(): HasMany
     {
         return $this->hasMany(Fridge::class, 'owner_player_uuid', 'uuid');
+    }
+
+    /** @return HasMany<Plot, $this> */
+    public function ownedPlots(): HasMany
+    {
+        return $this->hasMany(Plot::class, 'owner_player_uuid', 'uuid');
+    }
+
+    /** @return BelongsToMany<Plot, $this> */
+    public function memberPlots(): BelongsToMany
+    {
+        return $this->belongsToMany(Plot::class, 'plot_members', 'player_uuid', 'plot_id', 'uuid', 'id');
     }
 
     /** @return HasMany<PlayerPrefix, $this> */
