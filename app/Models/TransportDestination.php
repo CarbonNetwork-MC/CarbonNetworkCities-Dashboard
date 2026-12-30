@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TransportType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'name',
     'display_name',
+    'type',
     'teleport_point_id',
     'color',
     'icon_material',
@@ -24,6 +26,7 @@ class TransportDestination extends Model
     protected function casts(): array
     {
         return [
+            'type' => TransportType::class,
             'interval_minutes' => 'integer',
             'first_minute' => 'integer',
         ];

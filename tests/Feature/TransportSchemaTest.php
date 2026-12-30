@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\TransportType;
 use App\Models\BoardingArea;
 use App\Models\TeleportPoint;
 use App\Models\TicketNpc;
 use App\Models\TransportDestination;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 function transportDestination(): TransportDestination
 {
@@ -39,6 +41,18 @@ it('keeps a point that a destination uses and names destinations once', function
         ->and(fn () => $destination->teleportPoint->delete())->toThrow(QueryException::class);
 });
 
+it('is a train until staff choose another known type', function () {
+    $destination = transportDestination();
+    expect($destination->fresh()->type)->toBe(TransportType::Train);
+
+    foreach (TransportType::cases() as $type) {
+        $destination->update(['type' => $type]);
+        expect($destination->fresh()->type)->toBe($type);
+    }
+
+    expect(fn () => DB::table('transport_destinations')->update(['type' => 'rocket']))->toThrow(QueryException::class);
+});
+
 it('removes the boarding areas together with their destination', function () {
     $destination = transportDestination();
     $bounds = [
@@ -69,4 +83,23 @@ it('stores a ticket npc with and without a skin', function () {
     $npc->update(['skin_value' => str_repeat('a', 2000), 'skin_signature' => str_repeat('b', 1000)]);
 
     expect($npc->fresh()->skin_value)->toHaveLength(2000);
+});
+
+it('removes the choice of an npc together with the npc or the destination', function () {
+    $destination = transportDestination();
+    $attributes = ['display_name' => 'Station Master', 'world' => 'nederland', 'x' => 1, 'y' => 64, 'z' => 1, 'yaw' => 0];
+    $first = TicketNpc::query()->create($attributes);
+    $second = TicketNpc::query()->create($attributes);
+    $first->transportDestinations()->attach($destination);
+    $second->transportDestinations()->attach($destination);
+
+    expect($first->transportDestinations()->sole()->is($destination))->toBeTrue()
+        ->and(fn () => $first->transportDestinations()->attach($destination))->toThrow(QueryException::class);
+
+    $first->delete();
+    $this->assertDatabaseCount('ticket_npc_destinations', 1);
+
+    $destination->delete();
+    $this->assertDatabaseCount('ticket_npc_destinations', 0);
+    expect(TicketNpc::query()->count())->toBe(1);
 });

@@ -26,7 +26,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `placed_items` | Catalog items that players placed in the world |
 | `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
 | `elevator_floors` | The floors that elevators stop at |
-| `transport_destinations`, `boarding_areas`, `ticket_npcs` | Destinations with a timetable, the areas where players board, and the NPCs with the tickets |
+| `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
 | `player_inventories`, `player_inventory_owners` | Stored inventories |
 | `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
 | `game_clock` | Shared game time |
@@ -131,11 +131,14 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 
 - `transport_destinations` leave every `interval_minutes`, counted from `first_minute` after midnight. The first is 1 to
   1440 and the second is less than the first. This is the real time in the time zone of `game_clock`.
+- `type` is `bus`, `train`, `metro`, `tram`, `plane` or `boat`. Cities uses it in the countdown.
 - `color` is the name of a Minecraft color or `#rrggbb`, and `icon_material` a Bukkit material.
 - `boarding_areas` belong to one destination and are removed with it. Both corners belong to the area. Areas of different
   destinations can overlap.
 - `ticket_npcs` sell the tickets of every destination that leaves from their server. `skin_value` and `skin_signature`
   come from Mojang and are only valid together.
+- `ticket_npc_destinations` limits an NPC to the destinations that staff chose. An NPC without rows offers all of them,
+  also after its last chosen destination is removed.
 - Tickets are not stored. Everything about a ticket is on the item itself.
 - Cities servers keep the tables in memory. Change them with `/transport` in the game.
 
