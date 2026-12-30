@@ -58,8 +58,8 @@ Cities.
 
 ## Player overview
 
-Players with a linked account see their own data. Only Cities changes it, except for the products, sales and
-salaries of a company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
+Players with a linked account see their own data. Only Cities changes it, except for the products, sales,
+salaries and orders of a company. These are Livewire pages, and most of them refresh every 10 seconds while they are open.
 
 | Page | Shows |
 |---|---|
@@ -67,11 +67,15 @@ salaries of a company. These are Livewire pages, and most of them refresh every 
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
 | `/companies` | The open companies the player owns or works at |
-| `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see amounts, bank accounts and PIN consoles |
+| `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see notifications, amounts, bank accounts and PIN consoles |
 | `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
 | `/companies/{id}/products` | What the company sells, with the price and stock |
 | `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
 | `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
+| `/companies/{id}/orders` | For the owner and managers: what the company orders at wholesalers |
+| `/companies/{id}/orders/create` | For the owner and managers: compare wholesalers and order |
+| `/companies/{id}/orders/{id}` | An order, for the company that buys and for the wholesaler |
+| `/companies/{id}/deliveries` | For everyone who works at a wholesaler: what others order there |
 | `/companies/{id}/salaries` | For the owner and managers: what everyone earned per week, to pay it. Employees see what they earned themselves |
 | `/companies/{id}/settings` | For the owner and managers: the percentages for salaries and who gets the tips |
 | `/companies/{id}/sales` | All sales for the owner and managers, and the own sales for employees |
@@ -118,6 +122,36 @@ customer pays above the total is a tip, for the seller or shared by everyone who
 - Someone who left is still paid for what they earned.
 - Managers cannot change their own percentage. When they change the one of the company, they keep what they had.
 - A company with unpaid salaries or tips cannot be closed, on the Dashboard and in Cities.
+
+## Wholesale
+
+A wholesaler is a normal company that staff with `companies.wholesale` marked on `/admin/companies/{id}`. There can be many,
+each with its own products, prices, stock and highest quantity per order. The actions are in `app/Actions/Wholesale`.
+
+1. The owner or a manager compares the wholesalers and orders. They only see products that their own company sells too. One
+   form makes one order per wholesaler, or none at all when something is wrong.
+2. The items leave the stock of the wholesaler and the money leaves Main at once.
+3. Someone at the wholesaler prepares the order and marks it as ready.
+4. The owner or a manager of the buyer collects it. The employee checks the CoC card and gives the items in the game, and
+   chooses who collects on the Dashboard. The stock of the buyer goes up and the wholesaler gets the money.
+
+- The buyer can cancel until the order is ready, and the wholesaler until it is handed over. Only the owner and managers can
+  cancel. The money and the items go back.
+- An order keeps its prices. When the total changed since the page was opened, nothing is ordered.
+- A company that stops as a wholesaler gets no new orders, but can finish the open ones.
+- A company with open orders cannot be closed, on the Dashboard and in Cities. A product in an open order cannot be removed.
+- Nobody earns a salary with an order.
+
+## Notifications of companies
+
+The owner and managers see notifications on the page of their company. One of them marks a notification as read for all of
+them, and it disappears after seven days.
+
+- A product has one notification when its stock is low, critical or sold out. It goes away when the stock is fine, and is new
+  again when the stock gets worse.
+- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready or handed over, and to
+  the other company when they are cancelled.
+- Staff with `companies.messages` can send a message from `/admin/companies/{id}`. It is in the audit log.
 
 ## Grants
 
@@ -210,7 +244,7 @@ fridge, placed item, lock or PIN console would be outside its plot. `AreaLock` t
 change in the game at the same moment cannot cause an overlap. The Dashboard does not know which worlds exist.
 
 Companies follow the same rules as `/company` in the game: a name is never used twice, someone who leaves is also taken off
-the plots of the company, and a company with plots or money cannot be closed. The permissions belong to jobs, such as the
+the plots of the company, and a company with plots, unpaid salaries, open orders or money cannot be closed. The permissions belong to jobs, such as the
 municipality and the bank, so owners cannot hire or fire. These changes are in `company_history` instead of the audit log,
 with the player of the user who made them. The actions are in `app/Actions/Companies` and `app/Actions/Bank`.
 

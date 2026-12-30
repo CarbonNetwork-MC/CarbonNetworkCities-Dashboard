@@ -24,6 +24,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `company_products`, `company_stock_changes` | What companies sell, with the stock and its history |
 | `company_sales`, `company_sale_items` | Sales of companies and the payment for each |
 | `company_earnings`, `company_payouts` | Salaries and tips, and the weeks that are paid |
+| `wholesale_orders`, `wholesale_order_items` | Orders of companies at wholesalers |
+| `company_notifications` | What the owner and managers of a company should know |
 | `item_groups`, `item_group_items` | Lists to add many products to a company at once |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
 | `given_items` | Catalog items that staff gave to players |
@@ -133,6 +135,19 @@ unpaid earnings cannot be closed.
   `transfer_in` on the oldest checking account of the player, both with the key `salary:{company}:{week}:{player}`.
 - `company_sales.after_transaction_id` is the last transaction of the company when the sale was made. Only a newer payment
   can pay for the sale, so an old payment never becomes a tip.
+
+## Wholesale and notifications
+
+The Dashboard fills these tables. Cities only reads `wholesale_orders`, because a company with open orders cannot be closed.
+
+- Lock both companies before changing an order, the one with the lowest ID first. Cities uses the same order.
+- An order is open until `delivered_at` or `cancelled_at` is set. **The money of an open order is in no account.** `total` says
+  how much it is.
+- The first account of the buyer gets a `payment` when ordering and a `refund` when it is cancelled. The first account of the
+  wholesaler gets a `transfer_in` when the items are handed over. The keys are `order:{id}:payment`, `order:{id}:refund` and
+  `order:{id}:delivery`.
+- `company_products.max_per_order` only counts for a wholesaler. Empty means no limit.
+- `company_notifications` has one row per product at most, with `item_id`.
 
 ## Items and grants
 
