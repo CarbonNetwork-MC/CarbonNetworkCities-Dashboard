@@ -10,5 +10,6 @@ enum BankTransactionType: string
     case TransferIn = 'transfer_in';
     case TransferOut = 'transfer_out';
     case Payment = 'payment';
+    case PaymentReceived = 'payment_received';
     case Refund = 'refund';
 }

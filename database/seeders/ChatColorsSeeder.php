@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ChatColor;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ChatColorsSeeder extends Seeder
@@ -233,7 +232,7 @@ class ChatColorsSeeder extends Seeder
             'close_tag' => '</bold></white>',
             'is_bold' => true,
             'hex' => '#FFFFFF',
-        ]
+        ],
     ];
 
     /**
@@ -244,13 +243,13 @@ class ChatColorsSeeder extends Seeder
         foreach (self::COLORS as $color) {
             ChatColor::query()->updateOrCreate(
                 [
-                    'name' => $color['name']
+                    'name' => $color['name'],
                 ],
                 [
                     'open_tag' => $color['open_tag'],
                     'close_tag' => $color['close_tag'],
                     'is_bold' => $color['is_bold'],
-                    'hex' => $color['hex']
+                    'hex' => $color['hex'],
                 ]
             );
         }

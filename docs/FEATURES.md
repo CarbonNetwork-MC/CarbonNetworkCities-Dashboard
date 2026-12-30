@@ -1,0 +1,50 @@
+# Features
+
+## Accounts
+
+Users can register, log in, log out, reset their password and change their profile. They do not have to verify their
+email address yet. Set `AUTH_REGISTRATION_ENABLED=false` to close registration.
+
+| Action | Limit |
+|---|---|
+| Failed logins | 5 per minute per account and IP address, and 30 per minute per IP address |
+| Registration and password reset together | 6 per minute per IP address |
+| Linking and profile changes together | 6 per minute per user |
+
+## Roles and permissions
+
+A new user has no permissions. The only role is `Superadmin`, which passes every permission check. Give it to a
+registered user with:
+
+```sh
+php artisan users:make-superadmin user@example.com
+```
+
+Permissions are listed in `app/Enums/DashboardPermission.php` and roles in `app/Enums/DashboardRole.php`. After
+changing them, run `php artisan db:seed --class=RolesAndPermissionsSeeder`. This keeps existing assignments.
+
+## Account linking
+
+A player and a user can each have one link.
+
+1. `/account link` in Cities shows a temporary code. The database only stores its SHA-256 hash.
+2. The user enters the code on `/link`. The Dashboard creates the link and deletes the code.
+3. `/account status` shows the new link in Cities.
+
+A new code replaces the previous one. Cities decides how long a code is valid. A failed attempt does not use up the
+code. Both the Dashboard and `/account unlink` in Cities can remove the link.
+
+Both applications must calculate the hash in the same way: `AccountLinkCode::hash()` here and `LinkCode.hash()` in
+Cities.
+
+## Languages
+
+The Dashboard is available in English and Dutch. A guest's choice is kept in the session and a user's choice in their
+account. To add a language, create its folder in `lang/` and add it to `APP_AVAILABLE_LOCALES`.
+
+This language is separate from the language of the player in Cities.
+
+## Health page
+
+`/health` shows whether the countries, languages, chat colors, onboarding states and at least one user exist. It is
+open to everyone and only shows `OK` or `NOT OK`. `/up` only checks that the application starts.

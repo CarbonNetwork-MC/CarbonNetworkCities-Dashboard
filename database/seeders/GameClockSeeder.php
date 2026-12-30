@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class GameClockSeeder extends Seeder
 {
@@ -13,6 +12,11 @@ class GameClockSeeder extends Seeder
      */
     public function run(): void
     {
+        // Never reset a running clock.
+        if (DB::table('game_clock')->where('id', 1)->exists()) {
+            return;
+        }
+
         DB::table('game_clock')->insert([
             'id' => 1,
             'real_anchor_at' => '2000-01-01 00:00:00.000000',

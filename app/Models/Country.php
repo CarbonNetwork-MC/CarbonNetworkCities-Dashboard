@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
     'name',
     'iso',
     'flag_code',
-    'headdb_id'
+    'headdb_id',
 ])]
 class Country extends Model
 {

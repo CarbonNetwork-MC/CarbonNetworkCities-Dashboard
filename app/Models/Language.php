@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
     'name',
     'iso',
     'locale',
-    'headdb_id'
+    'headdb_id',
 ])]
 class Language extends Model
 {

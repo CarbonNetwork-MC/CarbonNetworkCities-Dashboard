@@ -1,0 +1,187 @@
+# Database
+
+This repository owns the Cities schema. The migrations in `database/migrations` are the exact definition; this
+document explains what they do not show. See [Contributing](../CONTRIBUTING.md#migrations) before changing them.
+
+## Overview
+
+| Tables | Contents |
+|---|---|
+| `users`, `roles`, `permissions` | Dashboard accounts and their access |
+| `players`, `player_past_usernames`, `player_settings` | Cities players |
+| `account_links`, `account_link_codes` | Links between players and users |
+| `player_prefixes`, `chat_colors`, `player_chat_colors` | Chat appearance |
+| `countries`, `languages` | Reference data |
+| `cities`, `regions` | Cities and the areas they consist of |
+| `plots`, `plot_members` | Plots with their owner and members |
+| `companies`, `company_employees`, `company_history` | Companies, who works there and who changed that |
+| `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
+| `onboarding_states`, `onboarding_players` | Onboarding progress |
+| `personal_bank_accounts`, `bank_transactions` | Money of players |
+| `company_bank_accounts`, `company_bank_transactions` | Money of companies |
+| `bank_cards` | Cards the bank issued |
+| `pin_consoles` | Blocks in plots of companies where players pay with their card |
+| `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
+| `given_items` | Catalog items that staff gave to players |
+| `placed_items` | Catalog items that players placed in the world |
+| `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
+| `elevator_floors` | The floors that elevators stop at |
+| `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
+| `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
+| `mines`, `mine_ores` | Public mines and the blocks that players can mine in them |
+| `mine_statistics`, `mine_item_statistics`, `progression_statistics` | How busy the mines are and how fast players level |
+| `player_inventories`, `player_inventory_owners` | Stored inventories |
+| `fridges`, `fridge_items`, `fridge_interaction_anchors` | Cold storage |
+| `game_clock` | Shared game time |
+
+## Players
+
+- `onboarding_players.player_uuid` has no foreign key to `players`, because onboarding starts before the Cities player
+  exists. Completed rows are kept.
+- `player_settings` has one column per setting. A player without a row uses the column defaults.
+- Unlinking an account deletes its row in `account_links`.
+- `account_link_codes` holds at most one code per player. The database clock decides when it expires.
+
+## Cities and regions
+
+- A city has no borders of its own. It consists of its regions.
+- A region is a box of blocks in one world. Both corners belong to it.
+- Regions in the same world never overlap. The database cannot check this, so take the database lock `cities_regions`
+  before checking for an overlap and adding or moving a region, as the Cities plugin does.
+- Every distinct map needs its own world name on the whole network, because `world` has no server name.
+- A country with cities and a city with regions cannot be deleted.
+
+## Plots
+
+- A plot is a box of blocks in one world, and both corners belong to it. It lies completely inside one region, which
+  also decides its city and country.
+- Plots in the same world never overlap. Take the database lock `cities_regions` before checking this and adding or
+  moving a plot, because the database cannot check it.
+- `code` identifies a plot for players and staff, such as `AMS-001`. It is always in upper case.
+- The owner is `owner_player_uuid` or `owner_company_id`, never both. The database does not check this, so always write
+  both columns together. A player who owns the plot never has a row in `plot_members`. A plot without an owner can have members.
+- The five `teleport_*` columns are all filled in or all empty.
+- A region with plots and a plot with fridges or placed items cannot be deleted.
+- A lock in `plot_locks` belongs to one block. A door or double chest has one lock, on the block with the lowest
+  coordinates. Only the owner and the players in `plot_lock_members` can open it.
+- Only members of the plot can be in `plot_lock_members`. A player who is removed from `plot_members` is removed from
+  its locks as well. The database does both, through the foreign keys with `plot_id`.
+
+## Companies
+
+- `coc_number` is the CoC number. It has eight digits and never changes.
+- `name` is unique, also among closed companies.
+- The owner is `owner_player_uuid` and never has a row in `company_employees`.
+- Companies are closed with `closed_at` instead of deleted. A closed company has no employees, no plots
+  and no money.
+- Every change adds a row to `company_history` in the same transaction. Never change or remove those rows. An empty
+  `actor_player_uuid` means the console, or a player who was removed.
+- Owners cannot hire or fire. Players with that job do, such as the municipality.
+- `card_issued` records who gave a CoC card to whom. The card proves nothing by itself: Cities checks
+  `companies` and `company_employees`, so a card stops
+  working when the player is no longer the owner or a manager.
+
+## Money
+
+- A player can have several `checking` and `savings` accounts. `name` is optional and unique per player.
+- A company has an account named `Main`, made together with the company, and can have more. Names are unique per company.
+- Every balance change needs a row in `bank_transactions` or `company_bank_transactions`, in the same database
+  transaction. Never edit a balance directly; correct it with such a row.
+- Balances are unsigned, so the database refuses to spend money that is not there.
+- `company_bank_transactions.player_uuid` is the player who used the account.
+- `idempotency_key` is unique per account, so the same transaction cannot be stored twice.
+- `bank_cards` only records who issued a card to whom. The card from the starter package is not in it. A row belongs to
+  a personal account or to a company, never to both. It does not give access: the plugin checks the player who uses the
+  card.
+- A payment with a card adds a `payment` row for the customer and a `payment_received` row for the company, in one
+  database transaction and with the same `idempotency_key`. `data.pin_console_id` is the console.
+- A row in `pin_consoles` only works while its plot belongs to the same company. It is removed together with the plot.
+- Cash is an item in an inventory and has no account. The notes and coins are in `items`, and `data.cash.cents` is their
+  value. Never change the value of an existing note or coin; the items that players already have keep the old one.
+
+## Items and grants
+
+- `items.internal_id` and `item_categories.internal_key` never change after creation.
+- `items.data` holds the properties of the item type, such as how fast food spoils. The optional `item_model` is a model
+  from the resource pack. The personal card, the company card and the CoC card each have
+  their own.
+- `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
+  second grant.
+- `given_items` only records who gave which item to whom. An item in it cannot be deleted; set `enabled` to false instead.
+- The optional `placement` in `items.data` lets players place the item. `area` is `street` or `plot`, `width` is 1 to 5
+  blocks and `height` is in blocks.
+- `placed_items` holds what stands in the world. Cities writes it together with the inventory of the player, so do not
+  change it by hand. `item_data` is written by Paper. Without a `plot_id`, the item stands on the street.
+- Cities servers keep the catalog in memory. Run `/items reload` in the game after a change.
+- `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
+  pieces of starter food.
+
+## Teleporters
+
+- `teleport_points.server_name` is the name of the server in Velocity. Cities fills it in with its own `server-name`.
+- `teleporters` holds the block of the pressure plate. One point can have many teleporters.
+- A point with teleporters or transport destinations cannot be deleted.
+- Cities servers keep both tables in memory. Change them with `/teleporter` in the game.
+
+## Elevators
+
+- Every row of `elevator_floors` is the floor of an elevator on one level, one block high. Both corners belong to it.
+- Floors are not linked to each other. Players travel to the nearest floor straight above or below them.
+- Floors never overlap. Any program that adds one must take the database lock `cities_regions` first.
+- Cities servers keep the table in memory. Change it with `/elevator` in the game.
+
+## Transport
+
+- `transport_destinations` leave every `interval_minutes`, counted from `first_minute` after midnight. The first is 1 to
+  1440 and the second is less than the first. This is the real time in the time zone of `game_clock`.
+- `type` is `bus`, `train`, `metro`, `tram`, `plane` or `boat`. Cities uses it in the countdown.
+- `color` is the name of a Minecraft color or `#rrggbb`, and `icon_material` a Bukkit material.
+- `boarding_areas` belong to one destination and are removed with it. Both corners belong to the area. Areas of different
+  destinations can overlap.
+- `ticket_npcs` sell the tickets of every destination that leaves from their server. `skin_value` and `skin_signature`
+  come from Mojang and are only valid together.
+- `ticket_npc_destinations` limits an NPC to the destinations that staff chose. An NPC without rows offers all of them,
+  also after its last chosen destination is removed.
+- Tickets are not stored. Everything about a ticket is on the item itself.
+- Cities servers keep the tables in memory. Change them with `/transport` in the game.
+
+## Professions
+
+- `player_profession_states` holds the chosen profession and the daily bonus of a player.
+- `player_progressions` holds the experience per profession, with two decimals. Cities calculates the level from it.
+- `player_progression_upgrades` holds the rank of each upgrade a player bought. Cities defines the upgrades and their
+  prices.
+- An item with a `tool` object in `items.data` is a tool. `profession` and `required_level` decide who can use it and
+  `speed` how fast it works. With `level_reward`, players receive it once as a grant when they reach that level.
+
+## Mines
+
+- `mines` holds the public mines. `blocks` are the blocks that come back in the mine, written like a WorldEdit pattern,
+  such as `80%stone,20%coal_ore`.
+- `mine_ores` holds the blocks that players can mine in every mine, with the item, experience and required level.
+- `mine_statistics` holds per mine and hour how long players mined, the most players at once, the mined blocks and ores,
+  and how many of the checked blocks were empty. `mine_item_statistics` holds the items that came out, and
+  `progression_statistics` the time, blocks and experience per level. Hours are in UTC and nothing is stored per player.
+- `MiningSeeder` adds the resources, the pickaxes and the first settings of the ores. It keeps settings that already
+  exist, so it can run again: `php artisan db:seed --class=MiningSeeder`.
+
+## Inventories
+
+- `player_inventories` stores one complete inventory per player. `revision` prevents an outdated server from
+  overwriting a newer one.
+- `payload_version` is the format of `data`. Do not change it by hand: a plugin refuses a version it does not know.
+- `player_inventory_owners` records which server session currently owns an inventory, and until when.
+
+## Fridges
+
+- `refrigerator_rows` and `freezer_rows` count the rows of the menu, from 1 to 6. The plugin uses the last row for
+  controls and stores items in the rows before it.
+- `fridge_items.item_data` is written by Paper. The Dashboard does not read it.
+- `fridge_interaction_anchors` holds the locations where players can open the fridge.
+- A fridge with an `owner_plot_id` can be opened by the owner and members of that plot. Without one, only
+  `owner_player_uuid` can open it.
+
+## Game clock
+
+`game_clock` has one row with a real time, the matching game time and a speed. Every server calculates the current
+game time from it, so the row only changes when an administrator changes the clock. Raise `version` with every change.

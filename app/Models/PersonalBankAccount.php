@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'player_uuid',
     'type',
+    'name',
     'currency',
     'balance',
+    'opened_by_player_uuid',
 ])]
 class PersonalBankAccount extends Model
 {

@@ -25,7 +25,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Fridge extends Model
 {
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     protected $primaryKey = 'uuid';
 
     protected function casts(): array
@@ -47,6 +49,12 @@ class Fridge extends Model
     public function ownerPlayer(): BelongsTo
     {
         return $this->belongsTo(Player::class, 'owner_player_uuid', 'uuid');
+    }
+
+    /** @return BelongsTo<Plot, $this> */
+    public function ownerPlot(): BelongsTo
+    {
+        return $this->belongsTo(Plot::class, 'owner_plot_id');
     }
 
     /** @return HasMany<FridgeItem, $this> */

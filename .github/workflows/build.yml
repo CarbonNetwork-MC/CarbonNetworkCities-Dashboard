@@ -1,0 +1,121 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the build that is still running.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Install the PHP packages
+        run: composer install --no-interaction --no-progress
+
+      - name: Check the code style
+        run: composer lint:check
+
+      - name: Check the types
+        run: composer types:check -- --no-progress --memory-limit=1G
+
+  tests:
+    name: tests (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Servers use MariaDB. SQLite is what developers run locally.
+        database: [sqlite, mariadb]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, pdo_sqlite
+          coverage: none
+
+      - name: Install the PHP packages
+        run: composer install --no-interaction --no-progress
+
+      - name: Prepare the application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Same version as the database tests of CarbonNetworkCities.
+      - name: Start MariaDB
+        if: matrix.database == 'mariadb'
+        run: |
+          docker run -d --name mariadb -e MARIADB_ROOT_PASSWORD=temporary -e MARIADB_DATABASE=dashboard_test \
+            -p 127.0.0.1:3307:3306 mariadb:11.8
+          for attempt in $(seq 60); do
+            docker exec mariadb healthcheck.sh --connect --innodb_initialized && exit 0
+            sleep 1
+          done
+          docker logs mariadb
+          exit 1
+
+      # These values take precedence over the SQLite settings in phpunit.xml.
+      - name: Run the tests on MariaDB
+        if: matrix.database == 'mariadb'
+        run: php artisan test
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3307
+          DB_DATABASE: dashboard_test
+          DB_USERNAME: root
+          DB_PASSWORD: temporary
+
+      - name: Run the tests on SQLite
+        if: matrix.database == 'sqlite'
+        run: php artisan test
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      # The build reads styles and scripts from Composer packages.
+      - name: Install the PHP packages
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build the assets
+        run: |
+          npm ci
+          npm run build
