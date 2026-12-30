@@ -36,6 +36,10 @@ class AdminMenu
                 ['admin.accounts.index', 'admin.accounts.*', 'bank', 'dashboard.accounts.title', DashboardPermission::ViewAccounts],
                 ['admin.consoles', 'admin.consoles', 'card', 'dashboard.bank.consoles.title', DashboardPermission::ManagePinConsoles],
             ]],
+            ['box', 'dashboard.admin_groups.items', [
+                ['admin.items.index', 'admin.items.*', 'box', 'dashboard.items.title', DashboardPermission::ManageItems],
+                ['admin.categories.index', 'admin.categories.*', 'list', 'dashboard.items.categories.title', DashboardPermission::ManageItems],
+            ]],
             ['list', 'dashboard.admin_groups.lists', [
                 ['admin.colors.index', 'admin.colors.*', 'swatch', 'dashboard.lists.colors.title', DashboardPermission::ManageLists],
                 ['admin.countries.index', 'admin.countries.*', 'flag', 'dashboard.lists.countries.title', DashboardPermission::ManageLists],
