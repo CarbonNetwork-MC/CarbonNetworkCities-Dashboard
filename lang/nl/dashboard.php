@@ -459,6 +459,8 @@ return [
                 'prefix_removed' => 'Prefix afgenomen',
                 'color_added' => 'Chatkleur gegeven',
                 'color_removed' => 'Chatkleur afgenomen',
+                'experience_given' => 'EXP gegeven',
+                'upgrades_reset' => 'Upgrades gereset',
                 'edit_mode_on' => 'Edit mode aangezet',
                 'edit_mode_off' => 'Edit mode uitgezet',
             ],

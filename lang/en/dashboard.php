@@ -459,6 +459,8 @@ return [
                 'prefix_removed' => 'Prefix taken',
                 'color_added' => 'Chat color given',
                 'color_removed' => 'Chat color taken',
+                'experience_given' => 'EXP given',
+                'upgrades_reset' => 'Upgrades reset',
                 'edit_mode_on' => 'Edit mode turned on',
                 'edit_mode_off' => 'Edit mode turned off',
             ],
