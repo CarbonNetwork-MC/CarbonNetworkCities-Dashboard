@@ -52,6 +52,10 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
                 Route::livewire('/roles/create', 'pages::admin.roles.edit')->name('create');
                 Route::livewire('/roles/{role}', 'pages::admin.roles.edit')->whereUuid('role')->name('edit');
             });
+            Route::middleware('can:'.DashboardPermission::ViewPlayers->value)->name('players.')->group(function (): void {
+                Route::livewire('/players', 'pages::admin.players.index')->name('index');
+                Route::livewire('/players/{player}', 'pages::admin.players.show')->whereUuid('player')->name('show');
+            });
             Route::livewire('/grants', 'pages::admin.grants')
                 ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
             Route::livewire('/logs', 'pages::admin.logs')

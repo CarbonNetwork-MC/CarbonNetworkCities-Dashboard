@@ -11,7 +11,7 @@ class Search
      * often has an underscore.
      *
      * @param  Builder<*>  $query
-     * @param  'username'|'name'|'email'  $column
+     * @param  'username'|'past_username'|'name'|'email'  $column
      */
     public static function contains(Builder $query, string $column, string $text): void
     {

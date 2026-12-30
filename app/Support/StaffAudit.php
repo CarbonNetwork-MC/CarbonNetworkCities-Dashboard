@@ -5,11 +5,12 @@ namespace App\Support;
 use App\Enums\AuditAction;
 use App\Enums\AuditSource;
 use App\Models\AuditLog;
+use App\Models\Player;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Str;
 
-/** Records changes of users and roles. The email address of a user is never recorded. */
+/** Records changes of users, roles and players. The email address of a user is never recorded. */
 class StaffAudit
 {
     /**
@@ -20,7 +21,7 @@ class StaffAudit
     public static function record(
         ?User $actor,
         AuditAction $action,
-        User|Role $subject,
+        User|Role|Player $subject,
         ?array $before = null,
         ?array $after = null,
         ?string $playerUuid = null,
@@ -30,7 +31,7 @@ class StaffAudit
             'actor_user_uuid' => $actor?->uuid,
             'action' => $action->value,
             'subject_type' => Str::before($action->value, '.'),
-            'subject' => Str::limit($subject->name, 180),
+            'subject' => Str::limit($subject instanceof Player ? $subject->username : $subject->name, 180),
             'player_uuid' => $playerUuid,
             'before' => $before,
             'after' => $after,

@@ -7,6 +7,12 @@ enum AuditAction: string
 {
     case GrantAdded = 'grant.added';
     case GrantRemoved = 'grant.removed';
+    case PlayerLanguageSet = 'player.language_set';
+    case PlayerCountrySet = 'player.country_set';
+    case PlayerPrefixAdded = 'player.prefix_added';
+    case PlayerPrefixRemoved = 'player.prefix_removed';
+    case PlayerColorAdded = 'player.color_added';
+    case PlayerColorRemoved = 'player.color_removed';
     case UserResetLinkSent = 'user.reset_link_sent';
     case UserUnlinked = 'user.unlinked';
     case UserDeleted = 'user.deleted';

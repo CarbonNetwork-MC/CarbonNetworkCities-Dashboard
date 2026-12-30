@@ -18,6 +18,7 @@ class AdminMenu
         $pages = [
             ['admin.users.index', 'admin.users.*', 'users', 'dashboard.users.title', DashboardPermission::ViewUsers],
             ['admin.roles.index', 'admin.roles.*', 'shield', 'dashboard.roles.title', DashboardPermission::ManageRoles],
+            ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
             ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
             ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
         ];
