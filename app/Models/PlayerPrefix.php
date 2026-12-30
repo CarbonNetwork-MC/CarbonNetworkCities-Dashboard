@@ -18,6 +18,16 @@ class PlayerPrefix extends Model
         return ['selected' => 'boolean'];
     }
 
+    /**
+     * Returns the columns that the audit log shows, the same ones as in Cities.
+     *
+     * @return array<string, mixed>
+     */
+    public function auditValues(): array
+    {
+        return $this->only(['id', 'player_uuid', 'prefix', 'selected']);
+    }
+
     /** @return BelongsTo<Player, $this> */
     public function player(): BelongsTo
     {

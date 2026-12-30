@@ -1,6 +1,12 @@
 <?php
 
 return [
+    // The Redis stream of the Cities servers, `redis.streams.sync` in their config.yml. Empty sends nothing.
+    'sync_stream' => env('CITIES_SYNC_STREAM'),
+
+    // The languages that players can use, `languages.supported` in the config.yml of Cities.
+    'languages' => ['en', 'nl'],
+
     'starter' => [
         'account' => [
             'type' => 'checking',

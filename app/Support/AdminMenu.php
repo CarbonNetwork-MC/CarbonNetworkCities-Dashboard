@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\DashboardPermission;
+use App\Models\User;
+
+/** The pages for staff. A new page only needs a row here and a route with the same permission. */
+class AdminMenu
+{
+    /**
+     * Returns the groups with pages that the user may open, in the order of the menu. A group with one page is shown as
+     * just that page.
+     *
+     * @return list<array{icon: string, label: string, active: bool, pages: non-empty-list<array{route: string, active: string, icon: string, label: string}>}>
+     */
+    public static function for(User $user): array
+    {
+        $groups = [
+            ['shield', 'dashboard.admin_groups.access', [
+                ['admin.users.index', 'admin.users.*', 'users', 'dashboard.users.title', DashboardPermission::ViewUsers],
+                ['admin.roles.index', 'admin.roles.*', 'shield', 'dashboard.roles.title', DashboardPermission::ManageRoles],
+            ]],
+            ['user', 'dashboard.admin_groups.players', [
+                ['admin.players.index', 'admin.players.*', 'user', 'dashboard.players.title', DashboardPermission::ViewPlayers],
+                ['admin.grants', 'admin.grants', 'gift', 'dashboard.grants.title', DashboardPermission::ViewGrants],
+            ]],
+            ['list', 'dashboard.admin_groups.lists', [
+                ['admin.colors.index', 'admin.colors.*', 'swatch', 'dashboard.lists.colors.title', DashboardPermission::ManageLists],
+                ['admin.countries.index', 'admin.countries.*', 'flag', 'dashboard.lists.countries.title', DashboardPermission::ManageLists],
+                ['admin.languages', 'admin.languages', 'language', 'dashboard.lists.languages.title', DashboardPermission::ManageLists],
+            ]],
+            ['document', 'dashboard.logs.title', [
+                ['admin.logs', 'admin.logs', 'document', 'dashboard.logs.title', DashboardPermission::ViewLogs],
+            ]],
+        ];
+        $allowed = [];
+        foreach ($groups as [$groupIcon, $groupLabel, $rows]) {
+            $pages = [];
+            foreach ($rows as [$route, $active, $icon, $label, $permission]) {
+                if ($user->can($permission->value)) {
+                    $pages[] = ['route' => $route, 'active' => $active, 'icon' => $icon, 'label' => __($label)];
+                }
+            }
+            if ($pages !== []) {
+                $allowed[] = [
+                    'icon' => $groupIcon,
+                    'label' => __($groupLabel),
+                    'active' => request()->routeIs(array_column($pages, 'active')),
+                    'pages' => $pages,
+                ];
+            }
+        }
+
+        return $allowed;
+    }
+}

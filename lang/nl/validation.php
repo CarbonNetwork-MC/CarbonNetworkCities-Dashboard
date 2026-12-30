@@ -2,10 +2,14 @@
 
 // Rules that are not listed here use the English text of Laravel. Add a rule when a form starts using it.
 return [
+    'between' => [
+        'numeric' => ':Attribute moet tussen :min en :max liggen.',
+    ],
     'confirmed' => 'De bevestiging van :attribute komt niet overeen.',
     'current_password' => 'Het wachtwoord is onjuist.',
     'email' => 'Vul een geldig e-mailadres in.',
     'in' => 'De gekozen waarde voor :attribute is ongeldig.',
+    'integer' => ':Attribute moet een geheel getal zijn.',
     'max' => [
         'string' => ':Attribute mag niet langer zijn dan :max tekens.',
     ],
@@ -27,6 +31,9 @@ return [
         'code' => 'koppelcode',
         'current_password' => 'huidig wachtwoord',
         'email' => 'e-mailadres',
+        'item_id' => 'item',
+        'quantity' => 'aantal',
+        'username' => 'spelersnaam',
         'email_password' => 'huidig wachtwoord',
         'locale' => 'taal',
         'name' => 'naam',

@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\AccountLinkController;
+use App\Enums\DashboardPermission;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\LocaleController;
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -29,19 +29,48 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'auth.session'])->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    Route::get('/link', [AccountLinkController::class, 'create'])->name('link.create');
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::delete('/link', [AccountLinkController::class, 'destroy'])->name('link.destroy');
-
-    Route::middleware('throttle:accounts')->group(function (): void {
-        Route::post('/link', [AccountLinkController::class, 'store'])->name('link.store');
-        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    });
+    Route::livewire('/link', 'pages::link')->name('link.create');
+    Route::livewire('/profile', 'pages::profile')->name('profile.edit');
 
     // Every other page needs a linked player.
     Route::middleware('linked')->group(function (): void {
-        Route::view('/dashboard', 'dashboard')->name('dashboard');
+        Route::livewire('/dashboard', 'pages::dashboard')->name('dashboard');
+        Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
+        Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
+
+        Route::redirect('/grants', '/admin/grants');
+
+        // AdminMenu shows these pages in the sidebar.
+        Route::prefix('admin')->name('admin.')->group(function (): void {
+            Route::get('/', AdminController::class)->name('index');
+            Route::middleware('can:'.DashboardPermission::ViewUsers->value)->name('users.')->group(function (): void {
+                Route::livewire('/users', 'pages::admin.users.index')->name('index');
+                Route::livewire('/users/{user}', 'pages::admin.users.show')->whereUuid('user')->name('show');
+            });
+            Route::middleware('can:'.DashboardPermission::ManageRoles->value)->name('roles.')->group(function (): void {
+                Route::livewire('/roles', 'pages::admin.roles.index')->name('index');
+                Route::livewire('/roles/create', 'pages::admin.roles.edit')->name('create');
+                Route::livewire('/roles/{role}', 'pages::admin.roles.edit')->whereUuid('role')->name('edit');
+            });
+            Route::middleware('can:'.DashboardPermission::ViewPlayers->value)->name('players.')->group(function (): void {
+                Route::livewire('/players', 'pages::admin.players.index')->name('index');
+                Route::livewire('/players/{player}', 'pages::admin.players.show')->whereUuid('player')->name('show');
+            });
+            Route::livewire('/grants', 'pages::admin.grants')
+                ->middleware('can:'.DashboardPermission::ViewGrants->value)->name('grants');
+            Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
+                Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');
+                Route::livewire('/colors/create', 'pages::admin.colors.edit')->name('colors.create');
+                Route::livewire('/colors/{color}', 'pages::admin.colors.edit')->whereNumber('color')->name('colors.edit');
+                Route::livewire('/countries', 'pages::admin.countries.index')->name('countries.index');
+                Route::livewire('/countries/create', 'pages::admin.countries.edit')->name('countries.create');
+                Route::livewire('/countries/{country}', 'pages::admin.countries.edit')
+                    ->whereNumber('country')->name('countries.edit');
+                Route::livewire('/languages', 'pages::admin.languages')->name('languages');
+            });
+            Route::livewire('/logs', 'pages::admin.logs')
+                ->middleware('can:'.DashboardPermission::ViewLogs->value)->name('logs');
+        });
     });
 });
 

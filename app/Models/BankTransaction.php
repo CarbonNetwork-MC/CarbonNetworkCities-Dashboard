@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property BankTransactionType $type
+ * @property numeric-string $amount
+ * @property numeric-string $balance_after
+ */
 #[Fillable([
     'personal_bank_account_id',
     'type',

@@ -6,6 +6,8 @@ use App\Models\Player;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 
 const LINK_CODE = 'ABCD-EFGH-JKLM';
 
@@ -19,6 +21,11 @@ function createPlayerWithLinkCode(string $code = LINK_CODE, ?CarbonInterface $ex
     ]);
 
     return $player;
+}
+
+function submitLinkCode(User $user, string $code = LINK_CODE): Testable
+{
+    return Livewire::actingAs($user)->test('pages::link')->set('code', $code)->call('link');
 }
 
 it('calculates the same hash as Cities', function (string $code) {
@@ -38,24 +45,23 @@ it('links a player with a code that works once', function () {
     $player = createPlayerWithLinkCode();
     $user = User::factory()->create();
 
-    $this->actingAs($user)->post('/link', ['code' => 'abcd-efgh-jklm'])->assertRedirect('/dashboard');
+    submitLinkCode($user, 'abcd-efgh-jklm')->assertRedirect('/dashboard');
 
     expect($user->accountLink()->sole()->player_uuid)->toBe($player->uuid)
         ->and(AccountLinkCode::query()->count())->toBe(0);
-    $this->get('/dashboard')->assertOk()->assertSee('Miner');
+    $this->actingAs($user->fresh())->get('/dashboard')->assertOk()->assertSee('Miner');
     $this->get('/link')->assertRedirect('/dashboard');
 
-    $this->actingAs(User::factory()->create())->post('/link', ['code' => LINK_CODE])
-        ->assertSessionHasErrors(['code' => __('dashboard.link.invalid_code')]);
+    submitLinkCode(User::factory()->create())->assertHasErrors('code')->assertSee(__('dashboard.link.invalid_code'));
     expect(AccountLink::query()->count())->toBe(1);
 });
 
 it('rejects a wrong or expired code', function () {
     createPlayerWithLinkCode(expiresAt: now('UTC')->subSecond());
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
 
     foreach ([LINK_CODE, 'WRNG-WRNG-WRNG'] as $code) {
-        $this->post('/link', ['code' => $code])->assertSessionHasErrors(['code' => __('dashboard.link.invalid_code')]);
+        submitLinkCode($user, $code)->assertHasErrors('code')->assertSee(__('dashboard.link.invalid_code'));
     }
 
     expect(AccountLink::query()->count())->toBe(0);
@@ -64,12 +70,13 @@ it('rejects a wrong or expired code', function () {
 it('keeps the existing link and the code when the player or user is already linked', function (string $linked) {
     $player = createPlayerWithLinkCode();
     $user = User::factory()->create();
+    // The page was already open when the link was made.
+    $page = Livewire::actingAs($user)->test('pages::link')->set('code', LINK_CODE);
     $existing = $linked === 'player'
         ? $player->accountLink()->create(['user_uuid' => User::factory()->create()->uuid])
         : createPlayerWithLinkCode('OTHR-OTHR-OTHR')->accountLink()->create(['user_uuid' => $user->uuid]);
 
-    $this->actingAs($user)->post('/link', ['code' => LINK_CODE])
-        ->assertSessionHasErrors(['code' => __('dashboard.link.already_linked')]);
+    $page->call('link')->assertHasErrors('code')->assertSee(__('dashboard.link.already_linked'));
 
     expect(AccountLink::query()->sole()->is($existing))->toBeTrue()
         ->and(AccountLinkCode::query()->whereKey($player->uuid)->exists())->toBeTrue();
@@ -77,14 +84,15 @@ it('keeps the existing link and the code when the player or user is already link
 
 it('limits attempts per user', function () {
     createPlayerWithLinkCode();
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
     foreach (range(1, 6) as $attempt) {
-        $this->post('/link', ['code' => 'WRNG-WRNG-WRNG']);
+        submitLinkCode($user, 'WRNG-WRNG-WRNG');
     }
 
-    $this->post('/link', ['code' => LINK_CODE])->assertTooManyRequests();
+    submitLinkCode($user)->assertHasErrors('code');
+    expect(AccountLink::query()->count())->toBe(0);
 
-    $this->actingAs(User::factory()->create())->post('/link', ['code' => LINK_CODE])->assertRedirect('/dashboard');
+    submitLinkCode(User::factory()->create())->assertRedirect('/dashboard');
 });
 
 it('unlinks only the player of the user', function () {
@@ -92,7 +100,7 @@ it('unlinks only the player of the user', function () {
     createPlayerWithLinkCode()->accountLink()->create(['user_uuid' => $user->uuid]);
     $other = createPlayerWithLinkCode('OTHR-OTHR-OTHR')->accountLink()->create(['user_uuid' => User::factory()->create()->uuid]);
 
-    $this->actingAs($user)->delete('/link')->assertRedirect('/link');
+    Livewire::actingAs($user)->test('pages::profile')->call('unlink')->assertRedirect('/link');
 
     expect(AccountLink::query()->sole()->is($other))->toBeTrue();
     $this->get('/dashboard')->assertRedirect('/link');
@@ -100,6 +108,4 @@ it('unlinks only the player of the user', function () {
 
 it('needs a login', function () {
     $this->get('/link')->assertRedirect('/login');
-    $this->post('/link', ['code' => LINK_CODE])->assertRedirect('/login');
-    $this->delete('/link')->assertRedirect('/login');
 });

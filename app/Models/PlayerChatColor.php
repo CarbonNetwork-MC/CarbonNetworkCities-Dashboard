@@ -19,6 +19,16 @@ class PlayerChatColor extends Model
         return ['selected' => 'boolean'];
     }
 
+    /**
+     * Returns the columns that the audit log shows, the same ones as in Cities.
+     *
+     * @return array<string, mixed>
+     */
+    public function auditValues(): array
+    {
+        return $this->only(['id', 'player_uuid', 'color_id', 'type', 'selected']);
+    }
+
     /** @return BelongsTo<ChatColor, $this> */
     public function color(): BelongsTo
     {

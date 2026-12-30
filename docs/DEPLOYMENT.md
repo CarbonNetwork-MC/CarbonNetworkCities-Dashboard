@@ -13,6 +13,20 @@ Start from `.env.example`. Check at least these settings on a server:
 | `DB_*` | The Cities database |
 | `MAIL_*` | A working mail server. With `MAIL_MAILER=log`, reset links only appear in the log |
 
+### Redis
+
+The Dashboard uses the Redis server of the Cities servers to tell them about changes. This is optional.
+
+| Setting | Value |
+|---|---|
+| `REDIS_CLIENT` | `predis`, which needs no PHP extension |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | The same as under `redis` in `config.yml` of Cities |
+| `CITIES_SYNC_STREAM` | The value of `redis.streams.sync` in `config.yml` of Cities |
+
+When Redis runs on another machine, open its port only for the Dashboard and the game servers, never for the internet.
+
+### Web server
+
 Point the web server to the `public` folder. Behind a proxy, configure trusted proxies in `bootstrap/app.php`.
 Otherwise all users share the IP address of the proxy and block each other.
 
@@ -41,8 +55,8 @@ Otherwise all users share the IP address of the proxy and block each other.
 
 4. Open `/health`. Every line should show `OK`.
 
-The seeders can run again. They keep the game clock and existing role assignments, but restore the original values of
-the countries, languages, chat colors, onboarding states and catalog items they manage.
+The seeders can run again. They keep the game clock, existing role assignments, and the countries and chat colors that
+staff changed. They restore the original values of the languages, onboarding states and catalog items they manage.
 
 ## Update
 

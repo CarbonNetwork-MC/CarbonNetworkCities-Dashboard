@@ -10,6 +10,10 @@ enum DashboardPermission: string
     case ManageRoles = 'roles.manage';
     case ViewPlayers = 'players.view';
     case ManagePlayers = 'players.manage';
+    case ViewGrants = 'grants.view';
+    case ManageGrants = 'grants.manage';
+    case ManageLists = 'lists.manage';
+    case ViewLogs = 'logs.view';
 
     public function displayName(): string
     {
@@ -19,6 +23,18 @@ enum DashboardPermission: string
             self::ManageRoles => 'Manage roles',
             self::ViewPlayers => 'View players',
             self::ManagePlayers => 'Manage players',
+            self::ViewGrants => 'View grants',
+            self::ManageGrants => 'Add and remove grants',
+            self::ManageLists => 'Manage chat colors and countries',
+            self::ViewLogs => 'View logs',
         };
+    }
+
+    /** Returns the text for a permission in the language of the user, or its name when the Dashboard does not know it. */
+    public static function label(string $permission): string
+    {
+        $key = "dashboard.permissions.{$permission}";
+
+        return trans()->has($key) ? __($key) : $permission;
     }
 }

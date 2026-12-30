@@ -30,13 +30,11 @@ class CountriesSeeder extends Seeder
         ],
     ];
 
-    /**
-     * Run the database seeds.
-     */
+    /** Adds what is missing. Staff can change these on the Dashboard, so existing rows stay as they are. */
     public function run(): void
     {
         foreach (self::COUNTRIES as $country) {
-            Country::query()->updateOrCreate(
+            Country::query()->firstOrCreate(
                 [
                     'iso' => $country['iso'],
                 ],

@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $last_login
+ */
 #[Fillable([
     'uuid',
     'username',
@@ -26,6 +30,16 @@ class Player extends Model
     public $incrementing = false;
 
     protected $keyType = 'string';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'last_login' => 'datetime',
+        ];
+    }
 
     /** @return BelongsTo<Country, $this> */
     public function country(): BelongsTo

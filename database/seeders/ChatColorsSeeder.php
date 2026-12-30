@@ -235,13 +235,11 @@ class ChatColorsSeeder extends Seeder
         ],
     ];
 
-    /**
-     * Run the database seeds.
-     */
+    /** Adds what is missing. Staff can change these on the Dashboard, so existing rows stay as they are. */
     public function run(): void
     {
         foreach (self::COLORS as $color) {
-            ChatColor::query()->updateOrCreate(
+            ChatColor::query()->firstOrCreate(
                 [
                     'name' => $color['name'],
                 ],
