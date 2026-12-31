@@ -2,12 +2,13 @@
 
 namespace App\Livewire\Forms;
 
+use App\Models\Mine;
 use App\Models\Plot;
 use App\Models\Region;
 use App\Support\BlockBounds;
 use Livewire\Form;
 
-/** The world and two corners of a region or plot. Name the property `bounds` and show it with x-bounds-fields. */
+/** The world and two corners of a region, plot or mine. Name the property `bounds` and show it with x-bounds-fields. */
 class BoundsForm extends Form
 {
     public string $world = '';
@@ -15,7 +16,7 @@ class BoundsForm extends Form
     /** @var array<string, string> */
     public array $corners = [];
 
-    public function load(Region|Plot $area): void
+    public function load(Region|Plot|Mine $area): void
     {
         $this->world = $area->world;
         foreach (['x', 'y', 'z'] as $axis) {

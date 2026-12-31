@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Writes the item materials of a Paper version to resources/data/materials.json.
+Writes the item materials of a Paper version to resources/data/materials.json, and which of them are blocks to blocks.json.
 .EXAMPLE
 ./scripts/update-materials.ps1 -PaperApi "$HOME\.m2\repository\io\papermc\paper\paper-api\<version>\paper-api-<version>.jar"
 #>
@@ -20,6 +20,13 @@ $materials = Get-Constants 'org.bukkit.Material'
 $items = Get-Constants 'org.bukkit.inventory.ItemType' | Where-Object { $_ -ne 'AIR' -and $materials -ccontains $_ } | Sort-Object
 if ($items.Count -lt 1000) { throw "Found only $($items.Count) materials" }
 
-$json = "[`n" + (($items | ForEach-Object { "    `"$_`"" }) -join ",`n") + "`n]`n"
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot '../resources/data/materials.json'), $json)
-Write-Output "$($items.Count) materials"
+# These blocks exist as an item too, so water, air and fire are not in the list.
+$blockTypes = Get-Constants 'org.bukkit.block.BlockType'
+$blocks = $items | Where-Object { $blockTypes -ccontains $_ }
+if ($blocks.Count -lt 500) { throw "Found only $($blocks.Count) blocks" }
+
+foreach ($list in @{ materials = $items; blocks = $blocks }.GetEnumerator()) {
+    $json = "[`n" + (($list.Value | ForEach-Object { "    `"$_`"" }) -join ",`n") + "`n]`n"
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot "../resources/data/$($list.Key).json"), $json)
+}
+Write-Output "$($items.Count) materials, $($blocks.Count) blocks"

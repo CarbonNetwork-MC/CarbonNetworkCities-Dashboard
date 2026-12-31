@@ -36,6 +36,12 @@ class AdminMenu
                 ['admin.accounts.index', 'admin.accounts.*', 'bank', 'dashboard.accounts.title', DashboardPermission::ViewAccounts],
                 ['admin.consoles', 'admin.consoles', 'card', 'dashboard.bank.consoles.title', DashboardPermission::ManagePinConsoles],
             ]],
+            ['chart', 'dashboard.progression.title', [
+                ['admin.mines.index', 'admin.mines.*', 'pin', 'dashboard.progression.mines.title', DashboardPermission::ManageProgression],
+                ['admin.ores', 'admin.ores', 'list', 'dashboard.progression.ores.title', DashboardPermission::ManageProgression],
+                ['admin.prices', 'admin.prices', 'cash', 'dashboard.progression.prices.title', DashboardPermission::ManageProgression],
+                ['admin.progression', 'admin.progression', 'cog', 'dashboard.progression.rules.title', DashboardPermission::ManageProgression],
+            ]],
             ['box', 'dashboard.admin_groups.items', [
                 ['admin.items.index', 'admin.items.*', 'box', 'dashboard.items.title', DashboardPermission::ManageItems],
                 ['admin.categories.index', 'admin.categories.*', 'list', 'dashboard.items.categories.title', DashboardPermission::ManageItems],

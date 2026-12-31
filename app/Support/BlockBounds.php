@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Mine;
 use App\Models\Plot;
 use App\Models\Region;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,7 @@ final readonly class BlockBounds
         $this->max = ['x' => max($first['x'], $second['x']), 'y' => max($first['y'], $second['y']), 'z' => max($first['z'], $second['z'])];
     }
 
-    public static function of(Region|Plot $area): self
+    public static function of(Region|Plot|Mine $area): self
     {
         return new self(
             $area->world,
@@ -36,7 +37,7 @@ final readonly class BlockBounds
         );
     }
 
-    /** @return array<string, int|string> the columns of a region or plot */
+    /** @return array<string, int|string> the columns of a region, plot or mine */
     public function columns(): array
     {
         return [
@@ -60,9 +61,9 @@ final readonly class BlockBounds
     }
 
     /**
-     * Finds the regions or plots that share a block with this box.
+     * Finds the regions, plots or mines that share a block with this box.
      *
-     * @template T of Region|Plot
+     * @template T of Region|Plot|Mine
      *
      * @param  Builder<T>  $query
      * @return Builder<T>

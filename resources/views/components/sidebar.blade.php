@@ -55,6 +55,7 @@
             @endforeach
         @elseif ($player)
             <x-nav-item route="dashboard" icon="home">{{ __('dashboard.title') }}</x-nav-item>
+            <x-nav-item route="progression" icon="chart">{{ __('dashboard.progression.title') }}</x-nav-item>
             <x-nav-item route="accounts.index" active="accounts.*" icon="bank">{{ __('dashboard.accounts.menu') }}</x-nav-item>
             <x-nav-item route="companies.index" icon="briefcase">{{ __('dashboard.companies.title') }}</x-nav-item>
             @if ($company)

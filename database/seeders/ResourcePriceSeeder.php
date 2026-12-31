@@ -6,7 +6,7 @@ use App\Models\Item;
 use App\Models\ResourcePrice;
 use Illuminate\Database\Seeder;
 
-/** Adds the first prices of the resources that are in the catalog. Existing prices are kept. */
+/** Adds the first prices of the resources that are in the catalog. It does nothing when there already are prices. */
 class ResourcePriceSeeder extends Seeder
 {
     /** Cents for one item: about 10 per experience that mining it gives. */
@@ -28,13 +28,18 @@ class ResourcePriceSeeder extends Seeder
 
     public function run(): void
     {
+        // Staff can remove a price, so it must not come back.
+        if (ResourcePrice::query()->exists()) {
+            return;
+        }
+
         foreach (self::PRICES as $key => $cents) {
             $item = Item::query()->where('internal_id', "carbonnetwork:{$key}")->first();
             if ($item === null) {
                 continue;
             }
 
-            ResourcePrice::query()->firstOrCreate(['item_id' => $item->getKey()], ['price_cents' => $cents]);
+            ResourcePrice::query()->create(['item_id' => $item->getKey(), 'price_cents' => $cents]);
         }
     }
 }

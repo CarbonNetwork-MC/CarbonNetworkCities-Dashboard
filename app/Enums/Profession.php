@@ -9,4 +9,9 @@ enum Profession: string
     case Farming = 'farming';
     case Fishing = 'fishing';
     case Woodcutting = 'woodcutting';
+
+    public function label(): string
+    {
+        return __("dashboard.progression.professions.{$this->value}");
+    }
 }

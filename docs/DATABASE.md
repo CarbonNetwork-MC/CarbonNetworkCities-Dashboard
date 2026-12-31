@@ -166,7 +166,7 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - Cities servers keep the catalog in memory. The Dashboard sends `ITEMS_CHANGED` after a change. After a change by hand, run
   `/items reload` in the game.
 - `items.data` must be a JSON object, so write `{}` and not `[]` when it is empty.
-- `ItemCatalogSeeder` and `MiningSeeder` only add what is missing. They keep items that staff changed.
+- `ItemCatalogSeeder` and `MiningSeeder` only add the items that are missing. They keep items that staff changed.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
 
@@ -204,7 +204,15 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `player_profession_states` holds the chosen profession and the daily bonus of a player.
 - `player_progressions` holds the experience per profession, with two decimals. Cities calculates the level from it.
 - `player_progression_upgrades` holds the rank of each upgrade a player bought. Cities defines the upgrades and their
-  prices.
+  effects, and `progression_upgrades` their prices.
+- `progression_settings` has one row with the rules for everyone. `available_professions` are the professions that players
+  can choose, and `depleted_block` is what a mine shows on an empty place.
+- `progression_upgrades` holds the required level, the points per rank and the percentage per rank of each upgrade.
+- `level_prefixes` holds the prefixes that players get at a level, and `gem_items` the items that Gem Finder can give.
+- Cities refuses to start without these settings. `ProgressionSettingsSeeder` adds them once and never changes them again:
+  `php artisan db:seed --class=ProgressionSettingsSeeder`.
+- Staff change them on `/admin/progression`. Cities keeps them in memory and loads them again after
+  `PROGRESSION_SETTINGS_CHANGED`.
 - An item with a `tool` object in `items.data` is a tool. `profession` and `required_level` decide who can use it and
   `speed` how fast it works. With `level_reward`, players receive it once as a grant when they reach that level.
 
@@ -216,8 +224,10 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `mine_statistics` holds per mine and hour how long players mined, the most players at once, the mined blocks and ores,
   and how many of the checked blocks were empty. `mine_item_statistics` holds the items that came out, and
   `progression_statistics` the time, blocks and experience per level. Hours are in UTC and nothing is stored per player.
-- `MiningSeeder` adds the resources, the pickaxes and the first settings of the ores. It keeps settings that already
-  exist, so it can run again: `php artisan db:seed --class=MiningSeeder`.
+- `MiningSeeder` adds the resources and pickaxes that are missing. It only adds the ores when there are none, so an ore
+  that staff removed does not come back: `php artisan db:seed --class=MiningSeeder`.
+- Staff change mines and ores on `/admin/mines` and `/admin/ores`, and create mines with `/mine create` in the game.
+  Cities servers keep both tables in memory and load them again after `MINES_CHANGED`.
 
 ## Traders
 
@@ -226,9 +236,10 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `resource_prices` holds what every trader pays for one item, in cents. An item without a price cannot be sold.
 - `resource_sales` holds every sale, with the price of that moment. Cities writes it together with the inventory of the
   player, so do not change it by hand. An item in it cannot be deleted; set `enabled` to false instead.
-- `ResourcePriceSeeder` adds the first prices, only for items that exist. It keeps prices that already exist, so it can
-  run again: `php artisan db:seed --class=ResourcePriceSeeder`.
-- Cities servers keep the traders and prices in memory. Change them with `/trader` in the game.
+- `ResourcePriceSeeder` adds the first prices, only for items that exist. It does nothing when there already are prices, so
+  a price that staff removed does not come back: `php artisan db:seed --class=ResourcePriceSeeder`.
+- Cities servers keep the traders and prices in memory. Change traders with `/trader` in the game and prices on
+  `/admin/sell-prices`.
 
 ## Inventories
 

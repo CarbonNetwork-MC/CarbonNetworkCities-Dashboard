@@ -26,6 +26,14 @@
         </dl>
     </x-card>
 
+    <x-card :title="__('dashboard.progression.title')" :href="route('progression')">
+        @if ($progress?->active)
+            <x-progress-bar :$progress />
+        @else
+            <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.progression.no_profession') }}</p>
+        @endif
+    </x-card>
+
     <x-card :title="__('dashboard.accounts.title')">
         <x-bank-accounts :accounts="$accounts" />
     </x-card>
