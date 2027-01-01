@@ -71,6 +71,7 @@ salaries and orders of a company. These are Livewire pages, and most of them ref
 | `/companies/apply` | Apply for a company, follow the application, and pay when it is approved |
 | `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see notifications, amounts, bank accounts and PIN consoles |
 | `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
+| `/companies/{id}/holding` | For the owner and manager of a holding: all its companies together. The owner adds and removes companies |
 | `/companies/{id}/products` | What the company sells, with the price and stock |
 | `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
 | `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
@@ -169,9 +170,9 @@ with a mistake in food, tools or cash.
 ## Types of companies and applications
 
 Every company has a type. It decides which items staff can add as a product, which plots are suitable, what registering
-costs and whether players can apply for it. A type also has a function: regular, wholesaler, municipality, bank or
-Chamber of Commerce. Only staff register companies that are not regular, and a country has at most one municipality and
-one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps the ones that exist.
+costs and whether players can apply for it. A type also has a function: regular, wholesaler, municipality, bank,
+Chamber of Commerce or holding. Players can only apply for a regular company or a holding. A country has at most one
+municipality and one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps the ones that exist.
 
 1. A player chooses a type, one of their own plots and a name, and explains the plan. They have one open application at
    most and can withdraw it.
@@ -186,6 +187,24 @@ one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps 
   country on `/admin/companies/{id}`.
 - Products that a company already has stay when they do not fit its type. Staff see a warning.
 - The actions are in `app/Actions/Companies`.
+
+## Holdings
+
+An owner can combine companies in a holding, which is a company of the type `HOLDING`. It is registered like any other
+company, on an `office` plot, which is its headquarters. `ChangeHolding` has the rules, and Cities has the same ones.
+
+- The owner needs at least two other companies. Only regular companies and wholesalers count, in every country. This is
+  checked when they apply, and again when they pay.
+- The owner of the holding is the CEO. Only the CEO adds and removes companies on `/companies/{id}/holding`, and only
+  their own.
+- A manager of the holding is a CFO, who is a manager in every company of the holding, on the Dashboard and in Cities. They
+  are not an employee there, so they earn no salary or tips. Employees of the holding get no access.
+- `Company::roleOf()` and `Company::managers()` decide this. Do not read the roles from `employees` directly.
+- A company leaves the holding when it gets another owner, closes, or gets a type that cannot be in one. When the holding
+  gets another owner or closes, all companies leave it.
+- A holding has bank accounts and employees, but sells nothing. A company cannot become a holding later, or the other way
+  around.
+- The overview counts an order between two companies of the holding once.
 
 ## Wholesale
 

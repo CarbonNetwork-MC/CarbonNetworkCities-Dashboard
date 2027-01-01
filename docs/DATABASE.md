@@ -86,6 +86,9 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `company_type_id` and `country_id` can only be empty for companies from before the types existed.
 - `company_types.function` decides what a company does. A country has at most one open company with `municipality` and
   one with `coc`. The database does not check this, so lock the row of the type first, as the Dashboard and Cities do.
+- `holding_company_id` is the holding that a company is in, which is a company whose type has the function `holding`. Both
+  always have the same owner, so clear it when one of them gets another owner or closes. The database does not check this.
+  Lock the holding before its companies. Managers of the holding are managers of the company too.
 - `company_types.plot_types` is a JSON list with values of `plots.type`.
 - Lock the plot, then the type, then companies and accounts when registering a company.
 - The keys of the payment of an application are `application:{id}:fee`, for the player and for the municipality.
@@ -95,7 +98,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
   `actor_player_uuid` means the console, or a player who was removed.
 - Owners cannot hire or fire. Players with that job do, such as the municipality.
 - `card_issued` records who gave a CoC card to whom. The card proves nothing by itself: Cities checks
-  `companies` and `company_employees`, so a card stops
+  `companies` and `company_employees`, also of the holding, so a card stops
   working when the player is no longer the owner or a manager.
 
 ## Money
