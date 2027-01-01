@@ -34,7 +34,7 @@ new class extends Component
     public function render()
     {
         $player = auth()->user()->accountLink->player;
-        $company = Company::query()->workedAtBy($player)->with(['owner', 'employees'])->findOrFail($this->companyId);
+        $company = Company::query()->workedAtBy($player)->with(['owner', 'employees', 'type', 'country'])->findOrFail($this->companyId);
         $role = $company->roleOf($player);
         $isManager = $role !== 'employee';
         $products = $company->products()->with('item')->get()->sortBy([

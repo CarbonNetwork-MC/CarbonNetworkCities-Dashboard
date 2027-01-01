@@ -4,10 +4,12 @@ use App\Actions\Companies\ChangeEmployees;
 use App\Actions\Companies\CloseCompany;
 use App\Actions\Companies\SendCompanyMessage;
 use App\Actions\Companies\SetCompanyOwner;
-use App\Actions\Companies\SetWholesaler;
+use App\Actions\Companies\SetCompanyType;
 use App\Enums\CompanyRole;
 use App\Enums\DashboardPermission;
 use App\Models\Company;
+use App\Models\CompanyType;
+use App\Models\Country;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -26,9 +28,16 @@ new class extends Component
 
     public string $message = '';
 
+    public string $type = '';
+
+    public string $country = '';
+
     public function mount(int $company): void
     {
         $this->companyId = $company;
+        $current = Company::query()->findOrFail($company);
+        $this->type = (string) $current->company_type_id;
+        $this->country = (string) $current->country_id;
     }
 
     public function setOwner(SetCompanyOwner $setCompanyOwner): void
@@ -77,10 +86,14 @@ new class extends Component
         Toaster::success(__('dashboard.companies.closed'));
     }
 
-    public function setWholesaler(bool $isWholesaler, SetWholesaler $setWholesaler): void
+    public function setType(SetCompanyType $setCompanyType): void
     {
-        $this->authorize(DashboardPermission::ManageWholesalers->value);
-        $this->tell($setWholesaler->handle(auth()->user(), $this->companyId, $isWholesaler));
+        $this->authorize(DashboardPermission::ManageCompanies->value);
+        $this->validate([
+            'type' => ['required', 'integer', 'exists:company_types,id'],
+            'country' => ['required', 'integer', 'exists:countries,id'],
+        ], attributes: ['type' => __('dashboard.types.type'), 'country' => __('dashboard.world.country')]);
+        $this->tell($setCompanyType->handle(auth()->user(), $this->companyId, (int) $this->type, (int) $this->country));
     }
 
     public function sendMessage(SendCompanyMessage $sendCompanyMessage): void
@@ -99,7 +112,7 @@ new class extends Component
     public function render()
     {
         $user = auth()->user();
-        $company = Company::query()->with('owner')->findOrFail($this->companyId);
+        $company = Company::query()->with(['owner', 'type', 'country'])->findOrFail($this->companyId);
         $isOpen = $company->closed_at === null;
         $canViewAccounts = $user->can(DashboardPermission::ViewAccounts->value);
 
@@ -107,10 +120,11 @@ new class extends Component
             'company' => $company,
             'canManage' => $isOpen && $user->can(DashboardPermission::ManageCompanies->value),
             'canChangeEmployees' => $isOpen && $user->can(DashboardPermission::ManageEmployees->value),
-            'canSetWholesaler' => $isOpen && $user->can(DashboardPermission::ManageWholesalers->value),
             'canSendMessage' => $isOpen && $user->can(DashboardPermission::MessageCompanies->value),
             'canViewAccounts' => $canViewAccounts,
             'roles' => CompanyRole::cases(),
+            'types' => CompanyType::query()->orderBy('name')->get(),
+            'countries' => Country::query()->orderBy('name')->get(),
             'employees' => $company->employees()->orderBy('username')->get(),
             'plots' => $company->plots()->orderBy('code')->get(),
             'accounts' => $canViewAccounts ? $company->bankAccounts()->orderBy('id')->get() : collect(),

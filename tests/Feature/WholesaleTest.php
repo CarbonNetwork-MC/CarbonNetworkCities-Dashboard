@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\CompanyBankTransaction;
 use App\Models\CompanyProduct;
+use App\Models\Country;
 use App\Models\Player;
 use App\Models\WholesaleOrder;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -22,7 +23,7 @@ beforeEach(fn () => $this->seed(RolesAndPermissionsSeeder::class));
 function wholesaler(Company $buyer, string $name = 'Mill', string $number = '22222222', string $price = '2.00'): Company
 {
     $company = Company::query()->create([
-        'coc_number' => $number, 'name' => $name, 'is_wholesaler' => true, 'owner_player_uuid' => shopPlayer("{$name}Boss")->uuid,
+        'coc_number' => $number, 'name' => $name, 'company_type_id' => wholesaleType()->id, 'owner_player_uuid' => shopPlayer("{$name}Boss")->uuid,
     ]);
     $company->employees()->attach(shopPlayer("{$name}Clerk")->uuid, ['role' => 'employee']);
     $company->bankAccounts()->create(['name' => 'Main', 'currency' => 'EUR', 'balance' => '0.00']);
@@ -104,11 +105,11 @@ it('refuses an order that is not allowed', function (Closure $break, string $fie
     'nothing' => [fn () => [], 'quantities'],
     'an item that the buyer does not sell' => [fn ($buyer, $mill, $cake) => [$cake->id => 20], 'quantities'],
     'the own products' => [function ($buyer) {
-        $buyer->update(['is_wholesaler' => true]);
+        $buyer->update(['company_type_id' => wholesaleType()->id]);
 
         return [breadOf($buyer)->id => 8];
     }, 'quantities'],
-    'not a wholesaler' => [fn ($buyer, $mill) => $mill->update(['is_wholesaler' => false]), 'quantities'],
+    'not a wholesaler' => [fn ($buyer, $mill) => $mill->update(['company_type_id' => companyType()->id]), 'quantities'],
     'a closed wholesaler' => [fn ($buyer, $mill) => $mill->update(['closed_at' => now()]), 'company'],
     'not sellable' => [fn ($buyer, $mill) => breadOf($mill)->update(['is_sellable' => false]), 'quantities'],
     'too many' => [fn ($buyer, $mill) => breadOf($mill)->update(['max_per_order' => 9]), 'quantities.?'],
@@ -203,10 +204,14 @@ it('finishes open orders after a company stops as a wholesaler', function () {
     $buyer = breadShop();
     $mill = wholesaler($buyer);
     $order = breadOrder($buyer, $mill);
-    $staff = shopStaff(DashboardPermission::ViewCompanies, DashboardPermission::ManageWholesalers);
-    Livewire::actingAs($staff)->test('pages::admin.companies.show', ['company' => $mill->id])->call('setWholesaler', false)->call('setWholesaler', false);
-    expect($mill->refresh()->is_wholesaler)->toBeFalse()
-        ->and(AuditLog::query()->where('action', 'company.wholesaler_set')->sole()->only('subject', 'after'))->toBe(['subject' => 'Mill', 'after' => ['is_wholesaler' => false]]);
+    $staff = shopStaff(DashboardPermission::ViewCompanies, DashboardPermission::ManageCompanies);
+    $country = Country::query()->create(['iso' => 'NL', 'name' => 'Netherlands', 'flag_code' => 'nl']);
+    Livewire::actingAs($staff)->test('pages::admin.companies.show', ['company' => $mill->id])
+        ->set(['type' => (string) companyType()->id, 'country' => (string) $country->id])->call('setType')->call('setType')->assertHasNoErrors();
+    expect($mill->refresh()->isWholesaler())->toBeFalse()
+        ->and(AuditLog::query()->where('action', 'company.type_set')->sole()->only('subject', 'before', 'after'))->toBe([
+            'subject' => 'Mill', 'before' => ['type' => 'WHOLESALE', 'country' => null], 'after' => ['type' => 'FOOD', 'country' => 'Netherlands'],
+        ]);
 
     shopPage($buyer->owner, 'order-create', $buyer)->assertSee(__('dashboard.wholesale.no_offers'));
     $this->actingAs($mill->owner->accountLink->user)->get("/companies/{$mill->id}")->assertSee(route('companies.deliveries', $mill->id));
@@ -301,10 +306,10 @@ it('lets staff send a message to the owner and managers', function () {
     shopPage(seller($company), 'show', $company)->assertDontSee('Clean the shop')->call('read')->assertForbidden();
 });
 
-it('needs a permission for wholesalers and messages', function (string $method, mixed $argument) {
+it('needs a permission for messages', function () {
     $company = shop();
     Livewire::actingAs(shopStaff(DashboardPermission::ViewCompanies, DashboardPermission::ManageCompanies))
         ->test('pages::admin.companies.show', ['company' => $company->id])->set('message', 'Hello')
-        ->call($method, ...array_filter([$argument]))->assertForbidden();
-    expect($company->refresh()->is_wholesaler)->toBeFalse()->and($company->notifications()->exists())->toBeFalse();
-})->with([['setWholesaler', true], ['sendMessage', null]]);
+        ->call('sendMessage')->assertForbidden();
+    expect($company->notifications()->exists())->toBeFalse();
+});

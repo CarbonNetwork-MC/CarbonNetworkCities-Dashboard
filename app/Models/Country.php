@@ -23,7 +23,8 @@ class Country extends Model
 
     public function isInUse(): bool
     {
-        return $this->players()->exists() || $this->cities()->exists() || $this->onboardingPlayers()->exists();
+        return $this->players()->exists() || $this->cities()->exists() || $this->companies()->exists()
+            || $this->onboardingPlayers()->exists();
     }
 
     /** @return array<string, mixed> */
@@ -42,6 +43,12 @@ class Country extends Model
     public function cities(): HasMany
     {
         return $this->hasMany(City::class);
+    }
+
+    /** @return HasMany<Company, $this> */
+    public function companies(): HasMany
+    {
+        return $this->hasMany(Company::class);
     }
 
     /** @return HasMany<OnboardingPlayer, $this> */

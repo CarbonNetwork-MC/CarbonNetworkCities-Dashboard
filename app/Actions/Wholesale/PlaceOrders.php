@@ -117,7 +117,7 @@ class PlaceOrders
     {
         $ownItems = $buyer->products()->pluck('item_id');
         $canOrder = fn (CompanyProduct $product): bool => $product->company_id !== $buyer->id
-            && $companies[$product->company_id]->is_wholesaler && $product->canBeSold() && $ownItems->contains($product->item_id);
+            && $companies[$product->company_id]->isWholesaler() && $product->canBeSold() && $ownItems->contains($product->item_id);
         if ($quantities === [] || $products->count() !== count($quantities) || ! $products->every($canOrder)) {
             self::fail('quantities', __('dashboard.shop.not_for_sale'));
         }

@@ -2,6 +2,7 @@
 
 use App\Actions\Shop\Shop;
 use App\Actions\Wholesale\PlaceOrders;
+use App\Enums\CompanyFunction;
 use App\Models\Company;
 use App\Models\CompanyProduct;
 use App\Support\Money;
@@ -57,7 +58,7 @@ new class extends Component
         $own = $company->products()->with('item')->get()->keyBy('item_id');
         $offers = CompanyProduct::query()->with(['item', 'company'])->whereIn('item_id', $own->keys())
             ->whereKeyNot($own->modelKeys())
-            ->whereHas('company', fn (Builder $query) => $query->where('is_wholesaler', true)->whereNull('closed_at'))
+            ->whereHas('company', fn (Builder $query) => $query->withFunction(CompanyFunction::Wholesale))
             ->get()->filter(fn (CompanyProduct $offer): bool => $offer->canBeSold());
         // PlaceOrders calculates it again. Text that is not a whole number counts as zero until it is sent.
         $totals = $offers->groupBy('company.name')->map(fn (Collection $offers): int => $offers->sum(

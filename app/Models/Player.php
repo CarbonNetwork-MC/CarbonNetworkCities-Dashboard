@@ -60,6 +60,12 @@ class Player extends Model
         return $this->hasMany(PlayerPastUsername::class, 'player_uuid');
     }
 
+    /** @return HasMany<CompanyApplication, $this> */
+    public function companyApplications(): HasMany
+    {
+        return $this->hasMany(CompanyApplication::class, 'player_uuid', 'uuid');
+    }
+
     /** @return HasMany<PersonalBankAccount, $this> */
     public function personalBankAccounts(): HasMany
     {

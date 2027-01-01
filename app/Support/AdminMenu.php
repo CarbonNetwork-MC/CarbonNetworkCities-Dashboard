@@ -32,6 +32,8 @@ class AdminMenu
             ]],
             ['bank', 'dashboard.admin_groups.economy', [
                 ['admin.companies.index', 'admin.companies.*', 'briefcase', 'dashboard.companies.title', DashboardPermission::ViewCompanies],
+                ['admin.applications.index', 'admin.applications.*', 'document', 'dashboard.applications.title', DashboardPermission::ReviewApplications],
+                ['admin.types.index', 'admin.types.*', 'swatch', 'dashboard.types.title', DashboardPermission::ManageCompanyTypes],
                 ['admin.groups.index', 'admin.groups.*', 'list', 'dashboard.shop.groups', DashboardPermission::ManageProducts],
                 ['admin.accounts.index', 'admin.accounts.*', 'bank', 'dashboard.accounts.title', DashboardPermission::ViewAccounts],
                 ['admin.consoles', 'admin.consoles', 'card', 'dashboard.bank.consoles.title', DashboardPermission::ManagePinConsoles],

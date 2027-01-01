@@ -8,8 +8,15 @@
     </x-page-header>
 
     <x-card>
-        <div class="mb-5 grid items-end gap-4 sm:grid-cols-2">
+        <div class="mb-5 grid items-end gap-4 sm:grid-cols-3">
             <x-input name="search" type="search" wire:model.live.debounce.400ms="search" :label="__('dashboard.companies.search')" maxlength="50" />
+            <x-select name="type" wire:model.live="type" :label="__('dashboard.types.type')">
+                <option value="">{{ __('dashboard.world.all') }}</option>
+                <option value="none">{{ __('dashboard.types.no_type') }}</option>
+                @foreach ($types as $option)
+                    <option value="{{ $option->id }}">{{ $option->name }}</option>
+                @endforeach
+            </x-select>
             <x-select name="status" wire:model.live="status" :label="__('dashboard.companies.status')">
                 @foreach (['open', 'closed', 'all'] as $option)
                     <option value="{{ $option }}">{{ __('dashboard.companies.statuses.'.$option) }}</option>
@@ -26,7 +33,7 @@
                         <a href="{{ route('admin.companies.show', $company->id) }}" class="grid gap-x-4 gap-y-1 rounded-lg px-2 py-3 text-sm hover:bg-gray-50 sm:grid-cols-3 sm:items-center dark:hover:bg-gray-700/50">
                             <span class="min-w-0">
                                 <span class="block truncate font-medium">{{ $company->name }}</span>
-                                <span class="block text-gray-600 dark:text-gray-400">{{ $company->coc_number }}</span>
+                                <span class="block text-gray-600 dark:text-gray-400">{{ $company->coc_number }} · {{ $company->type->name ?? __('dashboard.types.no_type') }}{{ $company->country ? ' · '.$company->country->name : '' }}</span>
                             </span>
                             <span class="text-gray-600 dark:text-gray-400">{{ $company->owner->username ?? '–' }}</span>
                             <span class="text-gray-600 sm:text-right dark:text-gray-400">
