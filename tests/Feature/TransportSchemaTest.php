@@ -37,6 +37,7 @@ it('keeps a point that a destination uses and names destinations once', function
 
     expect($destination->interval_minutes)->toBe(5)
         ->and($destination->first_minute)->toBe(1)
+        ->and($destination->price_cents)->toBe(0)
         ->and(fn () => $destination->replicate()->save())->toThrow(QueryException::class)
         ->and(fn () => $destination->teleportPoint->delete())->toThrow(QueryException::class);
 });

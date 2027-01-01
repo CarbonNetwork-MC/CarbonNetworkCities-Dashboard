@@ -49,4 +49,16 @@
         @enderror
         <x-button wire:loading.attr="disabled" wire:target="save">{{ __('dashboard.lists.save') }}</x-button>
     </form>
+
+    @if ($company->isWholesaler())
+        <x-card :title="__('dashboard.trade.receive')">
+            <form wire:submit="saveDelivery" class="space-y-5">
+                <div class="sm:w-1/2 sm:pr-2">
+                    <x-input name="deliveryFee" wire:model="deliveryFee" inputmode="decimal" :label="__('dashboard.trade.fee')" :error="$errors->first('deliveryFee')" :placeholder="__('dashboard.trade.no_fee')" maxlength="11" autocomplete="off" />
+                </div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __($company->country_id ? 'dashboard.trade.receive_help' : 'dashboard.trade.no_country') }}</p>
+                <x-button wire:loading.attr="disabled" wire:target="saveDelivery">{{ __('dashboard.lists.save') }}</x-button>
+            </form>
+        </x-card>
+    @endif
 </div>

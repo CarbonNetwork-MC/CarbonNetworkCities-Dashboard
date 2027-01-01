@@ -9,7 +9,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Masmerise\Toaster\Toaster;
 
-/** Shows an order to the company that buys or to the wholesaler, with what that company can do now. */
+/** Shows an order to the company that buys, the wholesaler or the receiver, with what that company can do now. */
 new class extends Component
 {
     #[Locked]
@@ -30,6 +30,12 @@ new class extends Component
     {
         $changeOrder->markReady($this->player(), (int) $this->companyId, (int) $this->orderId);
         Toaster::success(__('dashboard.wholesale.marked_ready'));
+    }
+
+    public function ship(ChangeOrder $changeOrder): void
+    {
+        $changeOrder->ship($this->player(), (int) $this->companyId, (int) $this->orderId);
+        Toaster::success(__('dashboard.trade.shipped'));
     }
 
     public function deliver(ChangeOrder $changeOrder): void
@@ -54,20 +60,23 @@ new class extends Component
         $company = Company::query()->workedAtBy($player)->findOrFail($this->companyId);
         $isManager = $company->roleOf($player) !== 'employee';
         // Employees of the buyer do not see what it buys.
-        $order = WholesaleOrder::query()->with(['wholesaler', 'buyer.owner', 'buyer.employees', 'orderedBy', 'collectedBy', 'items.item'])
-            ->where(fn (Builder $query) => $query->where('wholesaler_company_id', $company->id)
+        $order = WholesaleOrder::query()->with(['wholesaler.country', 'receiver.country', 'buyer.owner', 'buyer.employees', 'orderedBy', 'collectedBy', 'items.item'])
+            ->where(fn (Builder $query) => $query->handledBy($company)
                 ->when($isManager, fn (Builder $query) => $query->orWhere('buyer_company_id', $company->id)))
             ->findOrFail($this->orderId);
-        $isWholesaler = $order->wholesaler_company_id === $company->id;
         $status = $order->status();
+        $isWholesaler = $order->wholesaler_company_id === $company->id;
+        $isReceiver = $order->receiver_company_id === $company->id;
+        $canHandOver = $isReceiver ? $status === 'arrived' : ($isWholesaler && $status === 'ready');
 
         return $this->view([
             'company' => $company,
             'order' => $order,
             'status' => $status,
             'isWholesaler' => $isWholesaler,
-            'canCancel' => $isManager && in_array($status, $isWholesaler ? ['placed', 'ready'] : ['placed'], true),
-            'collectors' => $isWholesaler && $status === 'ready' ? ChangeOrder::collectors($order->buyer) : [],
+            'isReceiver' => $isReceiver,
+            'canCancel' => $isManager && ! $isReceiver && in_array($status, $isWholesaler ? ['placed', 'ready'] : ['placed'], true),
+            'collectors' => $canHandOver ? ChangeOrder::collectors($order->buyer) : [],
         ])->title(__('dashboard.wholesale.order').' #'.$order->id);
     }
 

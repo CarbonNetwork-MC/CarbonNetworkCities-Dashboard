@@ -6,6 +6,7 @@ use App\Actions\Items\SetItemEnabled;
 use App\Enums\DashboardPermission;
 use App\Enums\ItemKind;
 use App\Enums\Profession;
+use App\Models\Country;
 use App\Models\Item;
 use App\Models\ItemCategory;
 use App\Support\ItemUsage;
@@ -72,6 +73,9 @@ new class extends Component
 
     public bool $reward = false;
 
+    /** @var list<int|string> the countries that the item comes from; empty for everywhere */
+    public array $countries = [];
+
     public function mount(?int $item = null): void
     {
         $this->itemId = $item;
@@ -88,6 +92,7 @@ new class extends Component
         $this->material = $current->material;
         $this->lore = implode("\n", $data['lore'] ?? []);
         $this->model = $data['item_model'] ?? '';
+        $this->countries = $current->countries->modelKeys();
         if (isset($data['placement'])) {
             $this->area = $data['placement']['area'];
             $this->width = (string) $data['placement']['width'];
@@ -140,6 +145,7 @@ new class extends Component
                 'speed' => (float) $this->speed,
                 'level_reward' => $this->reward,
             ],
+            'country_ids' => $this->hasOrigin($kind) ? array_map(intval(...), $this->countries) : [],
         ];
 
         if ($current === null) {
@@ -178,6 +184,7 @@ new class extends Component
             'title' => $title,
             'kinds' => ItemKind::creatable(),
             'categories' => ItemCategory::query()->orderBy('display_name')->get(),
+            'allCountries' => $this->hasOrigin($kind) ? Country::query()->orderBy('name')->get() : [],
             'units' => array_keys(self::UNITS),
             'professions' => self::PROFESSIONS,
             'textIsValid' => array_all([$this->name, ...$this->loreLines()], MiniMessage::isValid(...)),
@@ -225,6 +232,10 @@ new class extends Component
                 }
             }],
         ];
+        if ($this->hasOrigin($kind)) {
+            $rules['countries'] = ['array'];
+            $rules['countries.*'] = ['integer', 'distinct', 'exists:countries,id'];
+        }
         if ($isNew) {
             $rules['key'] = ['required', 'string', 'max:80', 'regex:'.ChangeItems::KEY_PATTERN];
             $rules['kind'] = ['required', Rule::enum(ItemKind::class)->only(ItemKind::creatable())];
@@ -258,7 +269,7 @@ new class extends Component
 
         $names = [];
         foreach (array_keys($rules) as $field) {
-            $names[$field] = __("dashboard.items.fields.{$field}");
+            $names[$field] = __('dashboard.items.fields.'.strtok($field, '.'));
         }
         $this->validate($rules, [
             'key.regex' => __('dashboard.items.key_format'),
@@ -275,6 +286,12 @@ new class extends Component
         $lore = rtrim(str_replace("\r\n", "\n", $this->lore));
 
         return $lore === '' ? [] : array_map(rtrim(...), explode("\n", $lore));
+    }
+
+    /** Companies never sell cards and cash. */
+    private function hasOrigin(ItemKind $kind): bool
+    {
+        return $kind !== ItemKind::Card && $kind !== ItemKind::Cash;
     }
 
     private function percentage(int|float $rate): string

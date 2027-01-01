@@ -10,6 +10,12 @@ enum CompanyNotificationKind: string
     case Message = 'message';
     case OrderPlaced = 'order_placed';
     case OrderReady = 'order_ready';
+
+    /** The order of this company is on its way to a wholesaler in its own country. */
+    case OrderShipped = 'order_shipped';
+
+    /** An order of another company arrives at this wholesaler. */
+    case OrderExpected = 'order_expected';
     case OrderDelivered = 'order_delivered';
     case OrderCancelled = 'order_cancelled';
 

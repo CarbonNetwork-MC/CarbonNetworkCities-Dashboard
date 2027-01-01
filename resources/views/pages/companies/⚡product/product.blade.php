@@ -23,10 +23,13 @@
     </x-card>
 
     <x-card :title="__('dashboard.shop.stock').': '.$product->stock">
+        @if (! $canAdd)
+            <p class="mb-5 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.stock_help', ['countries' => $product->item->countries->pluck('name')->sort()->implode(', ')]) }}</p>
+        @endif
         <form wire:submit="changeStock" class="space-y-5">
             <div class="grid gap-5 sm:grid-cols-3">
                 <x-select name="change" wire:model="change" :label="__('dashboard.bank.change')" :error="$errors->first('change')" required>
-                    @foreach (['add', 'take'] as $option)
+                    @foreach ($canAdd ? ['add', 'take'] : ['take'] as $option)
                         <option value="{{ $option }}">{{ __('dashboard.shop.stock_changes.'.$option) }}</option>
                     @endforeach
                 </x-select>

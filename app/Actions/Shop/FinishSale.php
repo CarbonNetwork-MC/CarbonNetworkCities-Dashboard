@@ -21,7 +21,8 @@ class FinishSale
     public const PAYER = 'data->customer_player_uuid';
 
     /**
-     * Finds the PIN payments that can pay for the sale. They are newer than the sale.
+     * Finds the PIN payments that can pay for the sale. They are newer than the sale. Tickets that Cities sold for the
+     * municipality are no payments for a sale.
      *
      * An employee only uses payments that they asked for in the game and that the customer of the sale made. The owner and
      * managers can use every payment. A sale from before customers were stored has no customer to compare.
@@ -33,6 +34,7 @@ class FinishSale
         return CompanyBankTransaction::query()
             ->whereIn('company_bank_account_id', $company->bankAccounts()->select('id'))
             ->where('type', BankTransactionType::PaymentReceived)
+            ->whereNull('data->transport_destination_id')
             ->where('id', '>', $sale->after_transaction_id)
             ->where('amount', '>=', $sale->total)
             ->whereDoesntHave('sale')

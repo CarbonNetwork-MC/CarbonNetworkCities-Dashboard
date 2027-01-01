@@ -20,14 +20,16 @@ class SaveCountry
      * Creates a country, or changes one. The code of a standard country stays, because the seeder finds it by that code.
      *
      * @param  int|null  $countryId  null for a new country
+     * @param  int<1, 255>  $deliveryDays  how long an order from another country takes
      * @return bool false when nothing changed
      *
      * @throws ValidationException when the name or code is in use
      */
     public function handle(
         User $actor, ?int $countryId, string $name, string $iso, string $flagCode, ?int $headId,
+        int $deliveryDays,
     ): bool {
-        return $this->changeLists->handle(function () use ($actor, $countryId, $name, $iso, $flagCode, $headId): ?Country {
+        return $this->changeLists->handle(function () use ($actor, $countryId, $name, $iso, $flagCode, $headId, $deliveryDays): ?Country {
             // Locks the whole list, so two new countries cannot get the same name or code.
             $countries = Country::query()->lockForUpdate()->get();
             $country = $countryId === null ? new Country : $countries->findOrFail($countryId);
@@ -43,6 +45,7 @@ class SaveCountry
             $before = $country->exists ? $country->auditValues() : null;
             $country->fill([
                 'name' => $name, 'iso' => $iso, 'flag_code' => Str::lower($flagCode), 'headdb_id' => $headId,
+                'delivery_days' => $deliveryDays,
             ]);
             if (! $country->isDirty()) {
                 return null;

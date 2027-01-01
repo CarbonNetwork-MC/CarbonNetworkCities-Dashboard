@@ -30,8 +30,11 @@
                             <span class="min-w-0">
                                 <span class="block font-medium">#{{ $order->id }} · {{ $deliveries ? $order->buyer->name : $order->wholesaler->name }}</span>
                                 <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.statuses.'.$order->status()) }} · {{ $order->created_at?->format('d-m-Y H:i') }}</span>
+                                @if ($order->receiver_company_id === $company->id)
+                                    <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.from', ['company' => $order->wholesaler->name]) }}</span>
+                                @endif
                             </span>
-                            <x-money :amount="$order->total" class="font-medium" />
+                            <x-money :amount="match ($company->id) { $order->buyer_company_id => $order->paid(), $order->receiver_company_id => $order->delivery_fee, default => $order->total }" class="font-medium" />
                         </a>
                     </li>
                 @endforeach

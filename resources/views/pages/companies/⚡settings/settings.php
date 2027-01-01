@@ -2,6 +2,7 @@
 
 use App\Actions\Salaries\SaveSalarySettings;
 use App\Actions\Salaries\StoreEarnings;
+use App\Actions\Wholesale\SaveDeliveryFee;
 use App\Enums\TipScheme;
 use App\Models\Company;
 use App\Models\Player;
@@ -21,6 +22,9 @@ new class extends Component
 
     public string $tipScheme = '';
 
+    /** Only for a wholesaler. Empty when it receives no orders from other countries. */
+    public string $deliveryFee = '';
+
     /** @var array<string, string|null> by the UUID of the employee; empty for the percentage of the company */
     public array $own = [];
 
@@ -30,6 +34,7 @@ new class extends Component
         $current = $this->company();
         $this->percentage = $current->salary_percentage;
         $this->tipScheme = $current->tip_scheme->value;
+        $this->deliveryFee = (string) $current->delivery_fee;
         foreach ($current->employees as $employee) {
             $this->own[$employee->uuid] = $employee->pivot->salary_percentage === null
                 ? '' : StoreEarnings::percentage($current, $employee);
@@ -55,6 +60,19 @@ new class extends Component
         $saveSalarySettings->handle(
             $this->player(), (int) $this->companyId, $this->percentage, TipScheme::from($this->tipScheme),
             array_map(fn (string $value): ?string => $value === '' ? null : $value, $this->own),
+        );
+        Toaster::success(__('dashboard.companies.saved'));
+    }
+
+    public function saveDelivery(SaveDeliveryFee $saveDeliveryFee): void
+    {
+        $this->deliveryFee = Money::normalize($this->deliveryFee);
+        $this->validate(
+            ['deliveryFee' => ['nullable', 'regex:'.Money::PRICE_PATTERN]],
+            ['deliveryFee.regex' => __('dashboard.bank.amount_format')],
+        );
+        $saveDeliveryFee->handle(
+            $this->player(), (int) $this->companyId, $this->deliveryFee === '' ? null : $this->deliveryFee,
         );
         Toaster::success(__('dashboard.companies.saved'));
     }

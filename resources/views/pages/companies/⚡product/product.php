@@ -100,10 +100,15 @@ new class extends Component
     public function render()
     {
         $product = $this->product();
+        $canAdd = $product->company->isSourceOf($product->item);
+        if (! $canAdd) {
+            $this->change = 'take';
+        }
 
         return $this->view([
             'company' => $product->company,
             'product' => $product,
+            'canAdd' => $canAdd,
             'history' => $product->company->stockChanges()->where('item_id', $product->item_id)->with('player')
                 ->orderByDesc('id')->simplePaginate(15),
         ])->title($product->item->plainName());
@@ -117,6 +122,6 @@ new class extends Component
     private function product(): CompanyProduct
     {
         return Company::query()->managedBy($this->player())->findOrFail($this->companyId)
-            ->products()->with(['item', 'company'])->findOrFail($this->productId);
+            ->products()->with(['item.countries', 'company'])->findOrFail($this->productId);
     }
 };

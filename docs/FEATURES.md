@@ -206,6 +206,27 @@ each with its own products, prices, stock and highest quantity per order. The ac
 - A company with open orders cannot be closed, on the Dashboard and in Cities. A product in an open order cannot be removed.
 - Nobody earns a salary with an order.
 
+### Trade between countries
+
+Staff choose the countries that an item comes from on its page. Without a choice it comes from everywhere, and nothing changes.
+
+- Staff can only give a wholesaler products that come from its own country. Products that it already has stay, with a warning.
+- Only a wholesaler in one of those countries can add stock of the item by hand. Every other company gets more by ordering it,
+  and can only lower its stock. Stock that companies already have stays.
+- A company orders at wholesalers in every country. The form shows the country of each offer.
+
+For an order from another country, the buyer collects it there, or has it delivered to a wholesaler in its own country:
+
+1. A wholesaler sets its delivery costs on `/companies/{id}/settings`. Without an amount it receives no orders.
+2. The buyer pays the items and the delivery costs at once.
+3. The wholesaler abroad sends the order and gets the money for the items. Nobody can cancel the order after this.
+4. The order arrives after the days that staff set for the country of the receiver, in real time. Nothing runs at that moment;
+   the page compares the date.
+5. The receiver hands over the order with the CoC card, and gets the delivery costs.
+
+The receiver must have a country, and so must both other companies. Changing the delivery costs or days does not change existing
+orders.
+
 ## Notifications of companies
 
 The owner and managers see notifications on the page of their company. One of them marks a notification as read for all of

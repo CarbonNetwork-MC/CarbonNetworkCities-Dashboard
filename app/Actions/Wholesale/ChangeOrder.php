@@ -11,12 +11,16 @@ use App\Models\Player;
 use App\Models\WholesaleOrder;
 use App\Support\BankBalance;
 use App\Support\CompanyNotifications;
+use App\Support\Money;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Takes an order from placed to ready and handed over, or cancels it. */
+/**
+ * Takes an order from placed to ready and handed over, or cancels it. An order with a receiver is shipped instead of made
+ * ready, and the receiver hands it over after it arrives.
+ */
 class ChangeOrder
 {
     /** Everyone who works at the wholesaler can prepare an order. The buyer cannot cancel it anymore. */
@@ -25,6 +29,7 @@ class ChangeOrder
         $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer) use ($player, $companyId): void {
             self::authorize($wholesaler->id === $companyId && $wholesaler->roleOf($player) !== null);
             self::requireStatus($order, 'placed');
+            self::authorize($order->receiver_company_id === null);
 
             $order->update(['ready_at' => now(), 'ready_by_player_uuid' => $player->uuid]);
             CompanyNotifications::order($buyer, $order, CompanyNotificationKind::OrderReady);
@@ -32,7 +37,28 @@ class ChangeOrder
     }
 
     /**
-     * Gives the items to the buyer and the money to the wholesaler. The employee checks the CoC card in the game first.
+     * Sends the order to the receiver and pays the wholesaler, whose work is done. Nobody can cancel the order anymore.
+     * It arrives after the days of the country of the receiver.
+     */
+    public function ship(Player $player, int $companyId, int $orderId): void
+    {
+        $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer, ?Company $receiver) use ($player, $companyId): void {
+            self::authorize($receiver !== null && $wholesaler->id === $companyId && $wholesaler->roleOf($player) !== null);
+            self::requireStatus($order, 'placed');
+
+            $this->pay($order, $order->total, $wholesaler, BankTransactionType::TransferIn, 'delivery', $buyer->name, $player);
+            $order->update([
+                'shipped_at' => now(), 'shipped_by_player_uuid' => $player->uuid,
+                'arrives_at' => now()->addDays($receiver->country->delivery_days ?? 1),
+            ]);
+            CompanyNotifications::order($buyer, $order, CompanyNotificationKind::OrderShipped);
+            CompanyNotifications::order($receiver, $order, CompanyNotificationKind::OrderExpected);
+        });
+    }
+
+    /**
+     * Gives the items to the buyer and the money to the company that hands them over. That is the receiver, who gets the
+     * delivery fee, or otherwise the wholesaler. The employee checks the CoC card in the game first.
      *
      * @param  string  $collectorUuid  the owner or a manager of the buyer
      *
@@ -40,14 +66,19 @@ class ChangeOrder
      */
     public function deliver(Player $player, int $companyId, int $orderId, string $collectorUuid): void
     {
-        $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer) use ($player, $companyId, $collectorUuid): void {
-            self::authorize($wholesaler->id === $companyId && $wholesaler->roleOf($player) !== null);
-            self::requireStatus($order, 'ready');
+        $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer, ?Company $receiver) use ($player, $companyId, $collectorUuid): void {
+            $giver = $receiver ?? $wholesaler;
+            self::authorize($giver->id === $companyId && $giver->roleOf($player) !== null);
+            self::requireStatus($order, $receiver === null ? 'ready' : 'arrived');
             $collector = self::collectors($buyer)[$collectorUuid]
                 ?? throw ValidationException::withMessages(['collector' => __('dashboard.wholesale.cannot_collect')]);
 
             $this->moveStock($order, $buyer, $collector, StockChangeReason::OrderDelivered);
-            $this->pay($order, $wholesaler, BankTransactionType::TransferIn, 'delivery', $buyer->name, $player);
+            if ($receiver === null) {
+                $this->pay($order, $order->total, $giver, BankTransactionType::TransferIn, 'delivery', $buyer->name, $player);
+            } elseif (Money::toCents($order->delivery_fee) > 0) {
+                $this->pay($order, $order->delivery_fee, $giver, BankTransactionType::TransferIn, 'reception', $buyer->name, $player);
+            }
             $order->update([
                 'delivered_at' => now(), 'delivered_by_player_uuid' => $player->uuid, 'collected_by_player_uuid' => $collector->uuid,
             ]);
@@ -57,7 +88,7 @@ class ChangeOrder
 
     /**
      * Gives the money back to the buyer and the items back to the wholesaler. The buyer can do this until the order is
-     * ready, and the wholesaler until it is handed over. Only an owner or manager can.
+     * ready or shipped, and the wholesaler until it is handed over or shipped. Only an owner or manager can.
      */
     public function cancel(Player $player, int $companyId, int $orderId): void
     {
@@ -68,7 +99,7 @@ class ChangeOrder
             self::requireStatus($order, 'placed', ...($company->is($wholesaler) ? ['ready'] : []));
 
             $this->moveStock($order, $wholesaler, $player, StockChangeReason::OrderCancelled);
-            $this->pay($order, $buyer, BankTransactionType::Refund, 'refund', $wholesaler->name, $player);
+            $this->pay($order, $order->paid(), $buyer, BankTransactionType::Refund, 'refund', $wholesaler->name, $player);
             $order->update(['cancelled_at' => now(), 'cancelled_by_player_uuid' => $player->uuid]);
             CompanyNotifications::order($other, $order, CompanyNotificationKind::OrderCancelled);
         });
@@ -86,15 +117,20 @@ class ChangeOrder
             ->prepend($company->owner)->filter()->keyBy('uuid')->all();
     }
 
-    /** @param  Closure(WholesaleOrder, Company, Company): void  $change  gets the order, the wholesaler and the buyer */
+    /** @param  Closure(WholesaleOrder, Company, Company, Company|null): void  $change  gets the order, the wholesaler, the buyer and the receiver */
     private function change(int $orderId, Closure $change): void
     {
         // Before the transaction, because the companies are locked before anything else is read. They never change.
         $order = WholesaleOrder::query()->findOrFail($orderId);
         DB::transaction(function () use ($order, $change): void {
-            $companies = PlaceOrders::lockCompanies([$order->wholesaler_company_id, $order->buyer_company_id]);
+            $companies = PlaceOrders::lockCompanies(array_values(array_filter(
+                [$order->wholesaler_company_id, $order->buyer_company_id, $order->receiver_company_id],
+            )));
             $order = WholesaleOrder::query()->with('items')->lockForUpdate()->findOrFail($order->id);
-            $change($order, $companies[$order->wholesaler_company_id], $companies[$order->buyer_company_id]);
+            $change(
+                $order, $companies[$order->wholesaler_company_id], $companies[$order->buyer_company_id],
+                $order->receiver_company_id === null ? null : $companies[$order->receiver_company_id],
+            );
         });
     }
 
@@ -109,10 +145,10 @@ class ChangeOrder
     }
 
     private function pay(
-        WholesaleOrder $order, Company $company, BankTransactionType $type, string $key, string $otherName, Player $player,
+        WholesaleOrder $order, string $amount, Company $company, BankTransactionType $type, string $key, string $otherName, Player $player,
     ): void {
         $main = $company->bankAccounts()->orderBy('id')->lockForUpdate()->firstOrFail();
-        BankBalance::book($main, $type, $order->total, "order:{$order->id}:{$key}", "Order #{$order->id}: {$otherName}", $player);
+        BankBalance::book($main, $type, $amount, "order:{$order->id}:{$key}", "Order #{$order->id}: {$otherName}", $player);
     }
 
     private static function authorize(bool $allowed): void
