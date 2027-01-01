@@ -16,13 +16,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property string $salary_percentage
  * @property TipScheme $tip_scheme
+ * @property string|null $delivery_fee what a wholesaler asks for receiving an order from another country
  */
-#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'company_type_id', 'country_id', 'salary_percentage', 'tip_scheme', 'closed_at'])]
+#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'company_type_id', 'country_id', 'delivery_fee', 'salary_percentage', 'tip_scheme', 'closed_at'])]
 class Company extends Model
 {
     protected function casts(): array
     {
         return [
+            'delivery_fee' => 'decimal:2',
             'salary_percentage' => 'decimal:2',
             'tip_scheme' => TipScheme::class,
             'closed_at' => 'datetime',
@@ -75,7 +77,41 @@ class Company extends Model
     /** Whether staff can add the item as a product. A company without a type has no limits, as before there were types. */
     public function mayGet(Item $item): bool
     {
+        return $this->fitsType($item) && (! $this->isWholesaler() || $this->isSourceOf($item));
+    }
+
+    public function fitsType(Item $item): bool
+    {
         return $this->type === null || $this->type->sells($item);
+    }
+
+    /**
+     * Whether the company can add stock by hand. An item that comes from certain countries only enters the economy at a
+     * wholesaler in one of them. Every other company must order it.
+     */
+    public function isSourceOf(Item $item): bool
+    {
+        return $item->countries->isEmpty()
+            || ($this->isWholesaler() && $item->countries->contains('id', $this->country_id));
+    }
+
+    /**
+     * Finds the wholesalers that can receive an order from a wholesaler for a buyer. They are in the country of the
+     * buyer, and the order comes from another country.
+     *
+     * @param  Builder<Company>  $query
+     */
+    #[Scope]
+    protected function receivesFor(Builder $query, Company $buyer): void
+    {
+        $query->withFunction(CompanyFunction::Wholesale)->whereNotNull('delivery_fee')
+            ->where('country_id', $buyer->country_id)->whereKeyNot($buyer->id);
+    }
+
+    /** Whether the two companies are in different countries. Returns false when one of them has no country yet. */
+    public function isAbroadFrom(Company $other): bool
+    {
+        return $this->country_id !== null && $other->country_id !== null && $this->country_id !== $other->country_id;
     }
 
     /** Returns 'owner', 'manager', 'employee', or null for someone who does not work here. */
@@ -174,6 +210,16 @@ class Company extends Model
     public function deliveries(): HasMany
     {
         return $this->hasMany(WholesaleOrder::class, 'wholesaler_company_id');
+    }
+
+    /**
+     * Orders from other countries that this wholesaler receives for the buyer.
+     *
+     * @return HasMany<WholesaleOrder, $this>
+     */
+    public function receptions(): HasMany
+    {
+        return $this->hasMany(WholesaleOrder::class, 'receiver_company_id');
     }
 
     /** @return HasMany<CompanyNotification, $this> */

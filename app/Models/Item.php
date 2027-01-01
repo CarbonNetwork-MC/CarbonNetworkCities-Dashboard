@@ -7,6 +7,7 @@ use App\Models\Concerns\HasImmutableAttributes;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -79,6 +80,7 @@ class Item extends Model
             'material' => $this->material,
             'lore' => implode(' | ', $data['lore'] ?? []),
             'item_model' => $data['item_model'] ?? null,
+            'countries' => $this->countries()->orderBy('iso')->pluck('iso')->implode(', '),
         ];
         foreach (['placement', 'food', 'tool'] as $part) {
             foreach ($data[$part] ?? [] as $key => $value) {
@@ -113,6 +115,16 @@ class Item extends Model
     protected function immutableAttributes(): array
     {
         return ['internal_id'];
+    }
+
+    /**
+     * Where the item comes from. Without countries it comes from everywhere.
+     *
+     * @return BelongsToMany<Country, $this>
+     */
+    public function countries(): BelongsToMany
+    {
+        return $this->belongsToMany(Country::class);
     }
 
     /** @return BelongsTo<ItemCategory, $this> */
