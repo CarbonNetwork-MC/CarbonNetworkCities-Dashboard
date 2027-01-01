@@ -18,14 +18,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $salary_percentage
  * @property TipScheme $tip_scheme
  * @property string|null $delivery_fee what a wholesaler asks for receiving an order from another country
+ * @property string|null $shop_delivery_fee what a wholesaler asks for bringing an order to a plot of the buyer
  */
-#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'holding_company_id', 'company_type_id', 'country_id', 'delivery_fee', 'salary_percentage', 'tip_scheme', 'closed_at'])]
+#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'holding_company_id', 'company_type_id', 'country_id', 'delivery_fee', 'shop_delivery_fee', 'salary_percentage', 'tip_scheme', 'closed_at'])]
 class Company extends Model
 {
     protected function casts(): array
     {
         return [
             'delivery_fee' => 'decimal:2',
+            'shop_delivery_fee' => 'decimal:2',
             'salary_percentage' => 'decimal:2',
             'tip_scheme' => TipScheme::class,
             'closed_at' => 'datetime',
@@ -135,6 +137,22 @@ class Company extends Model
     {
         $query->withFunction(CompanyFunction::Wholesale)->whereNotNull('delivery_fee')
             ->where('country_id', $buyer->country_id)->whereKeyNot($buyer->id);
+    }
+
+    /**
+     * Finds the plots where a wholesaler can bring an order for this company. They are in the country of the wholesaler.
+     * There are none when the wholesaler does not bring orders.
+     *
+     * @return Collection<int, Plot>
+     */
+    public function plotsFor(Company $wholesaler): Collection
+    {
+        if ($wholesaler->shop_delivery_fee === null || $wholesaler->country_id === null) {
+            return new Collection;
+        }
+
+        return $this->plots()->with('region')->whereRelation('region.city', 'country_id', $wholesaler->country_id)
+            ->orderBy('code')->get();
     }
 
     /** Whether the two companies are in different countries. Returns false when one of them has no country yet. */
