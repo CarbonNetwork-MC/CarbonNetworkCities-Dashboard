@@ -27,6 +27,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `company_sales`, `company_sale_items` | Sales of companies and the payment for each |
 | `company_earnings`, `company_payouts` | Salaries and tips, and the weeks that are paid |
 | `wholesale_orders`, `wholesale_order_items` | Orders of companies at wholesalers |
+| `country_item` | The countries that items come from |
 | `company_notifications` | What the owner and managers of a company should know |
 | `item_groups`, `item_group_items` | Lists to add many products to a company at once |
 | `item_categories`, `items`, `player_grants` | Item catalog and items a player can claim |
@@ -155,6 +156,12 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - The first account of the buyer gets a `payment` when ordering and a `refund` when it is cancelled. The first account of the
   wholesaler gets a `transfer_in` when the items are handed over. The keys are `order:{id}:payment`, `order:{id}:refund` and
   `order:{id}:delivery`.
+- Lock `receiver_company_id` too when it is set. That is a wholesaler in the country of the buyer, which hands over an order from
+  another country. Such an order gets `shipped_at` and `arrives_at` instead of `ready_at`. It has arrived when `arrives_at` has passed.
+- The buyer pays `total` and `delivery_fee` together. With a receiver, the wholesaler gets `total` when it ships the order, and the
+  receiver gets `delivery_fee` at the handover, with the key `order:{id}:reception`.
+- `companies.delivery_fee` is what a wholesaler asks for receiving an order. Empty means that it receives none.
+- `countries.delivery_days` is how many real days an order from another country takes. An order on its way keeps its date.
 - `company_products.max_per_order` only counts for a wholesaler. Empty means no limit.
 - `company_notifications` has one row per product at most, with `item_id`.
 
@@ -164,6 +171,7 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `items.data` holds the properties of the item type, such as how fast food spoils. The optional `item_model` is a model
   from the resource pack. The personal card, the company card and the CoC card each have
   their own.
+- An item without rows in `country_item` comes from everywhere. Only the Dashboard uses this table.
 - `player_grants` holds items a player can claim. `claimed_at` is empty until then, and `idempotency_key` prevents a
   second grant. Grants by staff have a key that starts with `staff:`. A grant that staff take back is deleted.
 - `given_items` only records who gave which item to whom. An item in it cannot be deleted; set `enabled` to false instead.
