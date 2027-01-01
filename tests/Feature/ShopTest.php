@@ -418,6 +418,16 @@ it('ignores products of another company and refuses employees when counting', fu
     $page->call('save')->assertForbidden();
 });
 
+it('does not use the money of a ticket for a sale', function () {
+    $company = shop();
+    $sale = sale($company, shopProduct($company));
+    $ticket = pinPayment($company, '100.00');
+    $ticket->update(['data' => ['transport_destination_id' => 1, 'customer_player_uuid' => customer('Buyer')->uuid]]);
+    $payment = pinPayment($company, '100.00');
+
+    expect(FinishSale::payments($company, $company->owner, $sale)->pluck('id')->all())->toBe([$payment->id]);
+});
+
 it('shows the last seven days on the page of the company', function () {
     $company = shop();
     $bread = shopProduct($company, stock: 100);
