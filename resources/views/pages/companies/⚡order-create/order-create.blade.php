@@ -84,6 +84,18 @@
                                         <p class="flex justify-between gap-4 text-gray-600 dark:text-gray-400"><span>{{ __('dashboard.trade.fee') }}</span><x-money :amount="App\Support\Money::fromCents($order['fee'])" /></p>
                                     @endif
                                 @endif
+                                {{-- A plot that is not possible anymore keeps the field, so someone can choose again. --}}
+                                @if ($order['plots']->isNotEmpty() || ! empty($plots[$wholesalerId]))
+                                    <x-select name="plots.{{ $wholesalerId }}" wire:model.live="plots.{{ $wholesalerId }}" :label="__('dashboard.delivery.title')" :error="$errors->first('plots.'.$wholesalerId)">
+                                        <option value="">{{ __('dashboard.delivery.collect_at', ['company' => $order['giver']]) }}</option>
+                                        @foreach ($order['plots'] as $plot)
+                                            <option value="{{ $plot->id }}">{{ __('dashboard.delivery.bring_to', ['plot' => $plot->code, 'region' => $plot->region->display_name]) }}</option>
+                                        @endforeach
+                                    </x-select>
+                                    @if ($order['shopFee'] > 0)
+                                        <p class="flex justify-between gap-4 text-gray-600 dark:text-gray-400"><span>{{ __('dashboard.delivery.fee') }}</span><x-money :amount="App\Support\Money::fromCents($order['shopFee'])" /></p>
+                                    @endif
+                                @endif
                             </li>
                         @endforeach
                     </ul>

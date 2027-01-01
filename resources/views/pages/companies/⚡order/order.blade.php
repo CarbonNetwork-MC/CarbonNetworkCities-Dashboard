@@ -32,6 +32,10 @@
                 __('dashboard.trade.shipped_on') => $order->shipped_at?->format('d-m-Y H:i') ?? '–',
                 __('dashboard.trade.arrives_on') => $order->arrives_at->format('d-m-Y H:i'),
             ] : []),
+            ...($order->isBrought() ? [
+                __('dashboard.delivery.plot') => $order->plot ? $order->plot->code.' ('.$order->plot->region->display_name.')' : __('dashboard.delivery.plot_gone'),
+                ...($order->driver ? [__('dashboard.delivery.driver') => $order->driver->username] : []),
+            ] : []),
             ...($order->delivered_at ? [
                 __('dashboard.wholesale.collected_by') => $order->collectedBy->username ?? '–',
                 __('dashboard.wholesale.delivered_on') => $order->delivered_at->format('d-m-Y H:i'),
@@ -47,13 +51,19 @@
             @endforeach
             @if ($order->receiver && ! $isWholesaler)
                 <li class="flex items-center justify-between gap-4 py-3">
-                    <span>{{ __('dashboard.trade.delivery') }}</span>
+                    <span>{{ __('dashboard.trade.fee') }}</span>
                     <x-money :amount="$order->delivery_fee" />
+                </li>
+            @endif
+            @if ($order->isBrought() && ! ($isWholesaler && $order->receiver))
+                <li class="flex items-center justify-between gap-4 py-3">
+                    <span>{{ __('dashboard.delivery.fee') }}</span>
+                    <x-money :amount="$order->shop_delivery_fee" />
                 </li>
             @endif
             <li class="flex items-center justify-between gap-4 py-3 text-base font-semibold">
                 <span>{{ __('dashboard.shop.total') }}</span>
-                <x-money :amount="$isWholesaler ? $order->total : $order->paid()" />
+                <x-money :amount="$isWholesaler ? $order->amountFor($company) : $order->paid()" />
             </li>
         </ul>
         @if ($isReceiver)
@@ -66,8 +76,11 @@
                 $order->receiver !== null => 'dashboard.trade.held_wholesaler',
                 default => 'dashboard.wholesale.held_wholesaler',
             }) }}</p>
-        @elseif (! $isWholesaler && in_array($status, ['shipped', 'arrived'], true))
+        @elseif (! $isWholesaler && ! $order->isBrought() && in_array($status, ['shipped', 'arrived'], true))
             <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.collect_help', ['company' => $order->receiver->name]) }}</p>
+        @endif
+        @if (! $forBuyer && $order->isBrought() && ! in_array($status, ['delivered', 'cancelled'], true))
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.delivery.buyer_help', ['company' => ($order->receiver ?? $order->wholesaler)->name]) }}</p>
         @endif
     </x-card>
 
@@ -81,11 +94,16 @@
             <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.prepare_help') }}</p>
             <x-button type="button" wire:click="markReady" wire:loading.attr="disabled" wire:target="markReady">{{ __('dashboard.wholesale.mark_ready') }}</x-button>
         </x-card>
+    @elseif ($canTake)
+        <x-card :title="__('dashboard.delivery.take')">
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.delivery.take_help') }}</p>
+            <x-button type="button" wire:click="take" wire:loading.attr="disabled" wire:target="take">{{ __('dashboard.delivery.take') }}</x-button>
+        </x-card>
     @elseif ($collectors)
         <x-card :title="__('dashboard.wholesale.handover')">
-            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.handover_help', ['company' => $order->buyer->name, 'number' => $order->buyer->coc_number]) }}</p>
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __($order->isBrought() ? 'dashboard.delivery.handover_help' : 'dashboard.wholesale.handover_help', ['company' => $order->buyer->name, 'number' => $order->buyer->coc_number]) }}</p>
             <form wire:submit="deliver" class="space-y-5">
-                <x-select name="collector" wire:model="collector" :label="__('dashboard.wholesale.collector')" :error="$errors->first('collector')" required>
+                <x-select name="collector" wire:model="collector" :label="__($order->isBrought() ? 'dashboard.delivery.accepted_by' : 'dashboard.wholesale.collector')" :error="$errors->first('collector')" required>
                     <option value="">{{ __('dashboard.wholesale.choose_collector') }}</option>
                     @foreach ($collectors as $person)
                         <option wire:key="collector-{{ $person->uuid }}" value="{{ $person->uuid }}">{{ $person->username }} ({{ __('dashboard.companies.roles.'.$order->buyer->roleOf($person)) }})</option>
@@ -93,6 +111,13 @@
                 </x-select>
                 <x-button wire:loading.attr="disabled" wire:target="deliver">{{ __('dashboard.wholesale.deliver') }}</x-button>
             </form>
+        </x-card>
+    @endif
+
+    @if ($canGiveBack)
+        <x-card :title="__('dashboard.delivery.give_back')">
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.delivery.give_back_help') }}</p>
+            <x-button type="button" wire:click="giveBack" wire:loading.attr="disabled" wire:target="giveBack">{{ __('dashboard.delivery.give_back') }}</x-button>
         </x-card>
     @endif
 

@@ -47,7 +47,7 @@ new class extends Component
             'role' => $role,
             'isManager' => $isManager,
             'notifications' => $isManager
-                ? $company->notifications()->with(['item', 'order.buyer', 'order.wholesaler', 'order.receiver', 'readBy'])
+                ? $company->notifications()->with(['item', 'order.buyer', 'order.wholesaler', 'order.receiver', 'order.plot', 'order.driver', 'readBy'])
                     ->where(fn (Builder $query) => $query->whereNull('read_at')
                         ->orWhere('read_at', '>=', now()->subDays(CompanyNotifications::DAYS_AFTER_READING)))
                     ->orderByRaw('read_at IS NOT NULL')->orderByDesc('created_at')->orderByDesc('id')

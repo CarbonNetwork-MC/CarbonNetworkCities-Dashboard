@@ -33,8 +33,11 @@
                                 @if ($order->receiver_company_id === $company->id)
                                     <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.from', ['company' => $order->wholesaler->name]) }}</span>
                                 @endif
+                                @if ($order->isBrought() && $order->cancelled_at === null && $order->delivered_at === null)
+                                    <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.delivery.bring_to', ['plot' => $order->plot->code ?? '–', 'region' => $order->plot->region->display_name ?? '–']) }}{{ $order->driver ? ' · '.$order->driver->username : '' }}</span>
+                                @endif
                             </span>
-                            <x-money :amount="match ($company->id) { $order->buyer_company_id => $order->paid(), $order->receiver_company_id => $order->delivery_fee, default => $order->total }" class="font-medium" />
+                            <x-money :amount="$order->amountFor($company)" class="font-medium" />
                         </a>
                     </li>
                 @endforeach

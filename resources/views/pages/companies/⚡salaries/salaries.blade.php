@@ -36,7 +36,7 @@
                         <li wire:key="person-{{ $shownWeek }}-{{ $row['key'] }}" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                             <span class="min-w-0">
                                 <span class="block font-medium">{{ $names[$row['key']] ?? '–' }}</span>
-                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.salary.salary') }} <x-money :amount="$row['salary']" /> · {{ __('dashboard.salary.tips') }} <x-money :amount="$row['tip']" /></span>
+                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.salary.salary') }} <x-money :amount="$row['salary']" /> · {{ __('dashboard.salary.tips') }} <x-money :amount="$row['tip']" />@if ($row['delivery'] !== '0.00') · {{ __('dashboard.salary.deliveries') }} <x-money :amount="$row['delivery']" />@endif</span>
                             </span>
                             <span class="flex items-center gap-4">
                                 <x-money :amount="$row['total']" class="text-base font-semibold" />
@@ -65,7 +65,7 @@
                         <li wire:key="own-{{ $row['key'] }}" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
                             <span>
                                 <span class="block font-medium">{{ App\Support\SalaryWeek::label($row['key']) }}</span>
-                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.salary.salary') }} <x-money :amount="$row['salary']" /> · {{ __('dashboard.salary.tips') }} <x-money :amount="$row['tip']" /></span>
+                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.salary.salary') }} <x-money :amount="$row['salary']" /> · {{ __('dashboard.salary.tips') }} <x-money :amount="$row['tip']" />@if ($row['delivery'] !== '0.00') · {{ __('dashboard.salary.deliveries') }} <x-money :amount="$row['delivery']" />@endif</span>
                             </span>
                             <span class="flex items-center gap-4">
                                 <x-money :amount="$row['total']" class="text-base font-semibold" />

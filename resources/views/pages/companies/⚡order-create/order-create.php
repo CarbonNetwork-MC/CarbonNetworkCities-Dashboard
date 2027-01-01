@@ -5,6 +5,7 @@ use App\Actions\Wholesale\PlaceOrders;
 use App\Enums\CompanyFunction;
 use App\Models\Company;
 use App\Models\CompanyProduct;
+use App\Models\Plot;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -30,6 +31,9 @@ new class extends Component
     /** @var array<int|string, string|null> who receives the order, by the ID of the wholesaler; empty to collect it there */
     public array $receivers = [];
 
+    /** @var array<int|string, string|null> the plot where the order is brought to, by the ID of the wholesaler; empty to collect it */
+    public array $plots = [];
+
     /** Stays the same for this form, so a double click cannot order twice. */
     #[Locked]
     public string $requestId = '';
@@ -38,6 +42,12 @@ new class extends Component
     {
         $this->companyId = $company;
         $this->requestId = (string) Str::uuid();
+    }
+
+    /** Another company hands over the order now, so the buyer chooses again whether it is brought. */
+    public function updatedReceivers(mixed $value, ?string $wholesalerId = null): void
+    {
+        unset($this->plots[$wholesalerId]);
     }
 
     /** @param  string  $total  what the page showed when the user clicked */
@@ -50,11 +60,12 @@ new class extends Component
             'quantities' => ['required', 'array'],
             'quantities.*' => ['integer', 'between:1,'.Shop::MAX_STOCK],
             'receivers.*' => ['nullable', 'integer'],
+            'plots.*' => ['nullable', 'integer'],
         ], ['quantities.required' => __('dashboard.shop.nothing_chosen')], ['quantities.*' => __('dashboard.shop.quantity')]);
 
         $orders = $placeOrders->handle(
             auth()->user()->accountLink->player, (int) $this->companyId, array_map(intval(...), $this->quantities), $total, $this->requestId,
-            array_map(intval(...), array_filter($this->receivers)),
+            array_map(intval(...), array_filter($this->receivers)), array_map(intval(...), array_filter($this->plots)),
         );
         Toaster::success(trans_choice('dashboard.wholesale.ordered', $orders->count()));
         $this->redirectRoute('companies.orders', $this->companyId);
@@ -74,11 +85,16 @@ new class extends Component
             $wholesaler = $offers->firstOrFail()->company;
             $isAbroad = $wholesaler->isAbroadFrom($company);
             $receiver = $isAbroad ? $receivers->get((int) ($this->receivers[$wholesalerId] ?? 0)) : null;
+            $plots = $company->plotsFor($receiver ?? $wholesaler);
+            $isBrought = $plots->contains(fn (Plot $plot): bool => (string) $plot->id === ($this->plots[$wholesalerId] ?? ''));
 
             return [
                 'name' => $wholesaler->name,
                 'country' => $isAbroad ? $wholesaler->country?->name : null,
                 'fee' => $receiver === null ? 0 : Money::toCents((string) $receiver->delivery_fee),
+                'giver' => ($receiver ?? $wholesaler)->name,
+                'plots' => $plots,
+                'shopFee' => $isBrought ? Money::toCents((string) ($receiver ?? $wholesaler)->shop_delivery_fee) : 0,
                 'items' => $offers->sum(fn (CompanyProduct $offer): int => Money::toCents($offer->price) * filter_var(
                     $this->quantities[$offer->id] ?? 0, FILTER_VALIDATE_INT,
                     ['options' => ['default' => 0, 'min_range' => 0, 'max_range' => Shop::MAX_STOCK]],
@@ -108,7 +124,7 @@ new class extends Component
             'orders' => $orders,
             'possibleReceivers' => $receivers,
             'days' => $company->country->delivery_days ?? 1,
-            'total' => Money::fromCents($orders->sum('items') + $orders->sum('fee')),
+            'total' => Money::fromCents($orders->sum('items') + $orders->sum('fee') + $orders->sum('shopFee')),
             'balance' => $company->bankAccounts()->orderBy('id')->firstOrFail()->balance,
         ])->title(__('dashboard.wholesale.new_order'));
     }

@@ -43,7 +43,7 @@ new class extends Component
 
         return $this->view([
             'company' => $company,
-            'orders' => $orders->with(['wholesaler', 'buyer', 'receiver'])
+            'orders' => $orders->with(['wholesaler', 'buyer', 'receiver', 'plot.region', 'driver'])
                 ->when($this->status === 'open', fn (Builder $query) => $query->open())
                 ->when($this->status === 'delivered', fn (Builder $query) => $query->whereNotNull('delivered_at'))
                 ->when($this->status === 'cancelled', fn (Builder $query) => $query->whereNotNull('cancelled_at'))
