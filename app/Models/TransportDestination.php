@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'icon_material',
     'interval_minutes',
     'first_minute',
+    'price_cents',
 ])]
 class TransportDestination extends Model
 {
@@ -29,6 +30,7 @@ class TransportDestination extends Model
             'type' => TransportType::class,
             'interval_minutes' => 'integer',
             'first_minute' => 'integer',
+            'price_cents' => 'integer',
         ];
     }
 

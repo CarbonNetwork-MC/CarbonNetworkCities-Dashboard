@@ -206,6 +206,10 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `transport_destinations` leave every `interval_minutes`, counted from `first_minute` after midnight. The first is 1 to
   1440 and the second is less than the first. This is the real time in the time zone of `game_clock`.
 - `type` is `bus`, `train`, `metro`, `tram`, `plane` or `boat`. Cities uses it in the countdown.
+- `price_cents` is the price of a ticket in euro cents. A ticket of 0 is free.
+- A paid ticket adds a `payment` row for the buyer. The municipality of the country where the NPC stands gets a
+  `payment_received` row with the same `idempotency_key`, without a `player_uuid`. Without an open municipality, nobody
+  gets the money. `data.transport_destination_id` is the destination. These rows cannot pay for a sale in a shop.
 - `color` is the name of a Minecraft color or `#rrggbb`, and `icon_material` a Bukkit material.
 - `boarding_areas` belong to one destination and are removed with it. Both corners belong to the area. Areas of different
   destinations can overlap.
