@@ -32,6 +32,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `placed_items` | Catalog items that players placed in the world |
 | `teleport_points`, `teleporters` | Places where players can arrive, and the pressure plates that take them there |
 | `elevator_floors` | The floors that elevators stop at |
+| `secret_signs` | The hidden signs that give EXP for the Cities level |
 | `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
 | `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
 | `level_goals`, `player_level_goals`, `player_counters` | The goals of the Cities level, and what each player reached and did for them |
@@ -220,12 +221,20 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 ## Cities level
 
 - `players.level` is the Cities level: the total EXP of a player divided by 100. Cities stores it, so do not change it by
-  hand.
+  hand. `CitiesLevel` calculates it from `player_level_goals` like `PlayerLevel` in Cities, so change them together.
 - `level_goals` holds the goals, with the EXP that every player gets once. `type` is a value of `LevelGoalType` and
   `target` is what the player needs, such as 500 mined blocks.
 - `player_level_goals` holds the goals that a player reached, such as `blocks_mined:500`, with the EXP of that moment.
   Changing or removing a goal therefore never takes a level away. EXP from staff is a row that starts with `staff:`.
-- `player_counters` holds what Cities counts for the goals. Mined blocks count since this table exists.
+- Goals of the types `region_discovered`, `city_completed` and `secret_found` give their EXP for every region, city or
+  sign. They have one row, with 1 as the target. What a player found is a row in `player_level_goals` too, such as
+  `region_discovered:centre` with the name of the region, `city_completed:amsterdam` or `secret_found:7` with the id of
+  the sign.
+- `regions.is_discoverable` is off for a region that gives no EXP and is not needed to complete its city. Change it with
+  `/region discovery` in the game.
+- `secret_signs` holds where the hidden signs are. Change it with `/secret` in the game.
+- `player_counters` holds what Cities counts for the goals. Mined blocks, walked blocks and journeys count since Cities
+  started counting them.
 - `LevelGoalSeeder` only adds goals for a type that has none, so a goal that staff removed does not come back:
   `php artisan db:seed --class=LevelGoalSeeder`.
 - Cities keeps the goals in memory and reads them again every minute.

@@ -22,11 +22,38 @@ class LevelGoalSeeder extends Seeder
         100_000 => 50,
     ];
 
+    private const array BLOCKS_WALKED = [
+        1_000 => 5,
+        5_000 => 5,
+        10_000 => 10,
+        25_000 => 10,
+        50_000 => 15,
+        100_000 => 15,
+        250_000 => 20,
+        500_000 => 25,
+        1_000_000 => 30,
+    ];
+
+    private const array JOURNEYS = [
+        1 => 10,
+        10 => 5,
+        25 => 5,
+        50 => 10,
+        100 => 15,
+        250 => 20,
+        500 => 25,
+    ];
+
     public function run(): void
     {
         DB::transaction(function (): void {
             $this->add(LevelGoalType::MiningLevel, self::miningLevels());
             $this->add(LevelGoalType::BlocksMined, self::BLOCKS_MINED);
+            $this->add(LevelGoalType::BlocksWalked, self::BLOCKS_WALKED);
+            $this->add(LevelGoalType::Journeys, self::JOURNEYS);
+            $this->add(LevelGoalType::RegionDiscovered, [1 => 15]);
+            $this->add(LevelGoalType::CityCompleted, [1 => 20]);
+            $this->add(LevelGoalType::SecretFound, [1 => 10]);
         });
     }
 

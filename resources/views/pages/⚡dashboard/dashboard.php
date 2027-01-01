@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\CitiesLevel;
 use App\Support\ProfessionProgress;
 use Livewire\Component;
 
@@ -13,6 +14,7 @@ new class extends Component
         return $this->view([
             'player' => $player,
             'prefix' => $player->prefixes()->where('selected', true)->value('prefix'),
+            'level' => CitiesLevel::of($player),
             // The active profession comes first.
             'progress' => ProfessionProgress::of($player)[0] ?? null,
             'accounts' => $player->personalBankAccounts()->orderBy('id')->get(),

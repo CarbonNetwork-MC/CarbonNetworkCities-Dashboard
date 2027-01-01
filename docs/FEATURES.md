@@ -63,7 +63,7 @@ salaries and orders of a company. These are Livewire pages, and most of them ref
 
 | Page | Shows |
 |---|---|
-| `/dashboard` | The player, with playtime, country, language, selected prefix, active profession and bank accounts |
+| `/dashboard` | The player, with playtime, country, language, selected prefix, Cities level, active profession and bank accounts |
 | `/progression` | Every profession with its level, EXP, upgrades, free points and next reward, and what the player sold to traders |
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |

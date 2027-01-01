@@ -15,7 +15,7 @@
                 <x-badge>{{ __('dashboard.players.active') }}</x-badge>
             @endif
         </div>
-        <x-progress-bar :$progress />
+        <x-progress-bar :$progress :label="$progress->profession->label()" />
         <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
             <div>
                 <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.progression.total_experience') }}</dt>

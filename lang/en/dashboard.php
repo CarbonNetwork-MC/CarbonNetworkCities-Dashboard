@@ -350,6 +350,11 @@ return [
         ],
     ],
 
+    'cities_level' => [
+        'title' => 'Cities level',
+        'name' => 'Cities',
+    ],
+
     'progression' => [
         'title' => 'Progression',
         'help' => 'Your professions in Cities. New EXP is visible here within a minute.',
@@ -1174,6 +1179,7 @@ return [
             'teleport_point' => 'Teleport point',
             'teleporter' => 'Teleporter',
             'elevator_floor' => 'Elevator floor',
+            'secret_sign' => 'Secret sign',
             'transport_destination' => 'Destination',
             'boarding_area' => 'Boarding area',
             'ticket_npc' => 'Ticket NPC',
@@ -1336,6 +1342,10 @@ return [
             'elevator_floor' => [
                 'created' => 'Elevator floor created',
                 'removed' => 'Elevator floor removed',
+            ],
+            'secret_sign' => [
+                'created' => 'Secret sign created',
+                'removed' => 'Secret sign removed',
             ],
             'transport_destination' => [
                 'created' => 'Destination created',

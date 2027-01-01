@@ -26,9 +26,13 @@
         </dl>
     </x-card>
 
+    <x-card :title="__('dashboard.cities_level.title')">
+        <x-progress-bar :progress="$level" :label="__('dashboard.cities_level.name')" />
+    </x-card>
+
     <x-card :title="__('dashboard.progression.title')" :href="route('progression')">
         @if ($progress?->active)
-            <x-progress-bar :$progress />
+            <x-progress-bar :$progress :label="$progress->profession->label()" />
         @else
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.progression.no_profession') }}</p>
         @endif

@@ -126,6 +126,12 @@ class Player extends Model
         return $this->hasOne(PlayerProfessionState::class, 'player_uuid', 'uuid');
     }
 
+    /** @return HasMany<PlayerLevelGoal, $this> */
+    public function levelGoals(): HasMany
+    {
+        return $this->hasMany(PlayerLevelGoal::class, 'player_uuid', 'uuid');
+    }
+
     /** @return HasMany<PlayerProgression, $this> */
     public function progressions(): HasMany
     {

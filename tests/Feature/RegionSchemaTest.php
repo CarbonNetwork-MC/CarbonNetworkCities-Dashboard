@@ -31,6 +31,7 @@ it('connects a region to its city and country', function () {
     $region = createRegion()->fresh();
 
     expect($region->city->country->iso)->toBe('NL')
+        ->and($region->is_discoverable)->toBeTrue()
         ->and($region->min_x)->toBe(-20)
         ->and($region->city->regions)->toHaveCount(1);
 });

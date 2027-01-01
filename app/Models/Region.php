@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'name',
     'display_name',
     'city_id',
+    'is_discoverable',
     'world',
     'min_x',
     'min_y',
@@ -24,6 +25,7 @@ class Region extends Model
     protected function casts(): array
     {
         return [
+            'is_discoverable' => 'boolean',
             'min_x' => 'integer',
             'min_y' => 'integer',
             'min_z' => 'integer',

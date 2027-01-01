@@ -350,6 +350,11 @@ return [
         ],
     ],
 
+    'cities_level' => [
+        'title' => 'Cities-level',
+        'name' => 'Cities',
+    ],
+
     'progression' => [
         'title' => 'Progression',
         'help' => 'Je professions in Cities. Nieuwe EXP zie je hier binnen een minuut.',
@@ -1174,6 +1179,7 @@ return [
             'teleport_point' => 'Teleportpunt',
             'teleporter' => 'Teleporter',
             'elevator_floor' => 'Liftvloer',
+            'secret_sign' => 'Geheim bordje',
             'transport_destination' => 'Bestemming',
             'boarding_area' => 'Instapgebied',
             'ticket_npc' => 'Ticket-NPC',
@@ -1336,6 +1342,10 @@ return [
             'elevator_floor' => [
                 'created' => 'Liftvloer aangemaakt',
                 'removed' => 'Liftvloer verwijderd',
+            ],
+            'secret_sign' => [
+                'created' => 'Geheim bordje geplaatst',
+                'removed' => 'Geheim bordje verwijderd',
             ],
             'transport_destination' => [
                 'created' => 'Bestemming aangemaakt',
