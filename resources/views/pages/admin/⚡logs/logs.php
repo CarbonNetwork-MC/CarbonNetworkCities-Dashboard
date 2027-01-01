@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AuditSource;
+use App\Enums\Profession;
 use App\Models\AuditLog;
 use App\Models\BankCard;
 use App\Models\CompanyHistory;
@@ -111,7 +112,7 @@ new class extends Component
                 'source' => __('dashboard.logs.sources.'.$log->source->value),
                 // Cities can have a newer action than the language files.
                 'action' => Lang::has("dashboard.logs.actions.{$log->action}")
-                    ? __("dashboard.logs.actions.{$log->action}")
+                    ? __("dashboard.logs.actions.{$log->action}", ['profession' => $this->profession($log)])
                     : $log->action,
                 'subject' => $log->subject,
                 'player' => $log->player?->username,
@@ -173,6 +174,14 @@ new class extends Component
                 'player' => $log->player?->username,
             ],
         ];
+    }
+
+    /** The profession that a change is about, for the texts that name it. */
+    private function profession(AuditLog $log): string
+    {
+        $key = (string) ($log->after['profession'] ?? '');
+
+        return Profession::tryFrom($key)?->label() ?? $key;
     }
 
     /** Finds rows by the username of one of their players. */

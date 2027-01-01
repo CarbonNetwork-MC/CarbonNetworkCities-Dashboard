@@ -34,6 +34,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `elevator_floors` | The floors that elevators stop at |
 | `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
 | `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
+| `level_goals`, `player_level_goals`, `player_counters` | The goals of the Cities level, and what each player reached and did for them |
 | `mines`, `mine_ores` | Public mines and the blocks that players can mine in them |
 | `mine_statistics`, `mine_item_statistics`, `progression_statistics` | How busy the mines are and how fast players level |
 | `trader_npcs`, `resource_prices`, `resource_sales` | The NPCs that buy resources, what they pay, and what players sold |
@@ -215,6 +216,19 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
   `PROGRESSION_SETTINGS_CHANGED`.
 - An item with a `tool` object in `items.data` is a tool. `profession` and `required_level` decide who can use it and
   `speed` how fast it works. With `level_reward`, players receive it once as a grant when they reach that level.
+
+## Cities level
+
+- `players.level` is the Cities level: the total EXP of a player divided by 100. Cities stores it, so do not change it by
+  hand.
+- `level_goals` holds the goals, with the EXP that every player gets once. `type` is a value of `LevelGoalType` and
+  `target` is what the player needs, such as 500 mined blocks.
+- `player_level_goals` holds the goals that a player reached, such as `blocks_mined:500`, with the EXP of that moment.
+  Changing or removing a goal therefore never takes a level away. EXP from staff is a row that starts with `staff:`.
+- `player_counters` holds what Cities counts for the goals. Mined blocks count since this table exists.
+- `LevelGoalSeeder` only adds goals for a type that has none, so a goal that staff removed does not come back:
+  `php artisan db:seed --class=LevelGoalSeeder`.
+- Cities keeps the goals in memory and reads them again every minute.
 
 ## Mines
 

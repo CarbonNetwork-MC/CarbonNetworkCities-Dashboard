@@ -86,6 +86,16 @@ it('shows who changed what, without email addresses', function () {
         ->assertDontSee('secret@example.com');
 });
 
+it('names the profession of given experience and keeps Cities experience apart', function () {
+    adminLog(['action' => 'player.experience_given', 'after' => ['profession' => 'mining', 'experience' => 10]]);
+    adminLog(['action' => 'player.experience_taken', 'after' => ['profession' => 'fishing', 'experience' => 10]]);
+    adminLog(['action' => 'player.level_experience_given', 'after' => ['experience' => 10]]);
+
+    $this->actingAs(adminStaff(DashboardPermission::ViewLogs))->get('/admin/logs')->assertOk()
+        ->assertSee(['Mining EXP given', 'Fishing EXP taken', 'Cities EXP given'])
+        ->assertDontSee(':profession');
+});
+
 it('filters the audit log', function (array $filters, array $subjects) {
     $builder = adminPlayer('Builder_1');
     adminLog(['subject' => 'ONE', 'actor_player_uuid' => $builder->uuid, 'created_at' => '2026-03-01 23:59:59']);

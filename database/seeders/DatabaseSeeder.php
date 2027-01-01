@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             MiningSeeder::class,
             ResourcePriceSeeder::class,
             ProgressionSettingsSeeder::class,
+            LevelGoalSeeder::class,
         ]);
 
         // User::factory(10)->create();

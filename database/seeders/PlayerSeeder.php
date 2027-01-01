@@ -13,12 +13,10 @@ class PlayerSeeder extends Seeder
         [
             'uuid' => 'ce3e90f0-96b9-4df5-a58d-68765ef5b1be',
             'username' => 'JoxyYT',
-            'level' => 100,
         ],
         [
             'uuid' => '4c173706-e0c5-4cb3-8db7-280640974d04',
             'username' => 'telefooncentrale',
-            'level' => 1,
         ],
     ];
 
@@ -49,7 +47,6 @@ class PlayerSeeder extends Seeder
                 ],
                 [
                     'username' => $playerData['username'],
-                    'level' => $playerData['level'],
                     'country_id' => $country->id,
                     'language_id' => $language->id,
                 ]
