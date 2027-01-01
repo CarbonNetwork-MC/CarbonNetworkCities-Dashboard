@@ -112,7 +112,7 @@ class ChangeOrder
      */
     public static function collectors(Company $company): array
     {
-        return $company->employees->filter(fn (Player $player): bool => $company->roleOf($player) === 'manager')
+        return $company->managers()
             ->sortBy(fn (Player $player): string => strtolower($player->username))
             ->prepend($company->owner)->filter()->keyBy('uuid')->all();
     }

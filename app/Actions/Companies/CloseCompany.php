@@ -14,7 +14,7 @@ class CloseCompany
     public function __construct(private readonly ChangeCompany $changeCompany) {}
 
     /**
-     * Fires everyone and closes the company. The company and its history stay in the database.
+     * Fires everyone, takes the company out of its holding and closes it. The company and its history stay in the database.
      *
      * @throws ValidationException when it still has plots, unpaid salaries, open orders or money, or is already closed
      */
@@ -42,6 +42,7 @@ class CloseCompany
                 );
             }
             $company->employees()->detach();
+            ChangeHolding::release($actor, $company);
             $company->update(['closed_at' => now()]);
             ChangeCompany::record($actor, $company, CompanyAction::Closed);
 

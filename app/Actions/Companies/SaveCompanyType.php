@@ -40,7 +40,7 @@ class SaveCompanyType
             $before = $type->exists ? $type->auditValues() : null;
             $type->fill($values);
             // Only staff register the others.
-            $type->is_requestable = $type->is_requestable && $type->function === CompanyFunction::Regular;
+            $type->is_requestable = $type->is_requestable && $type->function->isForPlayers();
             $type->save();
             $type->categories()->sync($categoryIds);
             $after = $type->refresh()->auditValues();

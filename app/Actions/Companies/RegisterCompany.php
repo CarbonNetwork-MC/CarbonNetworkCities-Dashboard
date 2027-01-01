@@ -51,7 +51,8 @@ class RegisterCompany
      * Makes the company with a new CoC number and its first bank account, and gives it the plot. Call it in a
      * transaction with a locked plot, and call tellCities after the transaction.
      *
-     * @throws ValidationException when the type or plot cannot be used, or the name is taken, also by a closed company
+     * @throws ValidationException when the type or plot cannot be used, the owner has too few
+     *                             companies for a holding, or the name is taken, also by a closed company
      */
     public function register(User $actor, string $name, Player $owner, int $typeId, Plot $plot): Company
     {
@@ -61,6 +62,7 @@ class RegisterCompany
             self::checkOwner($plot, $owner);
         }
         self::checkPlotType($plot, $type);
+        ChangeHolding::checkOwner($type, $owner);
         $countryId = $plot->region->city->country_id;
         self::checkCountry($type, $countryId);
 
