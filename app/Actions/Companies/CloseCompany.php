@@ -6,6 +6,7 @@ use App\Enums\CompanyAction;
 use App\Enums\CompanyRole;
 use App\Models\Company;
 use App\Models\User;
+use App\Models\WholesaleOrder;
 use Illuminate\Validation\ValidationException;
 
 class CloseCompany
@@ -26,7 +27,7 @@ class CloseCompany
             if ($company->earnings()->whereNull('company_payout_id')->exists()) {
                 throw ValidationException::withMessages(['company' => __('dashboard.companies.has_salaries')]);
             }
-            if ($company->purchases()->open()->exists() || $company->deliveries()->open()->exists()) {
+            if ($company->purchases()->open()->exists() || WholesaleOrder::query()->open()->handledBy($company)->exists()) {
                 throw ValidationException::withMessages(['company' => __('dashboard.companies.has_orders')]);
             }
             // The lock waits for a payment that is still being stored.

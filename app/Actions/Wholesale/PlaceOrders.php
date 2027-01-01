@@ -24,24 +24,30 @@ class PlaceOrders
 {
     /**
      * Makes one order per wholesaler, or none at all. The items leave the stock of the wholesaler and the money leaves
-     * the company at once. The wholesaler gets the money when the items are handed over.
+     * the company at once. The wholesaler gets the money when the items are handed over, or sent to a receiver.
      *
      * @param  array<int, int<1, max>>  $quantities  by the ID of the product of the wholesaler
      * @param  string  $shownTotal  what the page showed, so nobody pays more than they saw
+     * @param  array<int, int>  $receivers  who receives the order in the country of the buyer, by the ID of the
+     *                                      wholesaler; without one the buyer collects it there
      * @param  string  $requestId  a UUID that is unique for this form
      * @return Collection<int, WholesaleOrder>
      *
      * @throws AuthorizationException when the player is not the owner or a manager
      * @throws ValidationException when a product cannot be ordered, the total changed or there is not enough stock or money
      */
-    public function handle(Player $player, int $buyerId, array $quantities, string $shownTotal, string $requestId): Collection
+    public function handle(Player $player, int $buyerId, array $quantities, string $shownTotal, string $requestId, array $receivers = []): Collection
     {
         // Before the transaction, because the companies are locked before anything else is read. A product never moves
         // to another company.
         $wholesalerIds = CompanyProduct::query()->whereKey(array_keys($quantities))->distinct()->pluck('company_id');
 
-        return DB::transaction(function () use ($player, $buyerId, $quantities, $shownTotal, $requestId, $wholesalerIds): Collection {
-            $companies = self::lockCompanies(array_values([$buyerId, ...$wholesalerIds]));
+        $receivers = array_intersect_key($receivers, $wholesalerIds->flip()->all());
+
+        return DB::transaction(function () use (
+            $player, $buyerId, $quantities, $shownTotal, $requestId, $receivers, $wholesalerIds,
+        ): Collection {
+            $companies = self::lockCompanies(array_values([$buyerId, ...$wholesalerIds, ...$receivers]));
             $buyer = $companies[$buyerId];
             throw_unless(in_array($buyer->roleOf($player), ['owner', 'manager'], true), AuthorizationException::class);
             $existing = $buyer->purchases()->where('request_id', $requestId)->get();
@@ -51,28 +57,31 @@ class PlaceOrders
 
             $products = CompanyProduct::query()->with('item')->whereKey(array_keys($quantities))->orderBy('id')->lockForUpdate()->get();
             $this->check($buyer, $companies, $products, $quantities);
+            $fees = $this->fees($buyer, $companies, $receivers);
             $totals = $products->groupBy('company_id')->map(fn (Collection $products): int => $products->sum(
                 fn (CompanyProduct $product): int => Money::toCents($product->price) * $quantities[$product->id],
             ));
             if ($totals->contains(0)) {
                 self::fail('quantities', __('dashboard.shop.nothing_to_pay'));
             }
-            if (Money::fromCents((int) $totals->sum()) !== $shownTotal) {
+            $sum = (int) $totals->sum() + array_sum($fees);
+            if (Money::fromCents($sum) !== $shownTotal) {
                 self::fail('quantities', __('dashboard.wholesale.total_changed'));
             }
             // The first account of a company is Main.
             $main = $buyer->bankAccounts()->orderBy('id')->lockForUpdate()->firstOrFail();
-            if (Money::toCents((string) $main->balance) < $totals->sum()) {
+            if (Money::toCents((string) $main->balance) < $sum) {
                 self::fail('quantities', __('dashboard.wholesale.not_enough_money'));
             }
 
             return $products->groupBy('company_id')->map(function (Collection $products, int $wholesalerId) use (
-                $player, $buyer, $companies, $quantities, $requestId, $totals, $main,
+                $player, $buyer, $companies, $quantities, $requestId, $totals, $main, $receivers, $fees,
             ): WholesaleOrder {
                 $wholesaler = $companies[$wholesalerId];
                 $order = $buyer->purchases()->create([
                     'wholesaler_company_id' => $wholesaler->id, 'ordered_by_player_uuid' => $player->uuid,
-                    'total' => Money::fromCents($totals[$wholesalerId]), 'request_id' => $requestId,
+                    'receiver_company_id' => $receivers[$wholesalerId] ?? null, 'request_id' => $requestId,
+                    'total' => Money::fromCents($totals[$wholesalerId]), 'delivery_fee' => Money::fromCents($fees[$wholesalerId] ?? 0),
                 ]);
                 foreach ($products as $product) {
                     $quantity = $quantities[$product->id];
@@ -80,7 +89,7 @@ class PlaceOrders
                     Shop::changeStock($product, $player, StockChangeReason::Order, -$quantity, "quantities.{$product->id}", $order);
                 }
                 if (! BankBalance::book(
-                    $main, BankTransactionType::Payment, $order->total, "order:{$order->id}:payment",
+                    $main, BankTransactionType::Payment, $order->paid(), "order:{$order->id}:payment",
                     "Order #{$order->id}: {$wholesaler->name}", $player,
                 )) {
                     self::fail('quantities', __('dashboard.wholesale.not_enough_money'));
@@ -126,6 +135,27 @@ class PlaceOrders
                 self::fail("quantities.{$product->id}", __('dashboard.wholesale.too_many', ['max' => $product->max_per_order]));
             }
         }
+    }
+
+    /**
+     * Checks who receives the orders.
+     *
+     * @param  array<int, Company>  $companies
+     * @param  array<int, int>  $receivers
+     * @return array<int, int> what each receiver asks in cents, by the ID of the wholesaler
+     */
+    private function fees(Company $buyer, array $companies, array $receivers): array
+    {
+        $allowed = Company::query()->receivesFor($buyer)->whereKey($receivers)->get()->keyBy('id');
+        $fees = [];
+        foreach ($receivers as $wholesalerId => $receiverId) {
+            if (! $companies[$wholesalerId]->isAbroadFrom($buyer) || ! $allowed->has($receiverId)) {
+                self::fail("receivers.{$wholesalerId}", __('dashboard.trade.cannot_receive'));
+            }
+            $fees[$wholesalerId] = Money::toCents((string) $allowed[$receiverId]->delivery_fee);
+        }
+
+        return $fees;
     }
 
     private static function fail(string $field, string $message): never

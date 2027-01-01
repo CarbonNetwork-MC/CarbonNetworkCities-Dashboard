@@ -21,6 +21,7 @@ use stdClass;
  *     placement: array{area: string, width: int, height: float}|null,
  *     food: array{shelf_life_seconds: int, normal_decay_rate: float, refrigerated_decay_rate: float, frozen_decay_rate: float, spoiled_item_definition_id: int|null}|null,
  *     tool: array{profession: string, required_level: int, speed: float, level_reward: bool}|null,
+ *     country_ids: list<int>,
  * }
  */
 class SaveItem
@@ -51,6 +52,7 @@ class SaveItem
             $item->creatorUser()->associate($actor);
             $this->fill($item, $kind, $values);
             $item->save();
+            $item->countries()->sync($values['country_ids']);
             StaffAudit::record($actor, AuditAction::ItemCreated, $item, after: $item->auditValues());
 
             return $item;
@@ -71,7 +73,8 @@ class SaveItem
             $item = Item::query()->orderBy('id')->lockForUpdate()->get()->findOrFail($itemId);
             $before = $item->auditValues();
             $this->fill($item, $item->kind(), $values);
-            if (! $item->isDirty()) {
+            $countries = $item->countries()->sync($values['country_ids']);
+            if (! $item->isDirty() && array_filter($countries) === []) {
                 return null;
             }
 

@@ -21,7 +21,8 @@ class ChangeProducts
     /**
      * @param  string  $basePrice  at least zero, with at most two decimals
      *
-     * @throws ValidationException when the company has the item already, or it cannot be sold or does not fit the type
+     * @throws ValidationException when the company has the item already, or it cannot be sold, does not fit the type
+     *                             or comes from another country than the wholesaler
      */
     public function add(User $actor, int $companyId, int $itemId, string $basePrice, bool $isSellable): void
     {
@@ -31,8 +32,11 @@ class ChangeProducts
             if ($item === null || ! $item->isGrantable()) {
                 throw ValidationException::withMessages(['itemId' => __('dashboard.shop.item_unavailable')]);
             }
-            if (! $company->mayGet($item)) {
+            if (! $company->fitsType($item)) {
                 throw ValidationException::withMessages(['itemId' => __('dashboard.types.item_not_allowed')]);
+            }
+            if (! $company->mayGet($item)) {
+                throw ValidationException::withMessages(['itemId' => __('dashboard.trade.other_country')]);
             }
             if ($company->products()->where('item_id', $itemId)->exists()) {
                 throw ValidationException::withMessages(['itemId' => __('dashboard.shop.already_added')]);
@@ -42,8 +46,8 @@ class ChangeProducts
     }
 
     /**
-     * Copies the items that the company does not have yet, except those that do not fit its type. Its other products stay
-     * as they are.
+     * Copies the items that the company does not have yet, except those that do not fit its type or country. Its other
+     * products stay as they are.
      *
      * @return array{int, int} how many products were added, and how many do not fit
      */
@@ -51,7 +55,7 @@ class ChangeProducts
     {
         return DB::transaction(function () use ($actor, $companyId, $groupId): array {
             $company = ChangeCompany::lock($companyId);
-            $group = ItemGroup::query()->with('items')->find($groupId)
+            $group = ItemGroup::query()->with('items.countries')->find($groupId)
                 ?? throw ValidationException::withMessages(['groupId' => __('dashboard.shop.group_not_found')]);
             $items = $group->items
                 ->except($company->products()->pluck('item_id')->all())
