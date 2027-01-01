@@ -11,4 +11,6 @@ enum CompanyAction: string
     case RoleChanged = 'role_changed';
     case Closed = 'closed';
     case CardIssued = 'card_issued';
+    case HoldingJoined = 'holding_joined';
+    case HoldingLeft = 'holding_left';
 }

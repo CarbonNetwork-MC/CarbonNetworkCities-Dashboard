@@ -47,6 +47,7 @@ class CompanyTypesSeeder extends Seeder
         $this->add('WHOLESALE', 'Wholesaler', ['store', 'factory', 'other'], [
             'function' => CompanyFunction::Wholesale, 'fee' => '0.00', 'sells_everything' => true,
         ]);
+        $this->add('HOLDING', 'Holding', ['office'], ['function' => CompanyFunction::Holding, 'is_requestable' => true]);
         foreach ([
             'MUNICIPALITY' => ['Municipality', CompanyFunction::Municipality],
             'BANK' => ['Bank', CompanyFunction::Bank],

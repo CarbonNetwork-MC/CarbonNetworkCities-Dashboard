@@ -330,9 +330,9 @@ it('adds the standard types once and keeps changes', function () {
     companyType()->categories()->detach();
     $this->seed(CompanyTypesSeeder::class);
 
-    expect(CompanyType::query()->count())->toBe(19)
+    expect(CompanyType::query()->count())->toBe(20)
         ->and(CompanyType::query()->where('is_requestable', true)->orderBy('code')->pluck('code')->all())
-        ->toBe(['CLOTH', 'FOOD', 'JEWEL', 'LIQO', 'PHAR', 'SUPER', 'TOOL', 'UNIQ'])
+        ->toBe(['CLOTH', 'FOOD', 'HOLDING', 'JEWEL', 'LIQO', 'PHAR', 'SUPER', 'TOOL', 'UNIQ'])
         ->and(companyType()->fee)->toBe('750.00')->and(companyType()->categories()->exists())->toBeFalse()
         ->and(companyType('SUPER')->categories()->pluck('internal_key')->all())->toBe(['food']);
 });
