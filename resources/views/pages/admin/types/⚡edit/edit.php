@@ -95,7 +95,8 @@ new class extends Component
         return $this->view([
             'type' => $type,
             'title' => $title,
-            'canBeRequested' => $type === null || $type->function === CompanyFunction::Regular,
+            'canBeRequested' => $type === null || $type->function->isForPlayers(),
+            'sellsNothing' => $type?->function === CompanyFunction::Holding,
             'allPlotTypes' => PlotType::cases(),
             'allCategories' => ItemCategory::query()->orderBy('display_name')->get(),
         ])->title($title);

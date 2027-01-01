@@ -16,7 +16,7 @@
                                 <span class="block truncate font-medium">{{ $company->name }}</span>
                                 <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.companies.coc_number') }} {{ $company->coc_number }}</span>
                             </span>
-                            <x-badge class="shrink-0">{{ __('dashboard.companies.roles.'.$company->roleOf($player)) }}</x-badge>
+                            <x-badge class="shrink-0">{{ $company->roleName($company->roleOf($player)) }}</x-badge>
                         </a>
                     </li>
                 @endforeach

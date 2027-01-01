@@ -46,6 +46,7 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::prefix('companies/{company}')->name('companies.')->whereNumber('company')->group(function (): void {
             Route::livewire('/products', 'pages::companies.products')->name('products');
             Route::livewire('/products/{product}', 'pages::companies.product')->whereNumber('product')->name('product');
+            Route::livewire('/holding', 'pages::companies.holding')->name('holding');
             Route::livewire('/stock', 'pages::companies.stock')->name('stock');
             Route::livewire('/salaries', 'pages::companies.salaries')->name('salaries');
             Route::livewire('/settings', 'pages::companies.settings')->name('settings');

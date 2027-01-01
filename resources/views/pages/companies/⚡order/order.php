@@ -60,7 +60,7 @@ new class extends Component
         $company = Company::query()->workedAtBy($player)->findOrFail($this->companyId);
         $isManager = $company->roleOf($player) !== 'employee';
         // Employees of the buyer do not see what it buys.
-        $order = WholesaleOrder::query()->with(['wholesaler.country', 'receiver.country', 'buyer.owner', 'buyer.employees', 'orderedBy', 'collectedBy', 'items.item'])
+        $order = WholesaleOrder::query()->with(['wholesaler.country', 'receiver.country', 'buyer.owner', 'buyer.employees', 'buyer.holding.employees', 'orderedBy', 'collectedBy', 'items.item'])
             ->where(fn (Builder $query) => $query->handledBy($company)
                 ->when($isManager, fn (Builder $query) => $query->orWhere('buyer_company_id', $company->id)))
             ->findOrFail($this->orderId);

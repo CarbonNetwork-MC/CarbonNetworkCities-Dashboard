@@ -12,7 +12,7 @@ new class extends Component
         return $this->view([
             'player' => $player,
             'hasApplication' => $player->companyApplications()->open()->exists(),
-            'companies' => Company::query()->workedAtBy($player)->with('employees')->orderBy('name')->get(),
+            'companies' => Company::query()->workedAtBy($player)->with(['employees', 'type', 'holding.employees'])->orderBy('name')->get(),
         ])->title(__('dashboard.companies.title'));
     }
 };

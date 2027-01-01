@@ -21,6 +21,8 @@
             __('dashboard.types.type') => $company->type->name ?? __('dashboard.types.no_type'),
             __('dashboard.world.country') => $company->country->name ?? '–',
             __('dashboard.companies.owner') => $company->owner->username ?? '–',
+            ...($company->holding ? [__('dashboard.holding.part_of') => $company->holding->name] : []),
+            ...($company->isHolding() ? [__('dashboard.holding.title') => $company->subsidiaries->sortBy('name')->implode('name', ', ') ?: '–'] : []),
             __('dashboard.companies.registered_on') => $company->created_at?->format('d-m-Y') ?? '–',
             ...($company->closed_at ? [__('dashboard.companies.closed_on') => $company->closed_at->format('d-m-Y')] : []),
         ]" />
