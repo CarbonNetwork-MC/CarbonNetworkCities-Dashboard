@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** The active profession and daily bonus of one player. A player who never chose a profession may have no row. */
+/**
+ * The active profession and daily bonus of one player. A player who never chose a profession may have no row.
+ *
+ * @property Profession|null $active_profession
+ */
 #[Fillable([
     'player_uuid',
     'active_profession',

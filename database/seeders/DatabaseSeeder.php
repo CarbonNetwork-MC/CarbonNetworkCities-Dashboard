@@ -26,6 +26,8 @@ class DatabaseSeeder extends Seeder
             ItemCatalogSeeder::class,
             CompanyTypesSeeder::class,
             MiningSeeder::class,
+            ResourcePriceSeeder::class,
+            ProgressionSettingsSeeder::class,
         ]);
 
         // User::factory(10)->create();

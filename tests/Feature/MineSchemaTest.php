@@ -26,10 +26,11 @@ it('seeds an ore with an existing item for every block', function () {
 it('keeps a changed balance when seeding again', function () {
     $this->seed(MiningSeeder::class);
     MineOre::query()->where('block_material', 'COAL_ORE')->update(['experience' => 99]);
+    MineOre::query()->where('block_material', 'STONE')->delete();
 
     $this->seed(MiningSeeder::class);
 
-    expect(MineOre::query()->count())->toBe(18)
+    expect(MineOre::query()->count())->toBe(17)
         ->and(MineOre::query()->where('block_material', 'COAL_ORE')->sole()->experience)->toBe(99);
 });
 

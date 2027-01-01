@@ -35,6 +35,7 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
     // Every other page needs a linked player.
     Route::middleware('linked')->group(function (): void {
         Route::livewire('/dashboard', 'pages::dashboard')->name('dashboard');
+        Route::livewire('/progression', 'pages::progression')->name('progression');
         Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
         Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
         Route::livewire('/companies', 'pages::companies.index')->name('companies.index');
@@ -131,6 +132,13 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
                 Route::livewire('/item-categories/create', 'pages::admin.categories.edit')->name('categories.create');
                 Route::livewire('/item-categories/{category}', 'pages::admin.categories.edit')
                     ->whereNumber('category')->name('categories.edit');
+            });
+            Route::middleware('can:'.DashboardPermission::ManageProgression->value)->group(function (): void {
+                Route::livewire('/mines', 'pages::admin.mines.index')->name('mines.index');
+                Route::livewire('/mines/{mine}', 'pages::admin.mines.edit')->whereNumber('mine')->name('mines.edit');
+                Route::livewire('/ores', 'pages::admin.ores')->name('ores');
+                Route::livewire('/sell-prices', 'pages::admin.prices')->name('prices');
+                Route::livewire('/progression', 'pages::admin.progression')->name('progression');
             });
             Route::middleware('can:'.DashboardPermission::ManageLists->value)->group(function (): void {
                 Route::livewire('/colors', 'pages::admin.colors.index')->name('colors.index');

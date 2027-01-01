@@ -40,6 +40,12 @@ class Item extends Model
             && $this->kind() !== ItemKind::Cash;
     }
 
+    /** Whether players can sell the item to a trader. TraderService in Cities has the same rule. */
+    public function isSellable(): bool
+    {
+        return $this->enabled && in_array($this->kind(), [ItemKind::Regular, ItemKind::Tool], true);
+    }
+
     public function kind(): ItemKind
     {
         return match (true) {
