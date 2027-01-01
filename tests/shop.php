@@ -1,11 +1,13 @@
 <?php
 
 use App\Actions\Shop\CreateSale;
+use App\Enums\CompanyFunction;
 use App\Enums\DashboardPermission;
 use App\Models\Company;
 use App\Models\CompanyBankTransaction;
 use App\Models\CompanyProduct;
 use App\Models\CompanySale;
+use App\Models\CompanyType;
 use App\Models\Item;
 use App\Models\ItemCategory;
 use App\Models\Player;
@@ -40,6 +42,19 @@ function shop(string $name = 'Bakery', string $number = '11111111'): Company
     $company->bankAccounts()->create(['name' => 'Main', 'currency' => 'EUR', 'balance' => '100.00']);
 
     return $company;
+}
+
+/** @param  array<string, mixed>  $values */
+function companyType(string $code = 'FOOD', array $values = []): CompanyType
+{
+    return CompanyType::query()->firstOrCreate(['code' => $code], [
+        'name' => ucfirst(strtolower($code)), 'function' => CompanyFunction::Regular, 'fee' => '500.00', 'plot_types' => ['store'], ...$values,
+    ])->refresh();
+}
+
+function wholesaleType(): CompanyType
+{
+    return companyType('WHOLESALE', ['function' => CompanyFunction::Wholesale, 'fee' => '0', 'sells_everything' => true]);
 }
 
 /** @param  array<string, mixed>  $data */

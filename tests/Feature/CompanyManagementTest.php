@@ -75,7 +75,7 @@ it('needs a permission for every page and action', function () {
     $this->get('/admin/companies/create')->assertForbidden();
     companyPage($company, $staff)->assertOk()->assertSee('Baker')
         ->assertDontSee([__('dashboard.companies.set_owner'), __('dashboard.companies.accounts'), __('dashboard.companies.fire_confirm')]);
-    $actions = [['setOwner'], ['close'], ['hire'], ['fire', $employee->uuid], ['setRole', $employee->uuid, 'manager']];
+    $actions = [['setType'], ['setOwner'], ['close'], ['hire'], ['fire', $employee->uuid], ['setRole', $employee->uuid, 'manager']];
     foreach ($actions as $action) {
         companyPage($company, $staff)->call(...$action)->assertForbidden();
     }
@@ -92,12 +92,21 @@ it('registers a company for a player', function () {
     $staff = companyStaff(DashboardPermission::ViewCompanies, DashboardPermission::ManageCompanies);
     registeredCompany(name: 'Taken')->update(['closed_at' => now()]);
     expectCompaniesChanged(1);
-    $page = Livewire::actingAs($staff)->test('pages::admin.companies.create');
+    $plot = createPlot();
+    $plot->update(['type' => 'store']);
+    $page = Livewire::actingAs($staff)->test('pages::admin.companies.create')
+        ->set(['type' => (string) companyType()->id, 'plot' => 'ams-001']);
 
     foreach (['', '12345', '<b>Shop', str_repeat('a', 51), 'Taken'] as $name) {
         $page->set(['name' => $name, 'ownerName' => 'Owner'])->call('save')->assertHasErrors('name');
     }
     $page->set(['name' => 'Bakery', 'ownerName' => 'Nobody'])->call('save')->assertHasErrors('ownerName');
+    $page->set(['name' => 'Bakery', 'ownerName' => 'Owner', 'plot' => 'AMS-999'])->call('save')->assertHasErrors('plot');
+    $plot->update(['owner_player_uuid' => worker('Neighbour')->uuid]);
+    $page->set('plot', 'AMS-001')->call('save')->assertHasErrors('plot');
+    $plot->update(['owner_player_uuid' => null, 'type' => 'house']);
+    $page->call('save')->assertHasErrors('plot');
+    $plot->update(['type' => 'store']);
     expect(Company::query()->count())->toBe(1);
 
     $page->set(['name' => ' Bakery 24/7 ', 'ownerName' => 'Owner'])->call('save')->assertHasNoErrors();
@@ -105,6 +114,8 @@ it('registers a company for a player', function () {
     $page->assertRedirect("/admin/companies/{$company->id}");
     expect($company->coc_number)->toMatch('/^[1-9]\d{7}$/')
         ->and($company->owner_player_uuid)->toBe($owner->uuid)
+        ->and($company->type?->code)->toBe('FOOD')->and($company->country?->name)->toBe('Netherlands')
+        ->and($plot->refresh()->owner_company_id)->toBe($company->id)
         ->and($company->bankAccounts()->get(['name', 'currency', 'balance'])->toArray())
         ->toBe([['name' => 'Main', 'currency' => 'EUR', 'balance' => '0.00']])
         ->and(lastCompanyChange())->toBe(['registered', 'Owner', null, 'Clerk']);
