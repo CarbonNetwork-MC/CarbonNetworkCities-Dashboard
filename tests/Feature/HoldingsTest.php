@@ -147,7 +147,7 @@ it('makes the CFO a manager in the companies of the holding', function () {
         ->and(Company::query()->managedBy($cfo)->orderBy('id')->pluck('id')->all())->toBe([$bakery->id, $holding->id])
         ->and(Company::query()->workedAtBy($cfo)->orderBy('id')->pluck('id')->all())->toBe([$bakery->id, $holding->id])
         ->and(Company::query()->workedAtBy(named('Clerk2'))->pluck('id')->all())->toBe([$holding->id])
-        ->and(array_keys(ChangeOrder::collectors($bakery)))->toBe([$bakery->owner_player_uuid, $cfo->uuid]);
+        ->and(array_keys(ChangeOrder::collectors(new WholesaleOrder, $bakery)))->toBe([$bakery->owner_player_uuid, $cfo->uuid]);
 
     // The highest of both roles counts.
     $bakery->employees()->attach($cfo->uuid, ['role' => 'employee']);

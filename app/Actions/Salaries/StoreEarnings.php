@@ -8,10 +8,11 @@ use App\Models\Company;
 use App\Models\CompanyBankTransaction;
 use App\Models\CompanySale;
 use App\Models\Player;
+use App\Models\WholesaleOrder;
 use App\Support\Money;
 use App\Support\SalaryWeek;
 
-/** Stores what people earn with a sale at the moment it is paid. */
+/** Stores what people earn at the moment a sale is paid, or an order is brought to the buyer. */
 class StoreEarnings
 {
     /**
@@ -41,6 +42,20 @@ class StoreEarnings
                 $rest = $employee->is($seller) ? $tip % $employees->count() : 0;
                 self::store($sale, $employee->uuid, EarningKind::Tip, $share + $rest);
             }
+        }
+    }
+
+    /**
+     * Gives the driver of an order all delivery costs. Like the salary of a sale, they stay with the company when the owner
+     * or someone of the holding drives. Call it in the transaction that hands over the order, after locking the company.
+     */
+    public static function delivery(Company $company, WholesaleOrder $order, Player $driver): void
+    {
+        if (Money::toCents($order->shop_delivery_fee ?? '0') > 0 && $company->employees()->whereKey($driver->uuid)->exists()) {
+            $company->earnings()->create([
+                'wholesale_order_id' => $order->id, 'player_uuid' => $driver->uuid, 'kind' => EarningKind::Delivery,
+                'amount' => $order->shop_delivery_fee, 'week_start' => SalaryWeek::current(),
+            ]);
         }
     }
 

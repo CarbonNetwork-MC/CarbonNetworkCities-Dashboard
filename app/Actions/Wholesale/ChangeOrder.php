@@ -2,6 +2,7 @@
 
 namespace App\Actions\Wholesale;
 
+use App\Actions\Salaries\StoreEarnings;
 use App\Actions\Shop\Shop;
 use App\Enums\BankTransactionType;
 use App\Enums\CompanyNotificationKind;
@@ -19,7 +20,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Takes an order from placed to ready and handed over, or cancels it. An order with a receiver is shipped instead of made
- * ready, and the receiver hands it over after it arrives.
+ * ready, and the receiver hands it over after it arrives. The company that hands over the order can also bring it to a plot
+ * of the buyer. Then someone who works there first leaves with it.
  */
 class ChangeOrder
 {
@@ -56,28 +58,67 @@ class ChangeOrder
         });
     }
 
+    /** Everyone who works at the company that hands over the order can bring it. Nobody can cancel it during the ride. */
+    public function take(Player $player, int $companyId, int $orderId): void
+    {
+        $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer, ?Company $receiver) use ($player, $companyId): void {
+            $giver = $receiver ?? $wholesaler;
+            self::authorize($order->isBrought() && $giver->id === $companyId && $giver->roleOf($player) !== null);
+            self::requireStatus($order, $receiver === null ? 'ready' : 'arrived');
+
+            $order->update(['taken_at' => now(), 'driver_player_uuid' => $player->uuid]);
+            CompanyNotifications::order($buyer, $order, CompanyNotificationKind::OrderDriving);
+        });
+    }
+
+    /** Stops the ride, so someone else can bring the order. Only the driver, the owner and managers can do this. */
+    public function giveBack(Player $player, int $companyId, int $orderId): void
+    {
+        $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer, ?Company $receiver) use ($player, $companyId): void {
+            $giver = $receiver ?? $wholesaler;
+            $role = $giver->id === $companyId ? $giver->roleOf($player) : null;
+            self::authorize($role !== null && ($role !== 'employee' || $order->driver_player_uuid === $player->uuid));
+            self::requireStatus($order, 'driving');
+
+            $order->update(['taken_at' => null, 'driver_player_uuid' => null]);
+            $buyer->notifications()->where('wholesale_order_id', $order->id)->where('kind', CompanyNotificationKind::OrderDriving)->delete();
+        });
+    }
+
     /**
      * Gives the items to the buyer and the money to the company that hands them over. That is the receiver, who gets the
-     * delivery fee, or otherwise the wholesaler. The employee checks the CoC card in the game first.
+     * delivery fee, or otherwise the wholesaler. The employee checks the CoC card in the game first. Only the driver hands
+     * over an order that is brought, and earns what that costs.
      *
-     * @param  string  $collectorUuid  the owner or a manager of the buyer
+     * @param  string  $collectorUuid  someone from `collectors()`
      *
-     * @throws ValidationException when the order is not ready, or the collector may not collect for the buyer
+     * @throws ValidationException when the order is not ready, or the collector may not accept it for the buyer
      */
     public function deliver(Player $player, int $companyId, int $orderId, string $collectorUuid): void
     {
         $this->change($orderId, function (WholesaleOrder $order, Company $wholesaler, Company $buyer, ?Company $receiver) use ($player, $companyId, $collectorUuid): void {
             $giver = $receiver ?? $wholesaler;
             self::authorize($giver->id === $companyId && $giver->roleOf($player) !== null);
-            self::requireStatus($order, $receiver === null ? 'ready' : 'arrived');
-            $collector = self::collectors($buyer)[$collectorUuid]
-                ?? throw ValidationException::withMessages(['collector' => __('dashboard.wholesale.cannot_collect')]);
+            self::requireStatus($order, match (true) {
+                $order->isBrought() => 'driving',
+                $receiver === null => 'ready',
+                default => 'arrived',
+            });
+            self::authorize(! $order->isBrought() || $order->driver_player_uuid === $player->uuid);
+            $collector = self::collectors($order, $buyer)[$collectorUuid]
+                ?? throw ValidationException::withMessages(['collector' => __(
+                    $order->isBrought() ? 'dashboard.delivery.cannot_accept' : 'dashboard.wholesale.cannot_collect',
+                )]);
 
             $this->moveStock($order, $buyer, $collector, StockChangeReason::OrderDelivered);
             if ($receiver === null) {
                 $this->pay($order, $order->total, $giver, BankTransactionType::TransferIn, 'delivery', $buyer->name, $player);
             } elseif (Money::toCents($order->delivery_fee) > 0) {
                 $this->pay($order, $order->delivery_fee, $giver, BankTransactionType::TransferIn, 'reception', $buyer->name, $player);
+            }
+            if (Money::toCents($order->shop_delivery_fee ?? '0') > 0) {
+                $this->pay($order, $order->shop_delivery_fee, $giver, BankTransactionType::TransferIn, 'shop', $buyer->name, $player);
+                StoreEarnings::delivery($giver, $order, $player);
             }
             $order->update([
                 'delivered_at' => now(), 'delivered_by_player_uuid' => $player->uuid, 'collected_by_player_uuid' => $collector->uuid,
@@ -106,15 +147,16 @@ class ChangeOrder
     }
 
     /**
-     * Finds the owner and managers, who are the only ones with a CoC card.
+     * Finds who can accept the order for the buyer. Those are the owner and managers, who are the only ones with a CoC
+     * card, and everyone who works there when the order is brought.
      *
      * @return array<string, Player> by their UUID
      */
-    public static function collectors(Company $company): array
+    public static function collectors(WholesaleOrder $order, Company $buyer): array
     {
-        return $company->managers()
+        return ($order->isBrought() ? $buyer->managers()->merge($buyer->employees) : $buyer->managers())
             ->sortBy(fn (Player $player): string => strtolower($player->username))
-            ->prepend($company->owner)->filter()->keyBy('uuid')->all();
+            ->prepend($buyer->owner)->filter()->keyBy('uuid')->all();
     }
 
     /** @param  Closure(WholesaleOrder, Company, Company, Company|null): void  $change  gets the order, the wholesaler, the buyer and the receiver */
