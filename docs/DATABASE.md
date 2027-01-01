@@ -15,6 +15,8 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `cities`, `regions` | Cities and the areas they consist of |
 | `plots`, `plot_members` | Plots with their owner and members |
 | `companies`, `company_employees`, `company_history` | Companies, who works there and who changed that |
+| `company_types`, `company_type_item_category` | The types of companies, and which categories they sell |
+| `company_applications` | Requests of players for a company |
 | `plot_locks`, `plot_lock_members` | Locked blocks in plots and the members who may open them |
 | `onboarding_states`, `onboarding_players` | Onboarding progress |
 | `personal_bank_accounts`, `bank_transactions` | Money of players |
@@ -79,6 +81,12 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 - `coc_number` is the CoC number. It has eight digits and never changes.
 - `name` is unique, also among closed companies.
 - The owner is `owner_player_uuid` and never has a row in `company_employees`.
+- `company_type_id` and `country_id` can only be empty for companies from before the types existed.
+- `company_types.function` decides what a company does. A country has at most one open company with `municipality` and
+  one with `coc`. The database does not check this, so lock the row of the type first, as the Dashboard and Cities do.
+- `company_types.plot_types` is a JSON list with values of `plots.type`.
+- Lock the plot, then the type, then companies and accounts when registering a company.
+- The keys of the payment of an application are `application:{id}:fee`, for the player and for the municipality.
 - Companies are closed with `closed_at` instead of deleted. A closed company has no employees, no plots
   and no money.
 - Every change adds a row to `company_history` in the same transaction. Never change or remove those rows. An empty
@@ -166,6 +174,7 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
   `/items reload` in the game.
 - `items.data` must be a JSON object, so write `{}` and not `[]` when it is empty.
 - `ItemCatalogSeeder` and `MiningSeeder` only add what is missing. They keep items that staff changed.
+- `CompanyTypesSeeder` does the same for types. Run it after `ItemCatalogSeeder`, because it links the food category.
 - `config/cities.php` records the agreed starter package: a EUR checking account with 5000.00, one credit card and 32
   pieces of starter food.
 

@@ -67,6 +67,7 @@ salaries and orders of a company. These are Livewire pages, and most of them ref
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
 | `/companies` | The open companies the player owns or works at |
+| `/companies/apply` | Apply for a company, follow the application, and pay when it is approved |
 | `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see notifications, amounts, bank accounts and PIN consoles |
 | `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
 | `/companies/{id}/products` | What the company sells, with the price and stock |
@@ -139,9 +140,30 @@ with a mistake in food, tools or cash.
 - `item_model` is only checked on how it is written. The Dashboard does not know the resource pack.
 - Deleting a category moves its items to another one.
 
+## Types of companies and applications
+
+Every company has a type. It decides which items staff can add as a product, which plots are suitable, what registering
+costs and whether players can apply for it. A type also has a function: regular, wholesaler, municipality, bank or
+Chamber of Commerce. Only staff register companies that are not regular, and a country has at most one municipality and
+one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps the ones that exist.
+
+1. A player chooses a type, one of their own plots and a name, and explains the plan. They have one open application at
+   most and can withdraw it.
+2. Someone with `companies.applications` approves or rejects it. Rejecting needs a reason, which the player sees.
+3. The player pays the fee from an own account. The plot, name and balance are checked again. In the same transaction the
+   company gets its CoC number, its Main account and the plot.
+
+- The fee goes to Main of the municipality in the country of the plot. Without a municipality, the money disappears.
+- The fee is the one from the moment of the application, also when staff change it later.
+- The country comes from the plot and stays the same when the company moves.
+- A company from before there were types keeps working without one and can sell everything. Staff choose its type and
+  country on `/admin/companies/{id}`.
+- Products that a company already has stay when they do not fit its type. Staff see a warning.
+- The actions are in `app/Actions/Companies`.
+
 ## Wholesale
 
-A wholesaler is a normal company that staff with `companies.wholesale` marked on `/admin/companies/{id}`. There can be many,
+A wholesaler is a company of the type `WHOLESALE`, which staff with `companies.manage` choose. There can be many,
 each with its own products, prices, stock and highest quantity per order. The actions are in `app/Actions/Wholesale`.
 
 1. The owner or a manager compares the wholesalers and orders. They only see products that their own company sells too. One
@@ -195,7 +217,8 @@ an ID, and Cities reads the rest from the database.
 | `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
 | `REGIONS_CHANGED` | Staff changed a city or region. Cities loads all of them again |
 | `PLOTS_CHANGED` | Staff changed a plot, its owner or its members. Cities loads all plots again |
-| `COMPANIES_CHANGED` | Staff changed a company, its owner or its employees. Cities loads all companies and plots again |
+| `COMPANIES_CHANGED` | Staff changed a company, its owner, employees or type, a player registered one, or staff changed a type. Cities loads all companies, types and plots again |
+| `APPLICATION_REVIEWED` | The municipality approved or rejected an application. Cities tells the player when they are online |
 | `PIN_CONSOLES_CHANGED` | Staff turned a PIN console on or off. Cities loads all of them again, since 0.24.4 |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
 | `ITEMS_CHANGED` | Staff changed an item or category. Cities loads the whole catalog again |
@@ -228,7 +251,9 @@ with one page for the user is shown as just that page.
 | `/admin/cities` | `regions.manage` | Cities |
 | `/admin/regions` | `regions.manage` | Regions |
 | `/admin/plots` | `plots.view`, and `plots.manage` to change them | Plots with their owner, members and locks |
-| `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
+| `/admin/companies` | `companies.view`, `companies.manage` to register, close and give them away and to change their type and country, and `companies.employees` to change who works there | Companies with their employees, plots and latest changes |
+| `/admin/applications` | `companies.applications` | Applications of players for a company, to approve or reject them |
+| `/admin/company-types` | `companies.types` | The types of companies, with what they sell, their plots and the fee |
 | `/admin/companies/{id}/products` | `companies.view`, and `companies.products` to change them | What a company sells |
 | `/admin/item-groups` | `companies.products` | Lists to add many products to a company at once |
 | `/admin/items` | `items.manage` | The item catalog of Cities |
