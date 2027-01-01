@@ -16,6 +16,9 @@ enum CompanyNotificationKind: string
 
     /** An order of another company arrives at this wholesaler. */
     case OrderExpected = 'order_expected';
+
+    /** Someone is bringing the order to the plot of this company. */
+    case OrderDriving = 'order_driving';
     case OrderDelivered = 'order_delivered';
     case OrderCancelled = 'order_cancelled';
 

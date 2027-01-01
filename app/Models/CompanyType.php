@@ -27,10 +27,11 @@ class CompanyType extends Model
         ];
     }
 
-    /** Whether a company of this type can get the item as a new product. */
+    /** Whether a company of this type can get the item as a new product. A holding sells nothing itself. */
     public function sells(Item $item): bool
     {
-        return $this->sells_everything || $this->categories->contains($item->category_id);
+        return $this->function !== CompanyFunction::Holding
+            && ($this->sells_everything || $this->categories->contains($item->category_id));
     }
 
     public function fits(Plot $plot): bool

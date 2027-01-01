@@ -268,7 +268,7 @@ it('lets the owner and managers of a wholesaler set the delivery costs', functio
 
     shopPage($buyer->owner, 'settings', $buyer)->assertDontSee(__('dashboard.trade.receive'));
     foreach ([[$buyer->owner, $buyer], [$clerk, $receiver], [$buyer->owner, $receiver]] as [$player, $company]) {
-        expect(fn () => app(SaveDeliveryFee::class)->handle($player, $company->id, '1.00'))->toThrow(AuthorizationException::class);
+        expect(fn () => app(SaveDeliveryFee::class)->handle($player, $company->id, '1.00', '1.00'))->toThrow(AuthorizationException::class);
     }
 });
 

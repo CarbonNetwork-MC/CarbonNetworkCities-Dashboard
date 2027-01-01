@@ -31,6 +31,7 @@ class ApplyForCompany
                 ?? throw ValidationException::withMessages(['plot' => __('dashboard.types.plot_not_found')]);
             RegisterCompany::checkOwner($plot, $player);
             RegisterCompany::checkPlotType($plot, $type);
+            ChangeHolding::checkOwner($type, $player);
             // Two open applications can still get the same name at the same moment. The one who pays first gets it.
             if (Company::query()->where('name', $name)->exists() || CompanyApplication::query()->open()->where('name', $name)->exists()) {
                 throw ValidationException::withMessages(['name' => __('dashboard.companies.name_taken')]);

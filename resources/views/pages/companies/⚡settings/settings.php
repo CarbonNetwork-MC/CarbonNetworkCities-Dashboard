@@ -25,6 +25,9 @@ new class extends Component
     /** Only for a wholesaler. Empty when it receives no orders from other countries. */
     public string $deliveryFee = '';
 
+    /** Only for a wholesaler. Empty when it does not bring orders to the buyer. */
+    public string $shopDeliveryFee = '';
+
     /** @var array<string, string|null> by the UUID of the employee; empty for the percentage of the company */
     public array $own = [];
 
@@ -35,6 +38,7 @@ new class extends Component
         $this->percentage = $current->salary_percentage;
         $this->tipScheme = $current->tip_scheme->value;
         $this->deliveryFee = (string) $current->delivery_fee;
+        $this->shopDeliveryFee = (string) $current->shop_delivery_fee;
         foreach ($current->employees as $employee) {
             $this->own[$employee->uuid] = $employee->pivot->salary_percentage === null
                 ? '' : StoreEarnings::percentage($current, $employee);
@@ -67,12 +71,14 @@ new class extends Component
     public function saveDelivery(SaveDeliveryFee $saveDeliveryFee): void
     {
         $this->deliveryFee = Money::normalize($this->deliveryFee);
+        $this->shopDeliveryFee = Money::normalize($this->shopDeliveryFee);
         $this->validate(
-            ['deliveryFee' => ['nullable', 'regex:'.Money::PRICE_PATTERN]],
-            ['deliveryFee.regex' => __('dashboard.bank.amount_format')],
+            array_fill_keys(['deliveryFee', 'shopDeliveryFee'], ['nullable', 'regex:'.Money::PRICE_PATTERN]),
+            ['regex' => __('dashboard.bank.amount_format')],
         );
         $saveDeliveryFee->handle(
             $this->player(), (int) $this->companyId, $this->deliveryFee === '' ? null : $this->deliveryFee,
+            $this->shopDeliveryFee === '' ? null : $this->shopDeliveryFee,
         );
         Toaster::success(__('dashboard.companies.saved'));
     }

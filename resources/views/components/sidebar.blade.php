@@ -4,7 +4,7 @@
     $adminGroups = $player ? App\Support\AdminMenu::for($user) : [];
     // The company whose pages are open. Those pages check the access themselves.
     $company = $player && request()->routeIs('companies.*') && request()->route('company')
-        ? App\Models\Company::query()->workedAtBy($player)->with('employees')->find(request()->route('company'))
+        ? App\Models\Company::query()->workedAtBy($player)->with(['employees', 'type', 'holding.employees'])->find(request()->route('company'))
         : null;
     $row = 'flex w-full items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-200';
 @endphp
@@ -61,21 +61,28 @@
             @if ($company)
                 <x-nav-group :label="$company->name" icon="building" :active="true">
                     <x-nav-item route="companies.show" :params="[$company->id]" :active="['companies.show', 'companies.account']" icon="home">{{ __('dashboard.companies.overview') }}</x-nav-item>
-                    <x-nav-item route="companies.sales" :params="[$company->id]" :active="['companies.sales', 'companies.sale', 'companies.sell']" icon="cash">{{ __('dashboard.shop.sales') }}</x-nav-item>
-                    <x-nav-item route="companies.products" :params="[$company->id]" :active="['companies.products', 'companies.product']" icon="list">{{ __('dashboard.shop.products') }}</x-nav-item>
-                    @if ($company->roleOf($player) !== 'employee')
-                        <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
-                    @endif
-                    {{-- Without open orders, a company that stopped as a wholesaler has nothing to deliver. --}}
-                    @if ($company->isWholesaler() || App\Models\WholesaleOrder::query()->open()->handledBy($company)->exists())
-                        <x-nav-item route="companies.deliveries" :params="[$company->id]" icon="truck">{{ __('dashboard.wholesale.deliveries') }}</x-nav-item>
-                    @endif
-                    @if ($company->roleOf($player) !== 'employee')
-                        <x-nav-item route="companies.orders" :params="[$company->id]" :active="['companies.orders', 'companies.order-create']" icon="cart">{{ __('dashboard.wholesale.purchases') }}</x-nav-item>
-                    @endif
-                    <x-nav-item route="companies.salaries" :params="[$company->id]" icon="wallet">{{ __('dashboard.salary.title') }}</x-nav-item>
-                    @if ($company->roleOf($player) !== 'employee')
-                        <x-nav-item route="companies.settings" :params="[$company->id]" icon="cog">{{ __('dashboard.salary.settings') }}</x-nav-item>
+                    {{-- A holding sells nothing itself, so it has no other pages. --}}
+                    @if ($company->isHolding())
+                        @if ($company->roleOf($player) !== 'employee')
+                            <x-nav-item route="companies.holding" :params="[$company->id]" icon="briefcase">{{ __('dashboard.holding.title') }}</x-nav-item>
+                        @endif
+                    @else
+                        <x-nav-item route="companies.sales" :params="[$company->id]" :active="['companies.sales', 'companies.sale', 'companies.sell']" icon="cash">{{ __('dashboard.shop.sales') }}</x-nav-item>
+                        <x-nav-item route="companies.products" :params="[$company->id]" :active="['companies.products', 'companies.product']" icon="list">{{ __('dashboard.shop.products') }}</x-nav-item>
+                        @if ($company->roleOf($player) !== 'employee')
+                            <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
+                        @endif
+                        {{-- Without open orders, a company that stopped as a wholesaler has nothing to deliver. --}}
+                        @if ($company->isWholesaler() || App\Models\WholesaleOrder::query()->open()->handledBy($company)->exists())
+                            <x-nav-item route="companies.deliveries" :params="[$company->id]" icon="truck">{{ __('dashboard.wholesale.deliveries') }}</x-nav-item>
+                        @endif
+                        @if ($company->roleOf($player) !== 'employee')
+                            <x-nav-item route="companies.orders" :params="[$company->id]" :active="['companies.orders', 'companies.order-create']" icon="cart">{{ __('dashboard.wholesale.purchases') }}</x-nav-item>
+                        @endif
+                        <x-nav-item route="companies.salaries" :params="[$company->id]" icon="wallet">{{ __('dashboard.salary.title') }}</x-nav-item>
+                        @if ($company->roleOf($player) !== 'employee')
+                            <x-nav-item route="companies.settings" :params="[$company->id]" icon="cog">{{ __('dashboard.salary.settings') }}</x-nav-item>
+                        @endif
                     @endif
                 </x-nav-group>
             @endif

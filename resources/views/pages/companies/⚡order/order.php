@@ -38,6 +38,18 @@ new class extends Component
         Toaster::success(__('dashboard.trade.shipped'));
     }
 
+    public function take(ChangeOrder $changeOrder): void
+    {
+        $changeOrder->take($this->player(), (int) $this->companyId, (int) $this->orderId);
+        Toaster::success(__('dashboard.delivery.taken'));
+    }
+
+    public function giveBack(ChangeOrder $changeOrder): void
+    {
+        $changeOrder->giveBack($this->player(), (int) $this->companyId, (int) $this->orderId);
+        Toaster::success(__('dashboard.delivery.given_back'));
+    }
+
     public function deliver(ChangeOrder $changeOrder): void
     {
         $this->validate(
@@ -60,14 +72,17 @@ new class extends Component
         $company = Company::query()->workedAtBy($player)->findOrFail($this->companyId);
         $isManager = $company->roleOf($player) !== 'employee';
         // Employees of the buyer do not see what it buys.
-        $order = WholesaleOrder::query()->with(['wholesaler.country', 'receiver.country', 'buyer.owner', 'buyer.employees', 'orderedBy', 'collectedBy', 'items.item'])
+        $order = WholesaleOrder::query()->with(['wholesaler.country', 'receiver.country', 'buyer.owner', 'buyer.employees', 'buyer.holding.employees', 'orderedBy', 'collectedBy', 'plot.region', 'driver', 'items.item'])
             ->where(fn (Builder $query) => $query->handledBy($company)
                 ->when($isManager, fn (Builder $query) => $query->orWhere('buyer_company_id', $company->id)))
             ->findOrFail($this->orderId);
         $status = $order->status();
         $isWholesaler = $order->wholesaler_company_id === $company->id;
         $isReceiver = $order->receiver_company_id === $company->id;
-        $canHandOver = $isReceiver ? $status === 'arrived' : ($isWholesaler && $status === 'ready');
+        $isGiver = ($order->receiver_company_id ?? $order->wholesaler_company_id) === $company->id;
+        $isWaiting = $isGiver && $status === ($isReceiver ? 'arrived' : 'ready');
+        $isDriver = $order->driver_player_uuid === $player->uuid;
+        $canHandOver = $order->isBrought() ? $isGiver && $isDriver && $status === 'driving' : $isWaiting;
 
         return $this->view([
             'company' => $company,
@@ -76,7 +91,9 @@ new class extends Component
             'isWholesaler' => $isWholesaler,
             'isReceiver' => $isReceiver,
             'canCancel' => $isManager && ! $isReceiver && in_array($status, $isWholesaler ? ['placed', 'ready'] : ['placed'], true),
-            'collectors' => $canHandOver ? ChangeOrder::collectors($order->buyer) : [],
+            'canTake' => $isWaiting && $order->isBrought(),
+            'canGiveBack' => $isGiver && $status === 'driving' && ($isManager || $isDriver),
+            'collectors' => $canHandOver ? ChangeOrder::collectors($order, $order->buyer) : [],
         ])->title(__('dashboard.wholesale.order').' #'.$order->id);
     }
 

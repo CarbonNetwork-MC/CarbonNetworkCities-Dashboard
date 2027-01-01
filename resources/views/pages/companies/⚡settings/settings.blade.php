@@ -53,10 +53,13 @@
     @if ($company->isWholesaler())
         <x-card :title="__('dashboard.trade.receive')">
             <form wire:submit="saveDelivery" class="space-y-5">
-                <div class="sm:w-1/2 sm:pr-2">
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-input name="shopDeliveryFee" wire:model="shopDeliveryFee" inputmode="decimal" :label="__('dashboard.delivery.fee')" :error="$errors->first('shopDeliveryFee')" :placeholder="__('dashboard.delivery.no_fee')" maxlength="11" autocomplete="off" />
                     <x-input name="deliveryFee" wire:model="deliveryFee" inputmode="decimal" :label="__('dashboard.trade.fee')" :error="$errors->first('deliveryFee')" :placeholder="__('dashboard.trade.no_fee')" maxlength="11" autocomplete="off" />
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __($company->country_id ? 'dashboard.trade.receive_help' : 'dashboard.trade.no_country') }}</p>
+                @foreach ($company->country_id ? ['dashboard.delivery.help', 'dashboard.trade.receive_help'] : ['dashboard.trade.no_country'] as $text)
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ __($text) }}</p>
+                @endforeach
                 <x-button wire:loading.attr="disabled" wire:target="saveDelivery">{{ __('dashboard.lists.save') }}</x-button>
             </form>
         </x-card>

@@ -43,22 +43,24 @@
                 @enderror
             </fieldset>
 
-            <fieldset x-data>
-                <legend class="mb-3 text-sm font-medium">{{ __('dashboard.types.categories') }}</legend>
-                <label class="mb-3 {{ $check }}">
-                    <input type="checkbox" wire:model="sellsEverything" class="size-4 accent-green-700">
-                    {{ __('dashboard.types.sells_everything') }}
-                </label>
-                <div x-show="! $wire.sellsEverything" class="grid gap-3 sm:grid-cols-3">
-                    @foreach ($allCategories as $option)
-                        <label class="{{ $check }}">
-                            <input type="checkbox" wire:model="categories" value="{{ $option->id }}" class="size-4 accent-green-700">
-                            {{ $option->display_name }}
-                        </label>
-                    @endforeach
-                </div>
-                <p class="mt-3 {{ $muted }}">{{ __('dashboard.types.categories_help') }}</p>
-            </fieldset>
+            @unless ($sellsNothing)
+                <fieldset x-data>
+                    <legend class="mb-3 text-sm font-medium">{{ __('dashboard.types.categories') }}</legend>
+                    <label class="mb-3 {{ $check }}">
+                        <input type="checkbox" wire:model="sellsEverything" class="size-4 accent-green-700">
+                        {{ __('dashboard.types.sells_everything') }}
+                    </label>
+                    <div x-show="! $wire.sellsEverything" class="grid gap-3 sm:grid-cols-3">
+                        @foreach ($allCategories as $option)
+                            <label class="{{ $check }}">
+                                <input type="checkbox" wire:model="categories" value="{{ $option->id }}" class="size-4 accent-green-700">
+                                {{ $option->display_name }}
+                            </label>
+                        @endforeach
+                    </div>
+                    <p class="mt-3 {{ $muted }}">{{ __('dashboard.types.categories_help') }}</p>
+                </fieldset>
+            @endunless
             <x-button>{{ __('dashboard.lists.save') }}</x-button>
         </form>
     </x-card>

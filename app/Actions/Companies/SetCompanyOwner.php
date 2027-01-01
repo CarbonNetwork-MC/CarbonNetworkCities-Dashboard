@@ -13,8 +13,8 @@ class SetCompanyOwner
     public function __construct(private readonly ChangeCompany $changeCompany) {}
 
     /**
-     * Gives the company to another player, who is no longer an employee then. The old owner leaves its plots. Returns
-     * false when the player already owns it.
+     * Gives the company to another player, who is no longer an employee then. The old owner leaves its plots, and the
+     * company leaves its holding. Returns false when the player already owns it.
      *
      * @throws ValidationException when the player does not exist or the company is closed
      */
@@ -32,6 +32,7 @@ class SetCompanyOwner
             if ($oldOwner !== null) {
                 ChangeCompany::removeFromPlots($company, $oldOwner);
             }
+            ChangeHolding::release($actor, $company);
             ChangeCompany::record($actor, $company, CompanyAction::OwnerChanged, $player->uuid);
 
             return true;

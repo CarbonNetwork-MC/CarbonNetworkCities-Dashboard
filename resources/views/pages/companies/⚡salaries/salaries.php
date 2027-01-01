@@ -67,7 +67,7 @@ new class extends Component
      * Adds up what was earned for every value of the column.
      *
      * @param  array<string, string>  $where
-     * @return Collection<int, array{key: string, salary: string, tip: string, total: string, paidOn: string|null}>
+     * @return Collection<int, array{key: string, salary: string, tip: string, delivery: string, total: string, paidOn: string|null}>
      */
     private function rows(Company $company, string $column, array $where): Collection
     {
@@ -76,11 +76,13 @@ new class extends Component
             ->selectRaw("company_earnings.{$column} AS grouped_by, MAX(company_payouts.created_at) AS paid_at, SUM(company_earnings.amount) AS total")
             ->selectRaw("SUM(CASE WHEN company_earnings.kind = 'salary' THEN company_earnings.amount ELSE 0 END) AS salary")
             ->selectRaw("SUM(CASE WHEN company_earnings.kind = 'tip' THEN company_earnings.amount ELSE 0 END) AS tip")
+            ->selectRaw("SUM(CASE WHEN company_earnings.kind = 'delivery' THEN company_earnings.amount ELSE 0 END) AS delivery")
             ->orderByDesc('grouped_by')->when($column === 'week_start', fn ($query) => $query->limit(self::SHOWN_WEEKS))->toBase()->get()
             ->map(fn (object $row): array => [
                 'key' => $row->grouped_by,
                 'salary' => Money::fromSum($row->salary),
                 'tip' => Money::fromSum($row->tip),
+                'delivery' => Money::fromSum($row->delivery),
                 'total' => Money::fromSum($row->total),
                 'paidOn' => $row->paid_at === null ? null : CarbonImmutable::parse($row->paid_at)->format('d-m-Y'),
             ]);

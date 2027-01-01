@@ -71,6 +71,7 @@ salaries and orders of a company. These are Livewire pages, and most of them ref
 | `/companies/apply` | Apply for a company, follow the application, and pay when it is approved |
 | `/companies/{id}` | The stock, the last seven days, who works there, the CoC number and the own role. The owner and managers also see notifications, amounts, bank accounts and PIN consoles |
 | `/companies/{id}/accounts/{number}` | For the owner and managers: the balance and all transactions of a company account |
+| `/companies/{id}/holding` | For the owner and manager of a holding: all its companies together. The owner adds and removes companies |
 | `/companies/{id}/products` | What the company sells, with the price and stock |
 | `/companies/{id}/products/{id}` | For the owner and managers: change the price, the limits and the stock, and see its history |
 | `/companies/{id}/stock` | For the owner and managers: count the stock of all products at once |
@@ -169,9 +170,9 @@ with a mistake in food, tools or cash.
 ## Types of companies and applications
 
 Every company has a type. It decides which items staff can add as a product, which plots are suitable, what registering
-costs and whether players can apply for it. A type also has a function: regular, wholesaler, municipality, bank or
-Chamber of Commerce. Only staff register companies that are not regular, and a country has at most one municipality and
-one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps the ones that exist.
+costs and whether players can apply for it. A type also has a function: regular, wholesaler, municipality, bank,
+Chamber of Commerce or holding. Players can only apply for a regular company or a holding. A country has at most one
+municipality and one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps the ones that exist.
 
 1. A player chooses a type, one of their own plots and a name, and explains the plan. They have one open application at
    most and can withdraw it.
@@ -186,6 +187,24 @@ one Chamber of Commerce. `CompanyTypesSeeder` adds the standard types and keeps 
   country on `/admin/companies/{id}`.
 - Products that a company already has stay when they do not fit its type. Staff see a warning.
 - The actions are in `app/Actions/Companies`.
+
+## Holdings
+
+An owner can combine companies in a holding, which is a company of the type `HOLDING`. It is registered like any other
+company, on an `office` plot, which is its headquarters. `ChangeHolding` has the rules, and Cities has the same ones.
+
+- The owner needs at least two other companies. Only regular companies and wholesalers count, in every country. This is
+  checked when they apply, and again when they pay.
+- The owner of the holding is the CEO. Only the CEO adds and removes companies on `/companies/{id}/holding`, and only
+  their own.
+- A manager of the holding is a CFO, who is a manager in every company of the holding, on the Dashboard and in Cities. They
+  are not an employee there, so they earn no salary or tips. Employees of the holding get no access.
+- `Company::roleOf()` and `Company::managers()` decide this. Do not read the roles from `employees` directly.
+- A company leaves the holding when it gets another owner, closes, or gets a type that cannot be in one. When the holding
+  gets another owner or closes, all companies leave it.
+- A holding has bank accounts and employees, but sells nothing. A company cannot become a holding later, or the other way
+  around.
+- The overview counts an order between two companies of the holding once.
 
 ## Wholesale
 
@@ -204,7 +223,24 @@ each with its own products, prices, stock and highest quantity per order. The ac
 - An order keeps its prices. When the total changed since the page was opened, nothing is ordered.
 - A company that stops as a wholesaler gets no new orders, but can finish the open ones.
 - A company with open orders cannot be closed, on the Dashboard and in Cities. A product in an open order cannot be removed.
-- Nobody earns a salary with an order.
+- Nobody earns a salary with an order, except who brings it to the buyer.
+
+### Delivery to the buyer
+
+A wholesaler can bring an order to a plot of the buyer. This also works for an order from another country, which the receiver
+then brings.
+
+1. A wholesaler sets its delivery costs on `/companies/{id}/settings`. Without an amount it does not deliver.
+2. The buyer chooses one of its own plots in the country of the company that brings the order, and pays the costs at once.
+3. When the order is ready or has arrived, someone who works there takes it. They see the code and region of the plot. Nobody
+   can cancel the order after this.
+4. The driver gives the items in the game, and chooses on the Dashboard who accepts the order. That can be everyone who works
+   at the buyer. The Dashboard does not check where the players are.
+5. The company gets the delivery costs, and owes all of it to the driver as part of the salary of that week. When the owner or
+   the CFO of the holding drives, the money stays in the company.
+
+- The driver, the owner and managers can stop the ride. The order then waits for another driver.
+- Changing the delivery costs does not change existing orders. Without delivery, the order works as before.
 
 ### Trade between countries
 
@@ -217,14 +253,14 @@ Staff choose the countries that an item comes from on its page. Without a choice
 
 For an order from another country, the buyer collects it there, or has it delivered to a wholesaler in its own country:
 
-1. A wholesaler sets its delivery costs on `/companies/{id}/settings`. Without an amount it receives no orders.
-2. The buyer pays the items and the delivery costs at once.
+1. A wholesaler sets its receiving costs on `/companies/{id}/settings`. Without an amount it receives no orders.
+2. The buyer pays the items and the receiving costs at once.
 3. The wholesaler abroad sends the order and gets the money for the items. Nobody can cancel the order after this.
 4. The order arrives after the days that staff set for the country of the receiver, in real time. Nothing runs at that moment;
    the page compares the date.
-5. The receiver hands over the order with the CoC card, and gets the delivery costs.
+5. The receiver hands over the order with the CoC card, or brings it to the buyer, and gets the receiving costs.
 
-The receiver must have a country, and so must both other companies. Changing the delivery costs or days does not change existing
+The receiver must have a country, and so must both other companies. Changing the receiving costs or days does not change existing
 orders.
 
 ## Notifications of companies
@@ -234,7 +270,7 @@ them, and it disappears after seven days.
 
 - A product has one notification when its stock is low, critical or sold out. It goes away when the stock is fine, and is new
   again when the stock gets worse.
-- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready or handed over, and to
+- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready, brought or handed over, and to
   the other company when they are cancelled.
 - Staff with `companies.messages` can send a message from `/admin/companies/{id}`. It is in the audit log.
 

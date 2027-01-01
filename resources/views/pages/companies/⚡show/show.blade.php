@@ -1,7 +1,11 @@
 <div wire:poll.10s class="mx-auto max-w-7xl space-y-4">
     <x-page-header :pages="['dashboard' => __('dashboard.title'), 'companies.index' => __('dashboard.companies.title')]" :title="$company->name">
         <x-slot:actions>
-            <a href="{{ route('companies.sell', $company->id) }}" class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">{{ __('dashboard.shop.new_sale') }}</a>
+            @if (! $company->isHolding())
+                <a href="{{ route('companies.sell', $company->id) }}" class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">{{ __('dashboard.shop.new_sale') }}</a>
+            @elseif ($isManager)
+                <a href="{{ route('companies.holding', $company->id) }}" class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">{{ __('dashboard.holding.title') }}</a>
+            @endif
         </x-slot:actions>
     </x-page-header>
 
@@ -10,53 +14,56 @@
     @endif
 
     <div class="grid grid-flow-dense gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <x-card :title="__('dashboard.shop.stock')" :href="route('companies.products', $company->id)">
-            @if ($products->isEmpty())
-                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.no_products') }}</p>
-            @else
-                <ul class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                    @foreach ($products as $product)
-                        <li wire:key="product-{{ $product->id }}" class="min-w-0">
-                            <span class="block truncate font-medium">{{ $product->item->plainName() }}</span>
-                            <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.in_stock', ['quantity' => $product->stock]) }}</span>
-                            <x-stock-bar :product="$product" class="mt-2" />
-                        </li>
-                    @endforeach
-                </ul>
-                @if ($moreProducts > 0)
-                    <a href="{{ route('companies.products', $company->id) }}" class="mt-4 inline-block text-sm font-medium text-green-700 hover:underline dark:text-green-400">{{ trans_choice('dashboard.shop.more_products', $moreProducts) }}</a>
+        @if (! $company->isHolding())
+            <x-card :title="__('dashboard.shop.stock')" :href="route('companies.products', $company->id)">
+                @if ($products->isEmpty())
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.no_products') }}</p>
+                @else
+                    <ul class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                        @foreach ($products as $product)
+                            <li wire:key="product-{{ $product->id }}" class="min-w-0">
+                                <span class="block truncate font-medium">{{ $product->item->plainName() }}</span>
+                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.in_stock', ['quantity' => $product->stock]) }}</span>
+                                <x-stock-bar :product="$product" class="mt-2" />
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if ($moreProducts > 0)
+                        <a href="{{ route('companies.products', $company->id) }}" class="mt-4 inline-block text-sm font-medium text-green-700 hover:underline dark:text-green-400">{{ trans_choice('dashboard.shop.more_products', $moreProducts) }}</a>
+                    @endif
                 @endif
-            @endif
-        </x-card>
+            </x-card>
 
-        <x-card :title="__('dashboard.shop.week.title')" :href="route('companies.sales', $company->id)">
-            <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
-                @if ($isManager)
-                    <div>
-                        <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.revenue') }}</dt>
-                        <dd class="mt-1 text-lg font-semibold"><x-money :amount="$week['revenue']" /></dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.sales') }}</dt>
-                        <dd class="mt-1 text-lg font-semibold tabular-nums">{{ $week['sales'] }}</dd>
-                    </div>
-                @endif
-                @foreach (['best', 'worst', 'customer'] as $key)
-                    <div class="min-w-0">
-                        <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.'.$key) }}</dt>
-                        <dd class="mt-1">
-                            <span class="block font-medium [overflow-wrap:anywhere]">{{ $week[$key]['name'] ?? '–' }}</span>
-                            @isset($week[$key]['quantity'])
-                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.sold', ['quantity' => $week[$key]['quantity']]) }}</span>
-                            @endisset
-                            @if ($isManager && $week[$key])
-                                <x-money :amount="$week[$key]['amount']" class="text-gray-600 dark:text-gray-400" />
-                            @endif
-                        </dd>
-                    </div>
-                @endforeach
-            </dl>
-        </x-card>
+            <x-card :title="__('dashboard.shop.week.title')" :href="route('companies.sales', $company->id)">
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-sm">
+                    @if ($isManager)
+                        <div>
+                            <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.revenue') }}</dt>
+                            <dd class="mt-1 text-lg font-semibold"><x-money :amount="$week['revenue']" /></dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.sales') }}</dt>
+                            <dd class="mt-1 text-lg font-semibold tabular-nums">{{ $week['sales'] }}</dd>
+                        </div>
+                    @endif
+                    @foreach (['best', 'worst', 'customer'] as $key)
+                        <div class="min-w-0">
+                            <dt class="text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.'.$key) }}</dt>
+                            <dd class="mt-1">
+                                <span class="block font-medium [overflow-wrap:anywhere]">{{ $week[$key]['name'] ?? '–' }}</span>
+                                @isset($week[$key]['quantity'])
+                                    <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.week.sold', ['quantity' => $week[$key]['quantity']]) }}</span>
+                                @endisset
+                                @if ($isManager && $week[$key])
+                                    <x-money :amount="$week[$key]['amount']" class="text-gray-600 dark:text-gray-400" />
+                                @endif
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </x-card>
+
+        @endif
 
         <x-card :title="__('dashboard.companies.employees')">
             @if ($isManager)
@@ -69,7 +76,7 @@
                             <img src="https://cravatar.eu/avatar/{{ $person->uuid }}/64.png" alt="" referrerpolicy="no-referrer" loading="lazy" class="size-9 shrink-0">
                             <span class="min-w-0">
                                 <span class="block truncate font-medium">{{ $person->username }}</span>
-                                <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.companies.roles.'.($person->pivot->role ?? 'owner')) }}</span>
+                                <span class="block text-gray-600 dark:text-gray-400">{{ $company->roleName($person->pivot->role ?? 'owner') }}</span>
                             </span>
                         </li>
                     @endif
@@ -92,7 +99,8 @@
                 __('dashboard.types.type') => $company->type->name ?? '–',
                 __('dashboard.world.country') => $company->country->name ?? '–',
                 __('dashboard.companies.owner') => $company->owner->username ?? '–',
-                __('dashboard.companies.your_role') => __('dashboard.companies.roles.'.$role),
+                ...($company->holding ? [__('dashboard.holding.part_of') => $company->holding->name] : []),
+                __('dashboard.companies.your_role') => $company->roleName($role),
             ]" />
         </x-card>
 

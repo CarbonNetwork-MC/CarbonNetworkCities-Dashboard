@@ -112,7 +112,7 @@ new class extends Component
     public function render()
     {
         $user = auth()->user();
-        $company = Company::query()->with(['owner', 'type', 'country'])->findOrFail($this->companyId);
+        $company = Company::query()->with(['owner', 'type', 'country', 'holding', 'subsidiaries'])->findOrFail($this->companyId);
         $isOpen = $company->closed_at === null;
         $canViewAccounts = $user->can(DashboardPermission::ViewAccounts->value);
 

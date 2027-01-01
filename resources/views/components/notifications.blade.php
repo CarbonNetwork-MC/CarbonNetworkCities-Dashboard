@@ -23,6 +23,8 @@
                                         default => $order->wholesaler->name,
                                     },
                                     'receiver' => $order->receiver?->name,
+                                    'plot' => $order->plot->code ?? '–',
+                                    'driver' => $order->driver->username ?? '–',
                                     'time' => $order->arrives_at?->format('d-m-Y H:i'),
                                 ]) }}</a>
                             @else
