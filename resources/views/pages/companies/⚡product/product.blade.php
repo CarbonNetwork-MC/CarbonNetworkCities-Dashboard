@@ -13,7 +13,7 @@
                 <x-input name="preferred" wire:model="preferred" type="number" min="0" :label="__('dashboard.shop.preferred')" :error="$errors->first('preferred')" required />
                 <x-input name="warning" wire:model="warning" type="number" min="0" :label="__('dashboard.shop.warning')" :error="$errors->first('warning')" required />
                 <x-input name="critical" wire:model="critical" type="number" min="0" :label="__('dashboard.shop.critical')" :error="$errors->first('critical')" required />
-                @if ($company->is_wholesaler)
+                @if ($company->isWholesaler())
                     <x-input name="maxPerOrder" wire:model="maxPerOrder" type="number" min="1" :label="__('dashboard.wholesale.max_per_order')" :error="$errors->first('maxPerOrder')" :placeholder="__('dashboard.wholesale.no_max')" />
                 @endif
             </div>

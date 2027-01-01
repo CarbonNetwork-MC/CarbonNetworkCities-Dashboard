@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CompanyFunction;
 use App\Enums\CompanyRole;
 use App\Enums\TipScheme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $salary_percentage
  * @property TipScheme $tip_scheme
  */
-#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'is_wholesaler', 'salary_percentage', 'tip_scheme', 'closed_at'])]
+#[Fillable(['coc_number', 'name', 'owner_player_uuid', 'company_type_id', 'country_id', 'salary_percentage', 'tip_scheme', 'closed_at'])]
 class Company extends Model
 {
     protected function casts(): array
@@ -24,7 +25,6 @@ class Company extends Model
         return [
             'salary_percentage' => 'decimal:2',
             'tip_scheme' => TipScheme::class,
-            'is_wholesaler' => 'boolean',
             'closed_at' => 'datetime',
         ];
     }
@@ -56,6 +56,28 @@ class Company extends Model
                 ->where('company_employees.role', CompanyRole::Manager->value)));
     }
 
+    /**
+     * Finds the open companies with a function, such as wholesalers.
+     *
+     * @param  Builder<Company>  $query
+     */
+    #[Scope]
+    protected function withFunction(Builder $query, CompanyFunction $function): void
+    {
+        $query->whereNull('closed_at')->whereRelation('type', 'function', $function);
+    }
+
+    public function isWholesaler(): bool
+    {
+        return $this->type?->function === CompanyFunction::Wholesale;
+    }
+
+    /** Whether staff can add the item as a product. A company without a type has no limits, as before there were types. */
+    public function mayGet(Item $item): bool
+    {
+        return $this->type === null || $this->type->sells($item);
+    }
+
     /** Returns 'owner', 'manager', 'employee', or null for someone who does not work here. */
     public function roleOf(Player $player): ?string
     {
@@ -68,6 +90,22 @@ class Company extends Model
     public function pinConsoles(): HasMany
     {
         return $this->hasMany(PinConsole::class);
+    }
+
+    /**
+     * Is null for a company from before there were types, until staff choose one.
+     *
+     * @return BelongsTo<CompanyType, $this>
+     */
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(CompanyType::class, 'company_type_id');
+    }
+
+    /** @return BelongsTo<Country, $this> */
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
     }
 
     /** @return BelongsTo<Player, $this> */
