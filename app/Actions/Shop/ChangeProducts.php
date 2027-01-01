@@ -21,7 +21,7 @@ class ChangeProducts
     /**
      * @param  string  $basePrice  at least zero, with at most two decimals
      *
-     * @throws ValidationException when the company has the item already or it cannot be sold
+     * @throws ValidationException when the company has the item already, or it cannot be sold or does not fit the type
      */
     public function add(User $actor, int $companyId, int $itemId, string $basePrice, bool $isSellable): void
     {
@@ -31,6 +31,9 @@ class ChangeProducts
             if ($item === null || ! $item->isGrantable()) {
                 throw ValidationException::withMessages(['itemId' => __('dashboard.shop.item_unavailable')]);
             }
+            if (! $company->mayGet($item)) {
+                throw ValidationException::withMessages(['itemId' => __('dashboard.types.item_not_allowed')]);
+            }
             if ($company->products()->where('item_id', $itemId)->exists()) {
                 throw ValidationException::withMessages(['itemId' => __('dashboard.shop.already_added')]);
             }
@@ -39,25 +42,27 @@ class ChangeProducts
     }
 
     /**
-     * Copies the items that the company does not have yet. Its other products stay as they are.
+     * Copies the items that the company does not have yet, except those that do not fit its type. Its other products stay
+     * as they are.
      *
-     * @return int how many products were added
+     * @return array{int, int} how many products were added, and how many do not fit
      */
-    public function addGroup(User $actor, int $companyId, int $groupId): int
+    public function addGroup(User $actor, int $companyId, int $groupId): array
     {
-        return DB::transaction(function () use ($actor, $companyId, $groupId): int {
+        return DB::transaction(function () use ($actor, $companyId, $groupId): array {
             $company = ChangeCompany::lock($companyId);
             $group = ItemGroup::query()->with('items')->find($groupId)
                 ?? throw ValidationException::withMessages(['groupId' => __('dashboard.shop.group_not_found')]);
             $items = $group->items
                 ->except($company->products()->pluck('item_id')->all())
                 ->filter(fn (Item $item): bool => $item->isGrantable());
+            [$items, $refused] = $items->partition(fn (Item $item): bool => $company->mayGet($item));
             foreach ($items as $item) {
                 $values = $item->getRelationValue('pivot');
                 self::create($actor, $company, $item, (string) $values->base_price, (bool) $values->is_sellable);
             }
 
-            return $items->count();
+            return [$items->count(), $refused->count()];
         });
     }
 

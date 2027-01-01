@@ -31,8 +31,12 @@ enum AuditAction: string
     case CompanyProductAdded = 'company_product.added';
     case CompanyProductChanged = 'company_product.changed';
     case CompanyProductRemoved = 'company_product.removed';
-    case CompanyWholesalerSet = 'company.wholesaler_set';
+    case CompanyTypeSet = 'company.type_set';
     case CompanyMessageSent = 'company.message_sent';
+    case CompanyTypeCreated = 'company_type.created';
+    case CompanyTypeChanged = 'company_type.changed';
+    case CompanyApplicationApproved = 'company_application.approved';
+    case CompanyApplicationRejected = 'company_application.rejected';
     case ItemCreated = 'item.created';
     case ItemChanged = 'item.changed';
     case ItemTurnedOn = 'item.turned_on';

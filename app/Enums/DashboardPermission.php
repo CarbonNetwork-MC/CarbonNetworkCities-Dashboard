@@ -19,7 +19,8 @@ enum DashboardPermission: string
     case ManageCompanies = 'companies.manage';
     case ManageEmployees = 'companies.employees';
     case ManageProducts = 'companies.products';
-    case ManageWholesalers = 'companies.wholesale';
+    case ManageCompanyTypes = 'companies.types';
+    case ReviewApplications = 'companies.applications';
     case MessageCompanies = 'companies.messages';
     case ViewAccounts = 'accounts.view';
     case OpenAccounts = 'accounts.open';
@@ -43,10 +44,11 @@ enum DashboardPermission: string
             self::ManagePlots => 'Manage plots',
             self::ManageRegions => 'Manage cities and regions',
             self::ViewCompanies => 'View companies',
-            self::ManageCompanies => 'Register and close companies, and change their owner',
+            self::ManageCompanies => 'Register and close companies, and change their owner, type and country',
             self::ManageEmployees => 'Change the employees of companies',
             self::ManageProducts => 'Choose the products of companies and manage item groups',
-            self::ManageWholesalers => 'Choose which companies are wholesalers',
+            self::ManageCompanyTypes => 'Manage the types of companies',
+            self::ReviewApplications => 'Approve and reject applications for a company',
             self::MessageCompanies => 'Send messages to companies',
             self::ViewAccounts => 'View bank accounts',
             self::OpenAccounts => 'Open bank accounts',
