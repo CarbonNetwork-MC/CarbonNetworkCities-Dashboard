@@ -223,7 +223,24 @@ each with its own products, prices, stock and highest quantity per order. The ac
 - An order keeps its prices. When the total changed since the page was opened, nothing is ordered.
 - A company that stops as a wholesaler gets no new orders, but can finish the open ones.
 - A company with open orders cannot be closed, on the Dashboard and in Cities. A product in an open order cannot be removed.
-- Nobody earns a salary with an order.
+- Nobody earns a salary with an order, except who brings it to the buyer.
+
+### Delivery to the buyer
+
+A wholesaler can bring an order to a plot of the buyer. This also works for an order from another country, which the receiver
+then brings.
+
+1. A wholesaler sets its delivery costs on `/companies/{id}/settings`. Without an amount it does not deliver.
+2. The buyer chooses one of its own plots in the country of the company that brings the order, and pays the costs at once.
+3. When the order is ready or has arrived, someone who works there takes it. They see the code and region of the plot. Nobody
+   can cancel the order after this.
+4. The driver gives the items in the game, and chooses on the Dashboard who accepts the order. That can be everyone who works
+   at the buyer. The Dashboard does not check where the players are.
+5. The company gets the delivery costs, and owes all of it to the driver as part of the salary of that week. When the owner or
+   the CFO of the holding drives, the money stays in the company.
+
+- The driver, the owner and managers can stop the ride. The order then waits for another driver.
+- Changing the delivery costs does not change existing orders. Without delivery, the order works as before.
 
 ### Trade between countries
 
@@ -236,14 +253,14 @@ Staff choose the countries that an item comes from on its page. Without a choice
 
 For an order from another country, the buyer collects it there, or has it delivered to a wholesaler in its own country:
 
-1. A wholesaler sets its delivery costs on `/companies/{id}/settings`. Without an amount it receives no orders.
-2. The buyer pays the items and the delivery costs at once.
+1. A wholesaler sets its receiving costs on `/companies/{id}/settings`. Without an amount it receives no orders.
+2. The buyer pays the items and the receiving costs at once.
 3. The wholesaler abroad sends the order and gets the money for the items. Nobody can cancel the order after this.
 4. The order arrives after the days that staff set for the country of the receiver, in real time. Nothing runs at that moment;
    the page compares the date.
-5. The receiver hands over the order with the CoC card, and gets the delivery costs.
+5. The receiver hands over the order with the CoC card, or brings it to the buyer, and gets the receiving costs.
 
-The receiver must have a country, and so must both other companies. Changing the delivery costs or days does not change existing
+The receiver must have a country, and so must both other companies. Changing the receiving costs or days does not change existing
 orders.
 
 ## Notifications of companies
@@ -253,7 +270,7 @@ them, and it disappears after seven days.
 
 - A product has one notification when its stock is low, critical or sold out. It goes away when the stock is fine, and is new
   again when the stock gets worse.
-- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready or handed over, and to
+- Orders give a notification to the wholesaler when they are placed, to the buyer when they are ready, brought or handed over, and to
   the other company when they are cancelled.
 - Staff with `companies.messages` can send a message from `/admin/companies/{id}`. It is in the audit log.
 

@@ -141,7 +141,8 @@ Only the Dashboard uses these tables. The stock is administrative: no items move
 The Dashboard fills `company_earnings` and `company_payouts`. Cities only reads `company_earnings`, because a company with
 unpaid earnings cannot be closed.
 
-- A row in `company_earnings` is made when a sale is paid. Its amount never changes, also not with another percentage.
+- A row in `company_earnings` is made when a sale is paid, or when an employee brings an order to the buyer. It has a
+  `company_sale_id` or a `wholesale_order_id`, never both. Its amount never changes, also not with another percentage.
 - `week_start` is the Monday of the week in Dutch time.
 - `company_employees.salary_percentage` is empty when `companies.salary_percentage` counts.
 - `company_payouts` has one row per person and week. The money is a `transfer_out` on the first account of the company and a
@@ -164,6 +165,10 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - The buyer pays `total` and `delivery_fee` together. With a receiver, the wholesaler gets `total` when it ships the order, and the
   receiver gets `delivery_fee` at the handover, with the key `order:{id}:reception`.
 - `companies.delivery_fee` is what a wholesaler asks for receiving an order. Empty means that it receives none.
+- `companies.shop_delivery_fee` is what a wholesaler asks for bringing an order to the buyer. Empty means that it brings none.
+- `wholesale_orders.shop_delivery_fee` is empty when the buyer collects the order. Otherwise the buyer pays it on top, and the
+  company that hands over the order gets it at the handover, with the key `order:{id}:shop`. `plot_id` is where the order goes.
+  It becomes empty when the plot is deleted. `taken_at` and `driver_player_uuid` are only set during and after the ride.
 - `countries.delivery_days` is how many real days an order from another country takes. An order on its way keeps its date.
 - `company_products.max_per_order` only counts for a wholesaler. Empty means no limit.
 - `company_notifications` has one row per product at most, with `item_id`.
