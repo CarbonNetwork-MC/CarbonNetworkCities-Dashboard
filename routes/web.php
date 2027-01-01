@@ -38,6 +38,7 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
         Route::livewire('/accounts', 'pages::accounts.index')->name('accounts.index');
         Route::livewire('/accounts/{account}', 'pages::accounts.show')->whereNumber('account')->name('accounts.show');
         Route::livewire('/companies', 'pages::companies.index')->name('companies.index');
+        Route::livewire('/companies/apply', 'pages::companies.apply')->name('companies.apply');
         Route::livewire('/companies/{company}', 'pages::companies.show')->whereNumber('company')->name('companies.show');
         Route::livewire('/companies/{company}/accounts/{account}', 'pages::companies.account')
             ->whereNumber(['company', 'account'])->name('companies.account');
@@ -97,6 +98,16 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
                 Route::livewire('/companies/{company}/products/{product}', 'pages::admin.companies.product')
                     ->middleware('can:'.DashboardPermission::ManageProducts->value)
                     ->whereNumber(['company', 'product'])->name('product');
+            });
+            Route::middleware('can:'.DashboardPermission::ReviewApplications->value)->name('applications.')->group(function (): void {
+                Route::livewire('/applications', 'pages::admin.applications.index')->name('index');
+                Route::livewire('/applications/{application}', 'pages::admin.applications.show')
+                    ->whereNumber('application')->name('show');
+            });
+            Route::middleware('can:'.DashboardPermission::ManageCompanyTypes->value)->name('types.')->group(function (): void {
+                Route::livewire('/company-types', 'pages::admin.types.index')->name('index');
+                Route::livewire('/company-types/create', 'pages::admin.types.edit')->name('create');
+                Route::livewire('/company-types/{type}', 'pages::admin.types.edit')->whereNumber('type')->name('edit');
             });
             Route::middleware('can:'.DashboardPermission::ManageProducts->value)->name('groups.')->group(function (): void {
                 Route::livewire('/item-groups', 'pages::admin.groups.index')->name('index');

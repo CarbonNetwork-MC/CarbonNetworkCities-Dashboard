@@ -18,6 +18,8 @@
     <x-card :title="__('dashboard.companies.details')">
         <x-area :rows="[
             __('dashboard.companies.coc_number') => $company->coc_number,
+            __('dashboard.types.type') => $company->type->name ?? __('dashboard.types.no_type'),
+            __('dashboard.world.country') => $company->country->name ?? '–',
             __('dashboard.companies.owner') => $company->owner->username ?? '–',
             __('dashboard.companies.registered_on') => $company->created_at?->format('d-m-Y') ?? '–',
             ...($company->closed_at ? [__('dashboard.companies.closed_on') => $company->closed_at->format('d-m-Y')] : []),
@@ -74,23 +76,26 @@
         @endif
     </x-card>
 
-    @if ($company->is_wholesaler || $canSetWholesaler)
-        <x-card :title="__('dashboard.wholesale.wholesaler')">
-            <p class="{{ $muted }}">{{ __($company->is_wholesaler ? 'dashboard.wholesale.is_wholesaler' : 'dashboard.wholesale.set_help') }}</p>
-            @if ($canSetWholesaler)
-                <div class="mt-4" wire:key="wholesaler-{{ (int) $company->is_wholesaler }}">
-                    @if ($company->is_wholesaler)
-                        <x-confirm-button
-                            wire:click="setWholesaler(false)"
-                            :label="__('dashboard.wholesale.unset')"
-                            :help="__('dashboard.wholesale.unset_help')"
-                            :confirm="__('dashboard.wholesale.unset_confirm')"
-                        />
-                    @else
-                        <x-button type="button" wire:click="setWholesaler(true)">{{ __('dashboard.wholesale.set') }}</x-button>
-                    @endif
+    @if ($canManage)
+        <x-card :title="__('dashboard.types.type_and_country')">
+            <form wire:submit="setType" class="space-y-4">
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-select name="type" wire:model="type" :label="__('dashboard.types.type')" :error="$errors->first('type')" required>
+                        <option value="">{{ __('dashboard.world.choose') }}</option>
+                        @foreach ($types as $option)
+                            <option value="{{ $option->id }}">{{ $option->name }} ({{ $option->code }})</option>
+                        @endforeach
+                    </x-select>
+                    <x-select name="country" wire:model="country" :label="__('dashboard.world.country')" :error="$errors->first('country')" required>
+                        <option value="">{{ __('dashboard.world.choose') }}</option>
+                        @foreach ($countries as $option)
+                            <option value="{{ $option->id }}">{{ $option->name }}</option>
+                        @endforeach
+                    </x-select>
                 </div>
-            @endif
+                <p class="{{ $muted }}">{{ __('dashboard.types.set_help') }}</p>
+                <x-button>{{ __('dashboard.lists.save') }}</x-button>
+            </form>
         </x-card>
     @endif
 

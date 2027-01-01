@@ -13,6 +13,9 @@
 
     @if ($canManage && ! $company->closed_at)
         <x-card :title="__('dashboard.shop.add_product')">
+            @if ($company->type && ! $company->type->sells_everything)
+                <p class="mb-5 {{ $muted }}">{{ __('dashboard.types.sells_only', ['type' => $company->type->name, 'categories' => $company->type->categories->pluck('display_name')->implode(', ') ?: '–']) }}</p>
+            @endif
             <form wire:submit="add" class="space-y-5">
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-select name="itemId" wire:model="itemId" :label="__('dashboard.shop.item')" :error="$errors->first('itemId')" required>
@@ -70,6 +73,9 @@
                                     @endif
                                     @if (! $product->canBeSold())
                                         <span class="block text-gray-600 dark:text-gray-400">{{ __('dashboard.shop.not_sellable') }}</span>
+                                    @endif
+                                    @if (! $company->mayGet($product->item))
+                                        <span class="block text-amber-700 dark:text-amber-400">{{ __('dashboard.types.does_not_fit') }}</span>
                                     @endif
                                 </td>
                                 <td class="py-3 pr-4 text-right"><x-money :amount="$product->base_price" /></td>

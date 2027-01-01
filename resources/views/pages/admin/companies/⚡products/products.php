@@ -49,19 +49,22 @@ new class extends Component
     {
         $this->authorize(DashboardPermission::ManageProducts->value);
         $this->validate(['groupId' => ['required', 'integer']], attributes: ['groupId' => __('dashboard.shop.group')]);
-        $added = $changeProducts->addGroup(auth()->user(), $this->companyId, (int) $this->groupId);
+        [$added, $refused] = $changeProducts->addGroup(auth()->user(), $this->companyId, (int) $this->groupId);
 
         if ($added > 0) {
             Toaster::success(trans_choice('dashboard.shop.products_added', $added));
         } else {
-            Toaster::info(__('dashboard.shop.group_nothing_added'));
+            Toaster::info(__($refused > 0 ? 'dashboard.types.group_does_not_fit' : 'dashboard.shop.group_nothing_added'));
+        }
+        if ($added > 0 && $refused > 0) {
+            Toaster::warning(trans_choice('dashboard.types.group_refused', $refused));
         }
         $this->reset('groupId');
     }
 
     public function render()
     {
-        $company = Company::query()->findOrFail($this->companyId);
+        $company = Company::query()->with('type.categories')->findOrFail($this->companyId);
         $products = $company->products()->with('item')->get()->sortBy(fn ($product) => $product->item->plainName());
 
         return $this->view([
@@ -69,7 +72,7 @@ new class extends Component
             'products' => $products,
             'canManage' => auth()->user()->can(DashboardPermission::ManageProducts->value),
             'items' => Item::query()->whereNotIn('id', $products->pluck('item_id'))->get()
-                ->filter->isGrantable()->sortBy(fn (Item $item) => $item->plainName()),
+                ->filter(fn (Item $item): bool => $item->isGrantable() && $company->mayGet($item))->sortBy(fn (Item $item) => $item->plainName()),
             'groups' => ItemGroup::query()->withCount('items')->orderBy('name')->get(),
         ])->title(__('dashboard.shop.products').': '.$company->name);
     }

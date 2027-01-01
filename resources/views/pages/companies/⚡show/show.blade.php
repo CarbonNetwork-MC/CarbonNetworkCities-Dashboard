@@ -89,6 +89,8 @@
         <x-card :title="__('dashboard.companies.details')">
             <x-area :rows="[
                 __('dashboard.companies.coc_number') => $company->coc_number,
+                __('dashboard.types.type') => $company->type->name ?? '–',
+                __('dashboard.world.country') => $company->country->name ?? '–',
                 __('dashboard.companies.owner') => $company->owner->username ?? '–',
                 __('dashboard.companies.your_role') => __('dashboard.companies.roles.'.$role),
             ]" />

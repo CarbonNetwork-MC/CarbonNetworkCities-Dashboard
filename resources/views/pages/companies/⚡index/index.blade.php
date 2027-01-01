@@ -1,5 +1,9 @@
 <div wire:poll.10s class="mx-auto max-w-5xl space-y-4">
-    <x-page-header :pages="['dashboard' => __('dashboard.title')]" :title="__('dashboard.companies.title')" />
+    <x-page-header :pages="['dashboard' => __('dashboard.title')]" :title="__('dashboard.companies.title')">
+        <x-slot:actions>
+            <a href="{{ route('companies.apply') }}" class="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">{{ __($hasApplication ? 'dashboard.applications.view' : 'dashboard.applications.apply') }}</a>
+        </x-slot:actions>
+    </x-page-header>
     <x-card>
         @if ($companies->isEmpty())
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.companies.own_none') }}</p>
