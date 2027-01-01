@@ -158,7 +158,7 @@ it('adds and changes a country', function () {
     countryPage()->set(['name' => 'Belgium', 'iso' => 'be', 'flagCode' => '\uE240', 'headId' => '12'])
         ->call('save')->assertHasNoErrors();
     $country = Country::query()->where('iso', 'BE')->sole();
-    expect($country->auditValues())->toBe(['name' => 'Belgium', 'iso' => 'BE', 'flag_code' => '\ue240', 'headdb_id' => 12]);
+    expect($country->auditValues())->toBe(['name' => 'Belgium', 'iso' => 'BE', 'flag_code' => '\ue240', 'headdb_id' => 12, 'delivery_days' => 1]);
 
     countryPage($country, User::query()->sole())->set('headId', '')->call('save')->assertHasNoErrors();
     expect($country->refresh()->headdb_id)->toBeNull()
