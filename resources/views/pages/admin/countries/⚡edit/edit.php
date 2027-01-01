@@ -24,6 +24,8 @@ new class extends Component
 
     public string $headId = '';
 
+    public string $deliveryDays = '1';
+
     public function mount(?int $country = null): void
     {
         $this->countryId = $country;
@@ -33,6 +35,7 @@ new class extends Component
             $this->iso = $current->iso;
             $this->flagCode = $current->flag_code;
             $this->headId = (string) $current->headdb_id;
+            $this->deliveryDays = (string) $current->delivery_days;
         }
     }
 
@@ -46,6 +49,7 @@ new class extends Component
             'iso' => ['required', 'string', 'regex:/^[a-z]{2}$/i'],
             'flagCode' => ['required', 'string', 'regex:'.SaveCountry::FLAG_PATTERN],
             'headId' => ['nullable', 'integer', 'between:1,2147483647'],
+            'deliveryDays' => ['required', 'integer', 'between:1,30'],
         ], [
             'name.regex' => __('dashboard.lists.countries.name_format'),
             'iso.regex' => __('dashboard.lists.countries.iso_format'),
@@ -53,10 +57,11 @@ new class extends Component
         ], [
             'name' => __('dashboard.lists.name'), 'iso' => __('dashboard.lists.countries.iso'),
             'flagCode' => __('dashboard.lists.countries.flag'), 'headId' => __('dashboard.lists.countries.head'),
+            'deliveryDays' => __('dashboard.trade.delivery_days'),
         ]);
         $changed = $saveCountry->handle(
             auth()->user(), $this->countryId, $this->name, $this->iso, $this->flagCode,
-            $this->headId === '' ? null : (int) $this->headId,
+            $this->headId === '' ? null : (int) $this->headId, (int) $this->deliveryDays,
         );
 
         if ($changed) {

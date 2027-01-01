@@ -67,7 +67,7 @@
                         <x-nav-item route="companies.stock" :params="[$company->id]" icon="box">{{ __('dashboard.shop.update_stock') }}</x-nav-item>
                     @endif
                     {{-- Without open orders, a company that stopped as a wholesaler has nothing to deliver. --}}
-                    @if ($company->isWholesaler() || $company->deliveries()->open()->exists())
+                    @if ($company->isWholesaler() || App\Models\WholesaleOrder::query()->open()->handledBy($company)->exists())
                         <x-nav-item route="companies.deliveries" :params="[$company->id]" icon="truck">{{ __('dashboard.wholesale.deliveries') }}</x-nav-item>
                     @endif
                     @if ($company->roleOf($player) !== 'employee')

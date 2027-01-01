@@ -1,9 +1,14 @@
+@php
+    // The wholesaler and the receiver both work for the buyer.
+    $forBuyer = $isWholesaler || $isReceiver;
+@endphp
+
 <div wire:poll.10s class="mx-auto max-w-3xl space-y-4">
     <x-page-header :pages="[
         'dashboard' => __('dashboard.title'),
         'companies.index' => __('dashboard.companies.title'),
         route('companies.show', $company->id) => $company->name,
-        route($isWholesaler ? 'companies.deliveries' : 'companies.orders', $company->id) => __($isWholesaler ? 'dashboard.wholesale.deliveries' : 'dashboard.wholesale.purchases'),
+        route($forBuyer ? 'companies.deliveries' : 'companies.orders', $company->id) => __($forBuyer ? 'dashboard.wholesale.deliveries' : 'dashboard.wholesale.purchases'),
     ]" :title="__('dashboard.wholesale.order').' #'.$order->id" />
 
     @foreach (['order', 'company'] as $field)
@@ -15,10 +20,18 @@
     <x-card>
         <x-area :rows="[
             __('dashboard.shop.status') => __('dashboard.wholesale.statuses.'.$status),
-            __($isWholesaler ? 'dashboard.wholesale.buyer' : 'dashboard.wholesale.wholesaler') => $isWholesaler ? $order->buyer->name : $order->wholesaler->name,
-            ...($isWholesaler ? [__('dashboard.companies.coc_number') => $order->buyer->coc_number] : []),
+            ...($forBuyer ? [
+                __('dashboard.wholesale.buyer') => $order->buyer->name,
+                __('dashboard.companies.coc_number') => $order->buyer->coc_number,
+            ] : []),
+            ...($isWholesaler ? [] : [__('dashboard.wholesale.wholesaler') => $order->wholesaler->name.($order->wholesaler->country ? ' ('.$order->wholesaler->country->name.')' : '')]),
+            ...($order->receiver && ! $isReceiver ? [__('dashboard.trade.receiver') => $order->receiver->name.($order->receiver->country ? ' ('.$order->receiver->country->name.')' : '')] : []),
             __('dashboard.wholesale.ordered_by') => $order->orderedBy->username ?? '–',
             __('dashboard.wholesale.ordered_on') => $order->created_at?->format('d-m-Y H:i') ?? '–',
+            ...($order->arrives_at ? [
+                __('dashboard.trade.shipped_on') => $order->shipped_at?->format('d-m-Y H:i') ?? '–',
+                __('dashboard.trade.arrives_on') => $order->arrives_at->format('d-m-Y H:i'),
+            ] : []),
             ...($order->delivered_at ? [
                 __('dashboard.wholesale.collected_by') => $order->collectedBy->username ?? '–',
                 __('dashboard.wholesale.delivered_on') => $order->delivered_at->format('d-m-Y H:i'),
@@ -32,22 +45,43 @@
                     <x-money :amount="App\Support\Money::fromCents(App\Support\Money::toCents($line->price) * $line->quantity)" />
                 </li>
             @endforeach
+            @if ($order->receiver && ! $isWholesaler)
+                <li class="flex items-center justify-between gap-4 py-3">
+                    <span>{{ __('dashboard.trade.delivery') }}</span>
+                    <x-money :amount="$order->delivery_fee" />
+                </li>
+            @endif
             <li class="flex items-center justify-between gap-4 py-3 text-base font-semibold">
                 <span>{{ __('dashboard.shop.total') }}</span>
-                <x-money :amount="$order->total" />
+                <x-money :amount="$isWholesaler ? $order->total : $order->paid()" />
             </li>
         </ul>
-        @if (in_array($status, ['placed', 'ready'], true))
-            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __($isWholesaler ? 'dashboard.wholesale.held_wholesaler' : 'dashboard.wholesale.held_buyer') }}</p>
+        @if ($isReceiver)
+            @if (! in_array($status, ['delivered', 'cancelled'], true))
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.held_receiver') }}</p>
+            @endif
+        @elseif (in_array($status, ['placed', 'ready'], true))
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __(match (true) {
+                ! $isWholesaler => 'dashboard.wholesale.held_buyer',
+                $order->receiver !== null => 'dashboard.trade.held_wholesaler',
+                default => 'dashboard.wholesale.held_wholesaler',
+            }) }}</p>
+        @elseif (! $isWholesaler && in_array($status, ['shipped', 'arrived'], true))
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.collect_help', ['company' => $order->receiver->name]) }}</p>
         @endif
     </x-card>
 
-    @if ($isWholesaler && $status === 'placed')
+    @if ($isWholesaler && $status === 'placed' && $order->receiver)
+        <x-card :title="__('dashboard.trade.ship')">
+            <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.ship_help', ['company' => $order->receiver->name]) }}</p>
+            <x-button type="button" wire:click="ship" wire:loading.attr="disabled" wire:target="ship">{{ __('dashboard.trade.ship') }}</x-button>
+        </x-card>
+    @elseif ($isWholesaler && $status === 'placed')
         <x-card :title="__('dashboard.wholesale.prepare')">
             <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.prepare_help') }}</p>
             <x-button type="button" wire:click="markReady" wire:loading.attr="disabled" wire:target="markReady">{{ __('dashboard.wholesale.mark_ready') }}</x-button>
         </x-card>
-    @elseif ($isWholesaler && $status === 'ready')
+    @elseif ($collectors)
         <x-card :title="__('dashboard.wholesale.handover')">
             <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.handover_help', ['company' => $order->buyer->name, 'number' => $order->buyer->coc_number]) }}</p>
             <form wire:submit="deliver" class="space-y-5">

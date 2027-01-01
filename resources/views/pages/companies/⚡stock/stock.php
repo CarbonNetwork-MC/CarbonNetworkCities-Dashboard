@@ -61,7 +61,7 @@ new class extends Component
 
         return $this->view([
             'company' => $company,
-            'products' => $company->products()->with('item')->whereKey(array_keys($this->current))->get()
+            'products' => $company->products()->with('item.countries')->whereKey(array_keys($this->current))->get()
                 ->sortBy(fn ($product) => $product->item->plainName()),
         ])->title(__('dashboard.shop.update_stock').': '.$company->name);
     }

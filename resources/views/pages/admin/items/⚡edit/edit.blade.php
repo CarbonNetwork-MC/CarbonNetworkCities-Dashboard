@@ -119,6 +119,25 @@
                 </fieldset>
             @endif
 
+            @if (count($allCountries) > 0)
+                <fieldset class="border-t border-gray-200 pt-5 dark:border-gray-700">
+                    <legend class="sr-only">{{ __('dashboard.items.fields.countries') }}</legend>
+                    <p class="mb-3 text-sm font-medium" aria-hidden="true">{{ __('dashboard.items.fields.countries') }}</p>
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        @foreach ($allCountries as $option)
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="checkbox" wire:model="countries" value="{{ $option->id }}" class="size-4 accent-green-700">
+                                {{ $option->name }}
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('countries.*')
+                        <p role="alert" class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                    <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.origin_help') }}</p>
+                </fieldset>
+            @endif
+
             @if ($item)
                 <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.items.existing_help') }}</p>
             @endif

@@ -13,7 +13,17 @@
     @else
         <form wire:submit="save('{{ $total }}')" class="grid items-start gap-4 xl:grid-cols-3">
             <x-card class="min-w-0 xl:col-span-2">
-                <x-input name="search" type="search" wire:model.live.debounce.300ms="search" :label="__('dashboard.shop.search')" maxlength="50" />
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <x-input name="search" type="search" wire:model.live.debounce.300ms="search" :label="__('dashboard.shop.search')" maxlength="50" />
+                    @if ($countries->count() > 1)
+                        <x-select name="country" wire:model.live="country" :label="__('dashboard.world.country')">
+                            <option value="">{{ __('dashboard.world.all') }}</option>
+                            @foreach ($countries as $option)
+                                <option value="{{ $option->id }}">{{ $option->name }}</option>
+                            @endforeach
+                        </x-select>
+                    @endif
+                </div>
                 <ul class="mt-5 divide-y divide-gray-200 border-t border-gray-200 text-sm dark:divide-gray-700 dark:border-gray-700">
                     @forelse ($offers as $itemId => $itemOffers)
                         <li wire:key="item-{{ $itemId }}" class="py-4">
@@ -30,7 +40,7 @@
                                     <li wire:key="offer-{{ $offer->id }}">
                                         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                                             <span class="min-w-0">
-                                                <span class="block [overflow-wrap:anywhere]">{{ $offer->company->name }}</span>
+                                                <span class="block [overflow-wrap:anywhere]">{{ $offer->company->name }}@if ($offer->company->country) <span class="text-gray-600 dark:text-gray-400">({{ $offer->company->country->name }})</span>@endif</span>
                                                 <span class="block text-gray-600 dark:text-gray-400"><x-money :amount="$offer->price" /> · {{ __('dashboard.shop.in_stock', ['quantity' => $offer->stock]) }}{{ $offer->max_per_order === null ? '' : ' · '.__('dashboard.wholesale.max', ['quantity' => $offer->max_per_order]) }}</span>
                                             </span>
                                             <x-quantity
@@ -54,12 +64,27 @@
             </x-card>
 
             <x-card :title="__('dashboard.wholesale.summary')" class="xl:sticky xl:top-4">
-                @if ($totals->isEmpty())
+                @if ($orders->isEmpty())
                     <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.wholesale.nothing_yet') }}</p>
                 @else
-                    <ul class="space-y-2 text-sm">
-                        @foreach ($totals as $name => $amount)
-                            <li class="flex justify-between gap-4"><span class="min-w-0 [overflow-wrap:anywhere]">{{ $name }}</span><x-money :amount="$amount" /></li>
+                    <ul class="space-y-4 text-sm">
+                        @foreach ($orders as $wholesalerId => $order)
+                            <li wire:key="order-{{ $wholesalerId }}" class="space-y-2">
+                                <p class="flex justify-between gap-4"><span class="min-w-0 [overflow-wrap:anywhere]">{{ $order['name'] }}</span><x-money :amount="App\Support\Money::fromCents($order['items'])" /></p>
+                                @if ($order['country'] && $possibleReceivers->isEmpty())
+                                    <p class="text-gray-600 dark:text-gray-400">{{ __('dashboard.trade.collect_in', ['country' => $order['country']]) }} {{ __('dashboard.trade.no_receivers') }}</p>
+                                @elseif ($order['country'])
+                                    <x-select name="receivers.{{ $wholesalerId }}" wire:model.live="receivers.{{ $wholesalerId }}" :label="__('dashboard.trade.delivery')" :error="$errors->first('receivers.'.$wholesalerId)">
+                                        <option value="">{{ __('dashboard.trade.collect_in', ['country' => $order['country']]) }}</option>
+                                        @foreach ($possibleReceivers as $receiver)
+                                            <option value="{{ $receiver->id }}">{{ trans_choice('dashboard.trade.deliver_to', $days, ['company' => $receiver->name]) }}</option>
+                                        @endforeach
+                                    </x-select>
+                                    @if ($order['fee'] > 0)
+                                        <p class="flex justify-between gap-4 text-gray-600 dark:text-gray-400"><span>{{ __('dashboard.trade.fee') }}</span><x-money :amount="App\Support\Money::fromCents($order['fee'])" /></p>
+                                    @endif
+                                @endif
+                            </li>
                         @endforeach
                     </ul>
                 @endif

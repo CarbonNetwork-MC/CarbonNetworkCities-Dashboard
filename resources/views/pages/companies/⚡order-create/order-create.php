@@ -21,8 +21,14 @@ new class extends Component
 
     public string $search = '';
 
+    /** The ID of a country, or empty for all of them. */
+    public string $country = '';
+
     /** @var array<int|string, string|null> by the ID of the product of the wholesaler */
     public array $quantities = [];
+
+    /** @var array<int|string, string|null> who receives the order, by the ID of the wholesaler; empty to collect it there */
+    public array $receivers = [];
 
     /** Stays the same for this form, so a double click cannot order twice. */
     #[Locked]
@@ -43,10 +49,12 @@ new class extends Component
         $this->validate([
             'quantities' => ['required', 'array'],
             'quantities.*' => ['integer', 'between:1,'.Shop::MAX_STOCK],
+            'receivers.*' => ['nullable', 'integer'],
         ], ['quantities.required' => __('dashboard.shop.nothing_chosen')], ['quantities.*' => __('dashboard.shop.quantity')]);
 
         $orders = $placeOrders->handle(
             auth()->user()->accountLink->player, (int) $this->companyId, array_map(intval(...), $this->quantities), $total, $this->requestId,
+            array_map(intval(...), array_filter($this->receivers)),
         );
         Toaster::success(trans_choice('dashboard.wholesale.ordered', $orders->count()));
         $this->redirectRoute('companies.orders', $this->companyId);
@@ -56,24 +64,38 @@ new class extends Component
     {
         $company = Company::query()->managedBy(auth()->user()->accountLink->player)->findOrFail($this->companyId);
         $own = $company->products()->with('item')->get()->keyBy('item_id');
-        $offers = CompanyProduct::query()->with(['item', 'company'])->whereIn('item_id', $own->keys())
+        $offers = CompanyProduct::query()->with(['item', 'company.country'])->whereIn('item_id', $own->keys())
             ->whereKeyNot($own->modelKeys())
             ->whereHas('company', fn (Builder $query) => $query->withFunction(CompanyFunction::Wholesale))
             ->get()->filter(fn (CompanyProduct $offer): bool => $offer->canBeSold());
+        $receivers = Company::query()->receivesFor($company)->orderBy('delivery_fee')->orderBy('name')->get()->keyBy('id');
         // PlaceOrders calculates it again. Text that is not a whole number counts as zero until it is sent.
-        $totals = $offers->groupBy('company.name')->map(fn (Collection $offers): int => $offers->sum(
-            fn (CompanyProduct $offer): int => Money::toCents($offer->price) * filter_var(
-                $this->quantities[$offer->id] ?? 0, FILTER_VALIDATE_INT,
-                ['options' => ['default' => 0, 'min_range' => 0, 'max_range' => Shop::MAX_STOCK]],
-            ),
-        ))->filter()->sortKeys();
+        $orders = $offers->groupBy('company_id')->map(function (Collection $offers, int $wholesalerId) use ($company, $receivers): array {
+            $wholesaler = $offers->firstOrFail()->company;
+            $isAbroad = $wholesaler->isAbroadFrom($company);
+            $receiver = $isAbroad ? $receivers->get((int) ($this->receivers[$wholesalerId] ?? 0)) : null;
+
+            return [
+                'name' => $wholesaler->name,
+                'country' => $isAbroad ? $wholesaler->country?->name : null,
+                'fee' => $receiver === null ? 0 : Money::toCents((string) $receiver->delivery_fee),
+                'items' => $offers->sum(fn (CompanyProduct $offer): int => Money::toCents($offer->price) * filter_var(
+                    $this->quantities[$offer->id] ?? 0, FILTER_VALIDATE_INT,
+                    ['options' => ['default' => 0, 'min_range' => 0, 'max_range' => Shop::MAX_STOCK]],
+                )),
+            ];
+        })->filter(fn (array $order): bool => $order['items'] > 0)->sortBy('name');
+        $countries = $offers->pluck('company.country')->filter()->unique('id')->sortBy('name');
 
         return $this->view([
             'company' => $company,
             'own' => $own,
             'hasOffers' => $offers->isNotEmpty(),
             // A product with a quantity stays visible while searching.
-            'offers' => $offers->groupBy('item_id')
+            'offers' => $offers
+                ->filter(fn (CompanyProduct $offer): bool => $this->country === '' || ! empty($this->quantities[$offer->id])
+                    || (string) $offer->company->country_id === $this->country)
+                ->groupBy('item_id')
                 ->filter(fn (Collection $offers, int $itemId): bool => $this->search === ''
                     || $offers->contains(fn (CompanyProduct $offer): bool => ! empty($this->quantities[$offer->id]))
                     || Str::contains($own[$itemId]->item->plainName(), $this->search, ignoreCase: true))
@@ -82,8 +104,11 @@ new class extends Component
                     fn (CompanyProduct $a, CompanyProduct $b): int => Money::toCents($a->price) <=> Money::toCents($b->price),
                     fn (CompanyProduct $a, CompanyProduct $b): int => $a->company->name <=> $b->company->name,
                 ])),
-            'totals' => $totals->map(fn (int $cents): string => Money::fromCents($cents)),
-            'total' => Money::fromCents($totals->sum()),
+            'countries' => $countries,
+            'orders' => $orders,
+            'possibleReceivers' => $receivers,
+            'days' => $company->country->delivery_days ?? 1,
+            'total' => Money::fromCents($orders->sum('items') + $orders->sum('fee')),
             'balance' => $company->bankAccounts()->orderBy('id')->firstOrFail()->balance,
         ])->title(__('dashboard.wholesale.new_order'));
     }

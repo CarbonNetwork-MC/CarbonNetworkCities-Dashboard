@@ -17,7 +17,13 @@
                             @elseif ($order)
                                 <a href="{{ route('companies.order', [$company->id, $order->id]) }}" class="hover:underline">{{ __('dashboard.notifications.kinds.'.$notification->kind->value, [
                                     'order' => $order->id,
-                                    'company' => $order->buyer_company_id === $company->id ? $order->wholesaler->name : $order->buyer->name,
+                                    'company' => match (true) {
+                                        $order->buyer_company_id !== $company->id => $order->buyer->name,
+                                        $notification->kind === App\Enums\CompanyNotificationKind::OrderDelivered => ($order->receiver ?? $order->wholesaler)->name,
+                                        default => $order->wholesaler->name,
+                                    },
+                                    'receiver' => $order->receiver?->name,
+                                    'time' => $order->arrives_at?->format('d-m-Y H:i'),
                                 ]) }}</a>
                             @else
                                 {{ __('dashboard.notifications.kinds.'.$notification->kind->value, ['item' => $notification->item?->plainName()]) }}

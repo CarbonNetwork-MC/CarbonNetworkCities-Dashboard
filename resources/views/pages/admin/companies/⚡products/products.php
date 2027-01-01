@@ -64,14 +64,14 @@ new class extends Component
 
     public function render()
     {
-        $company = Company::query()->with('type.categories')->findOrFail($this->companyId);
-        $products = $company->products()->with('item')->get()->sortBy(fn ($product) => $product->item->plainName());
+        $company = Company::query()->with(['type.categories', 'country'])->findOrFail($this->companyId);
+        $products = $company->products()->with('item.countries')->get()->sortBy(fn ($product) => $product->item->plainName());
 
         return $this->view([
             'company' => $company,
             'products' => $products,
             'canManage' => auth()->user()->can(DashboardPermission::ManageProducts->value),
-            'items' => Item::query()->whereNotIn('id', $products->pluck('item_id'))->get()
+            'items' => Item::query()->with('countries')->whereNotIn('id', $products->pluck('item_id'))->get()
                 ->filter(fn (Item $item): bool => $item->isGrantable() && $company->mayGet($item))->sortBy(fn (Item $item) => $item->plainName()),
             'groups' => ItemGroup::query()->withCount('items')->orderBy('name')->get(),
         ])->title(__('dashboard.shop.products').': '.$company->name);
