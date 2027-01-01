@@ -49,31 +49,18 @@ class ChangeWorld
     public static function save(
         User $actor, AuditAction $action, City|Region|Plot $row, ?string $playerUuid = null,
     ): City|Region|Plot|null {
-        if (! $row->isDirty()) {
-            return null;
-        }
-
-        $changed = array_keys($row->getDirty());
-        $before = array_intersect_key($row->getRawOriginal(), array_flip($changed));
-        $row->save();
-        StaffAudit::record($actor, $action, $row, $before, $row->only($changed), $playerUuid);
-
-        return $row;
+        return StaffAudit::save($actor, $action, $row, $playerUuid);
     }
 
     /** Deletes the row and records what it was. */
     public static function delete(User $actor, AuditAction $action, City|Region|Plot $row): City|Region|Plot
     {
-        $before = self::values($row);
-        $row->delete();
-        StaffAudit::record($actor, $action, $row, before: $before);
-
-        return $row;
+        return StaffAudit::delete($actor, $action, $row);
     }
 
     /** @return array<string, mixed> */
     public static function values(City|Region|Plot $row): array
     {
-        return collect($row->attributesToArray())->except(['created_at', 'updated_at'])->all();
+        return StaffAudit::values($row);
     }
 }

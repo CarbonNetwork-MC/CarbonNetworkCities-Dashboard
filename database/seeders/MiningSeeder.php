@@ -9,7 +9,7 @@ use App\Models\MineOre;
 use Illuminate\Database\Seeder;
 use stdClass;
 
-/** Adds the mining resources, the pickaxes and a starting balance. Existing ore settings are kept. */
+/** Adds the mining resources, the pickaxes and a starting balance. It adds no ores when there already are some. */
 class MiningSeeder extends Seeder
 {
     /** Resource, display name, material, ore blocks, experience and required level. */
@@ -36,6 +36,8 @@ class MiningSeeder extends Seeder
 
     public function run(): void
     {
+        // Staff can remove an ore, so it must not come back.
+        $addsOres = ! MineOre::query()->exists();
         $category = ItemCategory::query()->firstOrCreate(
             ['internal_key' => 'resources'],
             ['display_name' => 'Resources', 'icon_material' => 'RAW_IRON']
@@ -58,15 +60,13 @@ class MiningSeeder extends Seeder
                 Item::query()->whereKey($item->getKey())->toBase()->update(['data' => '{}']);
             }
 
-            foreach ($blocks as $block) {
-                MineOre::query()->firstOrCreate(
-                    ['block_material' => $block],
-                    [
-                        'item_id' => $item->getKey(),
-                        'experience' => $experience,
-                        'required_level' => $level,
-                    ]
-                );
+            foreach ($addsOres ? $blocks : [] as $block) {
+                MineOre::query()->create([
+                    'block_material' => $block,
+                    'item_id' => $item->getKey(),
+                    'experience' => $experience,
+                    'required_level' => $level,
+                ]);
             }
         }
 

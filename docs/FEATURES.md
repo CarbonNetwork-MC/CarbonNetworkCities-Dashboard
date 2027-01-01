@@ -63,7 +63,8 @@ salaries and orders of a company. These are Livewire pages, and most of them ref
 
 | Page | Shows |
 |---|---|
-| `/dashboard` | The player, with playtime, country, language, selected prefix and bank accounts |
+| `/dashboard` | The player, with playtime, country, language, selected prefix, active profession and bank accounts |
+| `/progression` | Every profession with its level, EXP, upgrades, free points and next reward, and what the player sold to traders |
 | `/accounts` | The personal bank accounts |
 | `/accounts/{number}` | The balance and all transactions, with a filter for incoming and outgoing |
 | `/companies` | The open companies the player owns or works at |
@@ -123,6 +124,31 @@ customer pays above the total is a tip, for the seller or shared by everyone who
 - Managers cannot change their own percentage. When they change the one of the company, they keep what they had.
 - A company with unpaid salaries or tips cannot be closed, on the Dashboard and in Cities.
 
+## Progression
+
+Staff with `progression.manage` change the mines, ores, sell prices and rules of professions on the pages below. They
+also change the progression of a player on `/admin/players/{id}`. The actions are in `app/Actions/Progression`.
+
+| Page | Staff can |
+|---|---|
+| `/admin/mines` | Change the blocks and borders of a mine, or delete it |
+| `/admin/ores` | Choose which blocks can be mined, what they give and from which level |
+| `/admin/sell-prices` | Set what traders pay, and see where traders stand |
+| `/admin/progression` | Change levels, the daily bonus, points, prices, upgrades, prefixes, gems and how mines work |
+
+- Mines are created and traders are placed in the game, where staff can see the place.
+- An ore that a mine uses cannot be removed. The empty block of the mines can never be an ore.
+- The highest level cannot be lower than what an ore, upgrade or prefix needs.
+- A change of the rules works for all players at once. Levels and points are calculated from the EXP, so another EXP factor
+  also changes the level of existing players. Nobody loses upgrades, prefixes or tools by a change of the rules.
+- `ProgressionSettingsRepository` in Cities refuses values outside its limits and then keeps the old rules. The page has the
+  same limits, so change both together.
+- Staff can give or take EXP, reset upgrades and choose the active profession of a player, also while the player is online.
+  This is free for the player. Cities adds what the player gained since the last save, so nothing is lost.
+- Upgrades are reset when a player loses EXP and spent more points than are left. Rewards stay.
+- `ProgressionRules` calculates levels and points like `LevelCurve` and `SkillTree` in Cities, so change them together.
+- `resources/data/blocks.json` holds the blocks. `scripts/update-materials.ps1` writes it with the other materials.
+
 ## Item catalog
 
 Staff with `items.manage` create and change items on `/admin/items`. The actions are in `app/Actions/Items`. Every Cities
@@ -132,7 +158,7 @@ with a mistake in food, tools or cash.
 - An item is regular, food or a tool. The kind and the ID never change. Cards and cash need code in Cities, so staff can only
   change their look and category.
 - Items cannot be deleted, because players can have them in their inventory. They can be turned off, except cards, cash, the
-  starter items, items from the mines and the spoiled version of food. `ItemUsage` has these rules.
+  starter items, items from the mines, gems and the spoiled version of food. `ItemUsage` has these rules.
 - Names and lore can only have the colors and styles in `MiniMessage`, so the preview is correct.
 - `resources/data/materials.json` holds the materials. After an update of Paper, run `scripts/update-materials.ps1` with the
   jar of the Paper API. It needs `javap` from a JDK.
@@ -192,12 +218,15 @@ an ID, and Cities reads the rest from the database.
 | Type | Sent after |
 |---|---|
 | `GRANT_ADDED` | Staff added a grant |
-| `PLAYER_CHANGED` | Staff changed the country, language, prefixes or chat colors of a player. The ID is the UUID of the player |
+| `PLAYER_CHANGED` | Staff changed the country, language, prefixes, chat colors or progression of a player. The ID is the UUID of the player |
 | `REGIONS_CHANGED` | Staff changed a city or region. Cities loads all of them again |
 | `PLOTS_CHANGED` | Staff changed a plot, its owner or its members. Cities loads all plots again |
 | `COMPANIES_CHANGED` | Staff changed a company, its owner or its employees. Cities loads all companies and plots again |
 | `PIN_CONSOLES_CHANGED` | Staff turned a PIN console on or off. Cities loads all of them again, since 0.24.4 |
 | `LISTS_CHANGED` | Staff changed a chat color or country. Cities loads all lists again |
+| `MINES_CHANGED` | Staff changed a mine or ore. Cities loads all of them again, since 0.25.0 |
+| `TRADERS_CHANGED` | Staff changed a sell price. Cities loads all prices again, since 0.25.0 |
+| `PROGRESSION_SETTINGS_CHANGED` | Staff changed the rules of professions. Cities loads all of them again, since 0.25.0 |
 | `ITEMS_CHANGED` | Staff changed an item or category. Cities loads the whole catalog again |
 
 - `CitiesEvents` sends the message after the page is sent. Use it only after the database transaction.
@@ -223,7 +252,7 @@ with one page for the user is shown as just that page.
 |---|---|---|
 | `/admin/users` | `users.view`, `users.manage` to change them, and `roles.manage` to give roles | Users with their player, roles and permissions |
 | `/admin/roles` | `roles.manage` | Roles with their permissions |
-| `/admin/players` | `players.view`, and `players.manage` to change them | Players with their country, language, prefixes, chat colors and plots |
+| `/admin/players` | `players.view`, `players.manage` to change them, and `progression.manage` to change their progression | Players with their country, language, prefixes, chat colors, plots and progression |
 | `/admin/grants` | `grants.view`, and `grants.manage` to change them | Items that are ready for a player to claim |
 | `/admin/cities` | `regions.manage` | Cities |
 | `/admin/regions` | `regions.manage` | Regions |
@@ -235,6 +264,7 @@ with one page for the user is shown as just that page.
 | `/admin/item-categories` | `items.manage` | The groups in the `/items` menu of Cities |
 | `/admin/accounts` | `accounts.view`, `accounts.open` to open them, and `accounts.correct` to correct a balance | Personal and company accounts with their transactions |
 | `/admin/consoles` | `pin_consoles.manage` | PIN consoles, to turn them on and off |
+| `/admin/mines`, `/admin/ores`, `/admin/sell-prices`, `/admin/progression` | `progression.manage` | The mines, ores, sell prices and rules of [professions](#progression) |
 | `/admin/colors` | `lists.manage` | Chat colors |
 | `/admin/countries` | `lists.manage` | Countries |
 | `/admin/languages` | `lists.manage` | Languages |

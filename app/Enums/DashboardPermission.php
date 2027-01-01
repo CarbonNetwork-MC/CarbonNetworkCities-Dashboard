@@ -26,6 +26,7 @@ enum DashboardPermission: string
     case CorrectAccounts = 'accounts.correct';
     case ManagePinConsoles = 'pin_consoles.manage';
     case ManageItems = 'items.manage';
+    case ManageProgression = 'progression.manage';
     case ManageLists = 'lists.manage';
     case ViewLogs = 'logs.view';
 
@@ -53,6 +54,7 @@ enum DashboardPermission: string
             self::CorrectAccounts => 'Correct balances',
             self::ManagePinConsoles => 'Turn PIN consoles on and off',
             self::ManageItems => 'Manage items and their categories',
+            self::ManageProgression => 'Manage mines, ores, sell prices and the progression of players',
             self::ManageLists => 'Manage chat colors and countries',
             self::ViewLogs => 'View logs',
         };

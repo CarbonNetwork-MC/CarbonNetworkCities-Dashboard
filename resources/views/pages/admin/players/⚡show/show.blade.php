@@ -51,6 +51,8 @@
         </x-card>
     @endif
 
+    <livewire:pages::admin.players.progression :player="$player->uuid" />
+
     <x-card :title="__('dashboard.players.plots')">
         @if ($plots->isEmpty())
             <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('dashboard.players.no_plots') }}</p>
