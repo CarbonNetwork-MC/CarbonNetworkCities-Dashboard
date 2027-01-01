@@ -233,8 +233,12 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
 - `regions.is_discoverable` is off for a region that gives no EXP and is not needed to complete its city. Change it with
   `/region discovery` in the game.
 - `secret_signs` holds where the hidden signs are. Change it with `/secret` in the game.
-- `player_counters` holds what Cities counts for the goals. Mined blocks, walked blocks and journeys count since Cities
-  started counting them.
+- The types `first_house` up to `first_sale` also have one row, with 1 as the target. Cities finds out in the database
+  whether a player did this, for example with a plot of the type `house`, so a link made here counts within seconds.
+- `player_counters` holds what Cities counts for the goals: mined blocks, walked blocks, journeys, PIN payments, recycled
+  items and days played. They count since Cities started counting them. `hours_played` uses `players.playtime`.
+- `players.last_played_on` is the last day that Cities counted in `days_played`, so a day counts once on all servers
+  together.
 - `LevelGoalSeeder` only adds goals for a type that has none, so a goal that staff removed does not come back:
   `php artisan db:seed --class=LevelGoalSeeder`.
 - Cities keeps the goals in memory and reads them again every minute.

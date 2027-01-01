@@ -44,6 +44,35 @@ class LevelGoalSeeder extends Seeder
         500 => 25,
     ];
 
+    private const array PIN_PAYMENTS = [
+        1 => 10,
+        10 => 5,
+        50 => 10,
+        100 => 10,
+        250 => 15,
+        500 => 20,
+        1_000 => 25,
+    ];
+
+    private const array HOURS_PLAYED = [
+        1 => 5,
+        5 => 5,
+        10 => 10,
+        25 => 10,
+        50 => 15,
+        100 => 20,
+        250 => 25,
+        500 => 30,
+        1_000 => 40,
+    ];
+
+    private const array DAYS_PLAYED = [
+        7 => 5,
+        30 => 10,
+        100 => 20,
+        365 => 40,
+    ];
+
     public function run(): void
     {
         DB::transaction(function (): void {
@@ -51,6 +80,16 @@ class LevelGoalSeeder extends Seeder
             $this->add(LevelGoalType::BlocksMined, self::BLOCKS_MINED);
             $this->add(LevelGoalType::BlocksWalked, self::BLOCKS_WALKED);
             $this->add(LevelGoalType::Journeys, self::JOURNEYS);
+            $this->add(LevelGoalType::PinPayments, self::PIN_PAYMENTS);
+            $this->add(LevelGoalType::ItemsRecycled, [100 => 5]);
+            $this->add(LevelGoalType::HoursPlayed, self::HOURS_PLAYED);
+            $this->add(LevelGoalType::DaysPlayed, self::DAYS_PLAYED);
+            $this->add(LevelGoalType::FirstHouse, [1 => 50]);
+            $this->add(LevelGoalType::FirstCompany, [1 => 50]);
+            $this->add(LevelGoalType::FirstJob, [1 => 15]);
+            $this->add(LevelGoalType::FirstAtmUse, [1 => 10]);
+            $this->add(LevelGoalType::DashboardLinked, [1 => 10]);
+            $this->add(LevelGoalType::FirstSale, [1 => 5]);
             $this->add(LevelGoalType::RegionDiscovered, [1 => 15]);
             $this->add(LevelGoalType::CityCompleted, [1 => 20]);
             $this->add(LevelGoalType::SecretFound, [1 => 10]);

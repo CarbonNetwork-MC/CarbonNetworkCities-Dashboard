@@ -19,9 +19,23 @@ it('seeds the first goals of the Cities level', function () {
     expect($goals(LevelGoalType::BlocksWalked))->toBe([
         1000 => 5, 5000 => 5, 10000 => 10, 25000 => 10, 50000 => 15, 100000 => 15, 250000 => 20, 500000 => 25, 1000000 => 30,
     ])->and($goals(LevelGoalType::Journeys))->toBe([1 => 10, 10 => 5, 25 => 5, 50 => 10, 100 => 15, 250 => 20, 500 => 25])
+        ->and($goals(LevelGoalType::PinPayments))->toBe([1 => 10, 10 => 5, 50 => 10, 100 => 10, 250 => 15, 500 => 20, 1000 => 25])
+        ->and($goals(LevelGoalType::ItemsRecycled))->toBe([100 => 5])
+        ->and($goals(LevelGoalType::HoursPlayed))->toBe([
+            1 => 5, 5 => 5, 10 => 10, 25 => 10, 50 => 15, 100 => 20, 250 => 25, 500 => 30, 1000 => 40,
+        ])
+        ->and($goals(LevelGoalType::DaysPlayed))->toBe([7 => 5, 30 => 10, 100 => 20, 365 => 40])
         ->and($goals(LevelGoalType::RegionDiscovered))->toBe([1 => 15])
         ->and($goals(LevelGoalType::CityCompleted))->toBe([1 => 20])
         ->and($goals(LevelGoalType::SecretFound))->toBe([1 => 10]);
+
+    $firsts = [
+        'first_house' => 50, 'first_company' => 50, 'first_job' => 15, 'first_atm_use' => 10,
+        'dashboard_linked' => 10, 'first_sale' => 5,
+    ];
+    foreach ($firsts as $type => $experience) {
+        expect($goals(LevelGoalType::from($type)))->toBe([1 => $experience]);
+    }
 
     expect($mining->keys()->all())->toBe(range(2, 25))
         ->and($mining->only([2, 10, 11, 20, 21, 24, 25])->values()->all())->toBe([10, 10, 15, 15, 20, 20, 50])
