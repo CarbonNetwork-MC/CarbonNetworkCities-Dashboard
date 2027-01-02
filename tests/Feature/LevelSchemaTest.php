@@ -1,9 +1,12 @@
 <?php
 
 use App\Enums\LevelGoalType;
+use App\Models\ChatColor;
+use App\Models\LevelColor;
 use App\Models\LevelGoal;
 use App\Models\Player;
 use App\Models\SecretSign;
+use Database\Seeders\LevelColorSeeder;
 use Database\Seeders\LevelGoalSeeder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -54,6 +57,26 @@ it('keeps what staff changed and only adds types without goals', function () {
 
     expect(LevelGoal::query()->where('type', LevelGoalType::MiningLevel)->sole()->experience)->toBe(12)
         ->and(LevelGoal::query()->where('type', LevelGoalType::BlocksMined)->count())->toBe(9);
+});
+
+it('has a new level color every five levels and keeps what staff changed', function () {
+    $this->seed(LevelColorSeeder::class);
+
+    $colors = fn () => LevelColor::query()->with('color')->orderBy('level')->get()->pluck('color.name', 'level')->all();
+    expect(array_keys($colors()))->toBe(range(0, 60, 5))
+        ->and(array_unique($colors()))->toHaveCount(13)
+        ->and($colors()[0])->toBe('gray');
+
+    LevelColor::query()->where('level', '>', 5)->delete();
+    $this->seed(LevelColorSeeder::class);
+    expect($colors())->toBe([0 => 'gray', 5 => 'white']);
+
+    $white = ChatColor::query()->where('name', 'white')->sole();
+    expect(fn () => DB::transaction(fn () => LevelColor::query()->create(['level' => 0, 'color_id' => $white->id])))
+        ->toThrow(UniqueConstraintViolationException::class);
+
+    $white->delete();
+    expect($colors())->toBe([0 => 'gray']);
 });
 
 it('starts players at level 0 and stores every goal and counter of a player once', function (string $table, array $values) {

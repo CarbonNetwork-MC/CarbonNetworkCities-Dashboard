@@ -36,6 +36,7 @@ document explains what they do not show. See [Contributing](../CONTRIBUTING.md#m
 | `transport_destinations`, `boarding_areas`, `ticket_npcs`, `ticket_npc_destinations` | Destinations with a timetable, the areas where players board, the NPCs with the tickets, and what each NPC offers |
 | `player_profession_states`, `player_progressions`, `player_progression_upgrades` | Professions of players, with their experience and upgrades |
 | `level_goals`, `player_level_goals`, `player_counters` | The goals of the Cities level, and what each player reached and did for them |
+| `level_colors` | The color of the number of a Cities level, from which level on |
 | `mines`, `mine_ores` | Public mines and the blocks that players can mine in them |
 | `mine_statistics`, `mine_item_statistics`, `progression_statistics` | How busy the mines are and how fast players level |
 | `trader_npcs`, `resource_prices`, `resource_sales` | The NPCs that buy resources, what they pay, and what players sold |
@@ -241,7 +242,11 @@ The Dashboard fills these tables. Cities only reads `wholesale_orders`, because 
   together.
 - `LevelGoalSeeder` only adds goals for a type that has none, so a goal that staff removed does not come back:
   `php artisan db:seed --class=LevelGoalSeeder`.
-- Cities keeps the goals in memory and reads them again every minute.
+- `level_colors` holds the color that the number of a level has from that level on, in chat and on the scoreboard. Players
+  do not choose it, so rows of type `level` in `player_chat_colors` are no longer used. Deleting a chat color also removes
+  it here, and the color before it then goes on. `LevelColorSeeder` only adds the first ones to an empty table:
+  `php artisan db:seed --class=LevelColorSeeder`.
+- Cities keeps the goals and colors in memory and reads them again every minute.
 
 ## Mines
 

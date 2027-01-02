@@ -150,10 +150,10 @@ it('gives and takes one color or all of them per type', function () {
         ->and($player->chatColors()->where('selected', true)->sole()->color_id)->toBe($red->id)
         ->and(AuditLog::query()->where('action', 'player.color_added')->count())->toBe($total - 1);
 
-    $page->set('colorType', 'level')->call('setColors', true, $red->id)
+    $page->set('colorType', 'prefix')->call('setColors', true, $red->id)
         ->set('colorType', 'chat')->call('setColors', false)->call('setColors', false);
 
     $removed = AuditLog::query()->where('action', 'player.color_removed');
-    expect($player->chatColors()->sole()->type)->toBe('level')->and($removed->count())->toBe($total)
+    expect($player->chatColors()->sole()->type)->toBe('prefix')->and($removed->count())->toBe($total)
         ->and($removed->orderBy('id')->first()->before)->toHaveKeys(['id', 'player_uuid', 'color_id', 'type', 'selected', 'color']);
 });
